@@ -10,7 +10,7 @@ function RealPhoto({ photo }: { photo: Photo }) {
     <figure className="overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white shadow-sm">
       <div className="aspect-square bg-[#F5F3EE] overflow-hidden">
         {unavailable ? (
-          <a href={photo.source} target="_blank" rel="noopener noreferrer" className="flex h-full items-center justify-center p-4 text-sm text-[#1B5E4A] underline text-center">Ver fotografia original</a>
+          <p className="flex h-full items-center justify-center p-4 text-sm text-[#575D59] text-center">Fotografia temporariamente indisponível.</p>
         ) : (
           <img src={failed ? photo.original : '/real-crochet/' + photo.id + '.webp'}
             alt={photo.title + ' — fotografia de uma peça artesanal'}
@@ -22,12 +22,6 @@ function RealPhoto({ photo }: { photo: Photo }) {
       </div>
       <figcaption className="px-3 py-3">
         <p className="text-sm sm:text-base font-semibold text-[#1F2421]">{photo.title}</p>
-        <p className="text-[10px] sm:text-xs text-[#575D59] mt-1 leading-relaxed break-words">
-          <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline">{photo.author}</a>
-          {' · '}
-          <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">{photo.license}</a>
-          <span> · tamanho adaptado</span>
-        </p>
       </figcaption>
     </figure>
   );
@@ -43,7 +37,21 @@ export function RealCrochetGallery() {
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {photos.map(photo => <RealPhoto key={photo.id} photo={photo} />)}
         </div>
-        <p className="mt-4 text-xs text-[#575D59] leading-relaxed">Fotografias de referência de artesãos independentes, licenciadas no Wikimedia Commons. Não são depoimentos nem resultados de clientes. Os modelos podem variar em relação às receitas disponíveis no aplicativo.</p>
+        <p className="mt-4 text-xs text-[#575D59] leading-relaxed">Fotografias de referência de artesãos independentes. Não são depoimentos nem resultados de clientes. Os modelos podem variar em relação às receitas disponíveis no aplicativo.</p>
+        <details className="mt-3 text-xs text-[#575D59]">
+          <summary className="cursor-pointer py-2 underline underline-offset-2">Créditos e licenças das fotografias</summary>
+          <ul className="mt-2 space-y-2 leading-relaxed break-words">
+            {photos.map(photo => (
+              <li key={photo.id}>
+                <strong>{photo.title}:</strong>{' '}
+                <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline">{photo.author} — fonte original</a>
+                {' · '}
+                <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">{photo.license}</a>
+                <span> · tamanho adaptado</span>
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </section>
   );
