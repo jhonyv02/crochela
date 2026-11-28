@@ -192,6 +192,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
   attemptKeyRef.current = attemptKey;
 
   const [brickLoading, setBrickLoading] = useState(false);
+  const [brickRetry, setBrickRetry] = useState(0);
   const [brickError, setBrickError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -412,7 +413,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
         controllerRef.current = null;
       }
     };
-  }, [config?.configured, config?.publicKey, config?.mode, totalCents, selectionKey, containerId, order]);
+  }, [config?.configured, config?.publicKey, config?.mode, totalCents, selectionKey, containerId, order, brickRetry]);
 
   useEffect(()=>{
     if(!order || order.environment!=='production')return;
@@ -932,14 +933,14 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
   // Checkout transparente aberto pronto para preencher e pagar
   return (
     <div
-      className="bg-white rounded-3xl border border-[#D8D4CC] shadow-sm overflow-hidden"
+      className="bg-white rounded-2xl border border-[#D8D4CC] shadow-sm overflow-hidden"
       data-testid="checkout-brick-panel"
     >
       {/* Barra superior estimulando preenchimento imediato */}
       <div className="bg-[#1B5E4A] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs sm:text-sm font-bold">
           <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Pare de perder peças — preencha abaixo e libere tudo agora</span>
+          <span>Finalizar minha compra</span>
         </div>
         {config.mode === 'sandbox' && (
           <span className="px-2 py-0.5 rounded bg-white/15 text-white text-xs font-medium">
@@ -948,39 +949,48 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
         )}
       </div>
 
-      <div className="p-5 sm:p-6 space-y-5">
-        {/* Resumo do pedido no topo do formulário (padrão de gateways de alta conversão) */}
-        <div className="rounded-2xl bg-[#FAFAF8] border border-[#E5E2DC] p-4 flex items-center justify-between gap-4">
-          <div className="min-w-0 space-y-0.5">
-            <p className="text-sm font-bold text-[#1F2421]">
-              Crochela — Acesso completo
-            </p>
-            <p className="text-xs text-[#575D59] tabular-nums">
-              {totalRecipesCount} receitas em passo a passo · áudio · contador · calculadoras
-            </p>
-          </div>
-          <div className="text-right shrink-0">
-            <p className="font-display text-xl sm:text-2xl font-bold text-[#1B5E4A] tabular-nums">
-              {formattedTotal}
-            </p>
-            <p className="text-[11px] font-medium text-[#575D59]">Pagamento único</p>
+      <div className="p-4 sm:p-6 space-y-5">
+        <div className="flex items-start gap-4 pb-5 border-b border-[#E5E2DC]">
+          <img src="/crochela-pacote-completo.webp" alt="Apresentação ilustrativa da Crochela" width={120} height={90} className="w-[92px] sm:w-[120px] aspect-[4/3] object-cover rounded-lg border border-[#E5E2DC]"/>
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display font-bold text-lg sm:text-xl">Crochela — Acesso completo</h1>
+            <p className="mt-1 text-xs sm:text-sm text-[#575D59]">{totalRecipesCount} receitas cadastradas · áudio · contador · calculadoras</p>
+            <p className="mt-2 font-bold text-2xl text-[#1B5E4A] tabular-nums" data-testid="checkout-panel-price">{config.amountCents===null?'Preço indisponível':formatBRLFromCents(config.amountCents)}</p>
+            <p className="text-xs text-[#575D59]">Pagamento único · Sem mensalidade</p>
           </div>
         </div>
-
-        {enableExtras && !!config.extras?.length && <fieldset disabled={submitting} className="space-y-3 disabled:opacity-60">
-          <legend className="font-bold text-lg text-[#1F2421] mb-2">Complete sua coleção <span className="text-xs font-normal text-[#575D59]">(opcional)</span></legend>
-          {config.extras.map(extra=>{const checked=selectedIds.includes(extra.id);return <label key={extra.id} className={`flex gap-3 items-start rounded-2xl border-2 p-3 cursor-pointer transition-colors ${checked?'border-[#b75a86] bg-[#fce8f2]':'border-[#ecd6e2] bg-[#fff7fa]'}`}>
-            <input type="checkbox" checked={checked} onChange={e=>{if(config?.mode==='production')trackMeta(e.target.checked?'AddToCart':'RemoveOrderBump',{content_ids:[extra.id],content_type:'product',value:extra.priceCents/100,currency:'BRL',placement:'order_bump'},undefined,!e.target.checked);setSelectedIds(ids=>e.target.checked?[...ids,extra.id]:ids.filter(id=>id!==extra.id));setAttemptKey(generateAttemptKey());}} className="w-6 h-6 mt-1 shrink-0 accent-[#1B5E4A]" />
-            <img src={extra.image} alt="" className="w-16 sm:w-20 rounded-lg shrink-0" />
-            <span className="flex-1 min-w-0 space-y-1"><span className="block font-bold text-[#1F2421]">{extra.title}</span><span className="block text-sm leading-relaxed text-[#575D59]">{extra.description}</span><span className="block font-bold text-[#1B5E4A]">+ {formatBRLFromCents(extra.priceCents)}</span></span>
+        <div className="space-y-2">
+          <h2 className="text-base font-bold">O que está incluído</h2>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-[#575D59]">
+            {['Receitas com materiais e instruções','Contador de carreiras e leitura em áudio','Calculadoras de preço e novelos','Assistente de crochê com IA'].map(item=><li key={item} className="flex items-start gap-2"><Check className="w-4 h-4 shrink-0 text-[#1B5E4A]" aria-hidden="true"/>{item}</li>)}
+          </ul>
+        </div>
+        {enableExtras && !!config.extras?.length && <fieldset disabled={submitting || brickLoading} className="space-y-3 disabled:opacity-60">
+          <legend className="font-bold text-base text-[#1F2421] mb-2">Aproveite e compre junto <span className="text-xs font-normal text-[#575D59]">(opcional)</span></legend>
+          <p className="text-xs text-[#575D59]">Escolha seus complementos antes de preencher o pagamento. O total é atualizado automaticamente.</p>
+          {config.extras.map(extra=>{const checked=selectedIds.includes(extra.id);return <label key={extra.id} className={`block rounded-xl overflow-hidden border cursor-pointer transition-colors ${checked?'border-[#1B5E4A] ring-1 ring-[#1B5E4A]':'border-[#A7CCB1]'}`}>
+            <span className="flex items-start gap-3 p-3 bg-white">
+              <img src={extra.image} alt="" className="w-16 h-16 sm:w-20 sm:h-20 object-contain rounded-lg shrink-0 bg-[#F5F3EE]"/>
+              <span className="flex-1 min-w-0"><span className="block font-bold text-sm sm:text-base">{extra.title}</span><span className="block text-xs sm:text-sm leading-relaxed text-[#575D59] mt-1">{extra.description}</span><span className="block font-bold text-[#1B5E4A] mt-1 tabular-nums">+ {formatBRLFromCents(extra.priceCents)}</span></span>
+            </span>
+            <span className={`flex items-center gap-2 px-3 py-2.5 min-h-11 border-t border-[#CDE6D4] ${checked?'bg-[#D9F1E0]':'bg-[#F0F9F2]'}`}>
+              <input type="checkbox" checked={checked} onChange={e=>{if(config?.mode==='production')trackMeta(e.target.checked?'AddToCart':'RemoveOrderBump',{content_ids:[extra.id],content_type:'product',value:extra.priceCents/100,currency:'BRL',placement:'order_bump'},undefined,!e.target.checked);setSelectedIds(ids=>e.target.checked?[...ids,extra.id]:ids.filter(id=>id!==extra.id));setAttemptKey(generateAttemptKey());}} className="w-5 h-5 shrink-0 accent-[#1B5E4A]"/>
+              <span className="text-sm font-semibold text-[#1B5E4A]">{checked?'Produto adicionado':'Adicionar produto'}</span>
+            </span>
           </label>})}
-          <div aria-live="polite" className="rounded-xl border border-[#E5E2DC] p-3 space-y-2 text-sm"><div className="flex justify-between gap-2"><span>Crochela</span><span>{formatBRLFromCents(config.amountCents??0)}</span></div>{selectedExtras.map(x=><div key={x.id} className="flex justify-between gap-2"><span>{x.title}</span><span className="shrink-0">{formatBRLFromCents(x.priceCents)}</span></div>)}<div className="border-t pt-2 flex justify-between font-bold text-lg text-[#1B5E4A]"><span>Total a pagar</span><span>{formattedTotal}</span></div></div>
         </fieldset>}
-
+        <section aria-label="Detalhes da compra" aria-live="polite" className="rounded-xl border border-[#DDE5DD] bg-[#F8FAF8] p-4 space-y-2 text-sm">
+          <h2 className="font-bold text-base mb-2">Detalhes da compra</h2>
+          <div className="flex justify-between gap-3"><span>Crochela — Acesso completo</span><span className="shrink-0 tabular-nums">{formatBRLFromCents(config.amountCents??0)}</span></div>
+          {selectedExtras.map(x=><div key={x.id} className="flex justify-between gap-3"><span>{x.title}</span><span className="shrink-0 tabular-nums">{formatBRLFromCents(x.priceCents)}</span></div>)}
+          <div className="border-t border-[#DDE5DD] pt-3 flex justify-between items-center font-bold"><span>Total a pagar</span><span className="text-xl sm:text-2xl text-[#1B5E4A] tabular-nums">{formattedTotal}</span></div>
+          <p className="text-xs text-[#575D59]">Pagamento único, em reais. Confira os itens antes de pagar.</p>
+        </section>
+        <h2 className="text-base font-bold">Dados pessoais e forma de pagamento</h2>
         {/* Formas aceitas explícitas */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#575D59] border-b border-[#EFECE6] pb-3">
-          <span className="font-semibold text-[#1F2421]">Escolha no formulário abaixo:</span>
-          <span>Pix na hora · Cartão de crédito · Débito virtual CAIXA</span>
+          <span className="font-semibold text-[#1F2421]">Preencha os dados no formulário oficial:</span>
+          <span>Pix · Cartão de crédito · Débito virtual CAIXA</span>
         </div>
 
         {submitError && (
@@ -990,28 +1000,27 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
           </div>
         )}
 
-        {brickError ? (
+        {brickError && (
           <div className="rounded-2xl bg-[#FEF2F2] border border-[#FECACA] p-5 space-y-3">
             <p className="text-sm font-semibold text-[#991B1B]">{brickError}</p>
             <button
               type="button"
-              onClick={handleStartNewAttempt}
+              onClick={()=>setBrickRetry(n=>n+1)}
               className="min-h-[44px] px-4 py-2 rounded-xl border border-[#FECACA] bg-white text-sm font-semibold text-[#991B1B] cursor-pointer"
             >
               Recarregar formulário
             </button>
           </div>
-        ) : (
-          <div className="relative min-h-[260px]">
+        )}
+          <div className={brickError ? "hidden" : "relative min-h-[260px]"}>
             {brickLoading && (
               <div className="py-12 flex flex-col items-center justify-center gap-3 text-sm text-[#575D59]">
                 <div className="w-7 h-7 rounded-full border-2 border-[#1B5E4A] border-t-transparent animate-spin" />
-                <span>Abrindo Pix, crédito e débito virtual...</span>
+                <span>Carregando o formulário seguro de pagamento...</span>
               </div>
             )}
             <div id={containerId} className={submitting ? 'opacity-60 pointer-events-none' : ''} />
           </div>
-        )}
 
         {/* Rodapé de transparência e proteção de dados */}
         <div className="pt-3 border-t border-[#EFECE6] grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#575D59]">
