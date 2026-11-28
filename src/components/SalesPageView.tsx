@@ -20,6 +20,7 @@ import {
 import { HERO_IMAGE, RECIPES } from '../data/recipes';
 import { SOCIAL_PROOF_SLOTS } from '../data/socialProofSlots';
 import { PIECE_SHOWCASE_SLOTS } from '../data/pieceShowcaseSlots';
+import { RealCrochetGallery } from './RealCrochetGallery';
 import { useSpeechReader } from '../hooks/useSpeechReader';
 import { formatTimeMinutes } from '../utils/crochetLogic';
 import {
@@ -344,7 +345,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         <section
           id="pecas-criadas"
           className="py-10 sm:py-14 bg-[#FAFAF8] overflow-hidden border-b border-[#E5E2DC]"
-          aria-label="Galeria automática de peças criadas com o sistema"
+          aria-label="Galeria de modelos ilustrativos do catálogo"
         >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-6">
             <div className="space-y-1.5">
@@ -355,7 +356,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
                 O que você pode criar usando o nosso sistema
               </h2>
               <p className="text-sm sm:text-base text-[#575D59] max-w-2xl">
-                Mais de 20 peças exclusivas com passo a passo, gráficos e contadores de carreiras prontos para você executar sem erro.
+                Confira modelos ilustrativos da biblioteca, com passo a passo, gráficos e contadores de carreiras para acompanhar seus projetos.
               </p>
             </div>
           </div>
@@ -391,6 +392,8 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
             </div>
           </div>
         </section>
+
+        <RealCrochetGallery />
 
         {/* 3B. Rolo automático e infinito com 20 provas sociais (depoimentos de clientes) */}
         <section
