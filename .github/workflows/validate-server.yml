@@ -21,6 +21,7 @@ jobs:
           node-version: '22'
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+      - run: node --import tsx --test src/server/admin.test.ts src/server/authAndAi.test.ts
       - name: Verificar entrada e rotas
         env:
           NODE_ENV: production

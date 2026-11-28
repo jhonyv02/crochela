@@ -227,7 +227,7 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
       const order = orderStore.getById(id);
       return order?.accessGranted ? order.extras.map(x=>x.id) : [];
     }));
-    res.json({ extras: EXTRAS.filter(x=>ids.has(x.id)).map(x=>({...x, entries: extraContent(x.id)})) });
+    res.json({ extras: EXTRAS.filter(x=>req.authSession!.isAdmin || ids.has(x.id)).map(x=>({...x, entries: extraContent(x.id)})) });
   });
 
   router.get('/api/auth/session', (req: Request, res: Response) => {
@@ -257,6 +257,7 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
     res.json({
       authenticated: true,
       hasPaidAccess: lookup.hasPaidAccess,
+      isAdmin: lookup.isAdmin,
       user: lookup.user,
       entitlement: lookup.entitlement
         ? {
@@ -293,6 +294,10 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
       return;
     }
 
+    if (appStore.isReservedAdminEmail(email)) {
+      res.status(403).json({ error: 'Use o acesso configurado pelo administrador.' });
+      return;
+    }
     const existing = appStore.getUserByEmail(email);
     if (existing) {
       res.status(409).json({
@@ -374,7 +379,8 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
 
     res.json({
       authenticated: true,
-      hasPaidAccess: entitlement !== null,
+      hasPaidAccess: appStore.isAdminUser(existing.id) || entitlement !== null,
+      isAdmin: appStore.isAdminUser(existing.id),
       user: {
         id: existing.id,
         email: existing.email,
@@ -429,7 +435,7 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
 
     const entitlement = appStore.getActiveEntitlementForUser(lookup.user.id);
     res.json({
-      hasPaidAccess: entitlement !== null,
+      hasPaidAccess: lookup.isAdmin || entitlement !== null,
       entitlement: entitlement
         ? {
             externalReference: entitlement.externalReference,
@@ -471,6 +477,10 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
       return;
     }
 
+    if (appStore.isReservedAdminEmail(email)) {
+      res.status(403).json({ error: 'O acesso do administrador é configurado na hospedagem.' });
+      return;
+    }
     const ent = appStore.findApprovedEntitlementForRecovery(email, referenceOrPaymentId);
     if (!ent) {
       res.status(403).json({

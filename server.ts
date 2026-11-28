@@ -26,6 +26,11 @@ async function startServer() {
   const dbPath = getDefaultOrderDbPath(process.env);
   const store = new SqliteOrderStore(dbPath);
   const appStore = new SqliteAppStore(dbPath);
+  if (process.env.CROCHETECA_ADMIN_EMAIL || process.env.CROCHETECA_ADMIN_PASSWORD) {
+    if (!appStore.configureAdmin(process.env.CROCHETECA_ADMIN_EMAIL, process.env.CROCHETECA_ADMIN_PASSWORD)) {
+      console.warn('[Admin] Configuração incompleta: use e-mail válido e senha privada de 16 a 128 caracteres.');
+    }
+  }
   const meta = new MetaConversions(dbPath);
   meta.start();
   app.post('/api/marketing/revoke',express.json({limit:'1kb'}),(req,res)=>{try{meta.revoke(req.body?.consentId);res.status(204).end();}catch{res.status(503).end();}});

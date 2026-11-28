@@ -27,6 +27,7 @@ export interface SessionLookupResult {
   user: UserRecord;
   hasPaidAccess: boolean;
   entitlement: EntitlementRecord | null;
+  isAdmin: boolean;
 }
 
 export function normalizeEmail(email: string): string {
@@ -100,6 +101,8 @@ function mapEntitlement(row: SqlEntitlementRow): EntitlementRecord {
 
 export class SqliteAppStore {
   private readonly db: DatabaseSync;
+  private adminUserId: string | null = null;
+  private adminEmail: string | null = null;
 
   constructor(dbPath: string) {
     if (dbPath !== ':memory:') {
@@ -165,6 +168,37 @@ export class SqliteAppStore {
         PRIMARY KEY (user_id, usage_date)
       );
     `);
+  }
+
+  // Only a deployment operator with access to server secrets can provision the administrator.
+  configureAdmin(emailRaw: string | undefined, password: string | undefined): boolean {
+    const email = normalizeEmail(emailRaw ?? '');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !password || password.length < 16 || password.length > 128) {
+      return false;
+    }
+    this.db.exec('BEGIN IMMEDIATE;');
+    try {
+      const existing = this.getUserByEmail(email);
+      const user = existing ?? this.createUser({ email, name: 'Administrador', password });
+      // Never grant admin rights to a previously registered, unverified password or session.
+      if (existing && !verifyPassword(password, existing.passwordHash)) this.updateUserPassword(user.id, password);
+      this.db.prepare('DELETE FROM sessions WHERE user_id = ?').run(user.id);
+      this.db.exec('COMMIT;');
+      this.adminUserId = user.id;
+      this.adminEmail = email;
+      return true;
+    } catch (error) {
+      this.db.exec('ROLLBACK;');
+      throw error;
+    }
+  }
+
+  isAdminUser(userId: string): boolean {
+    return this.adminUserId !== null && this.adminUserId === userId;
+  }
+
+  isReservedAdminEmail(email: string): boolean {
+    return this.adminEmail !== null && normalizeEmail(email) === this.adminEmail;
   }
 
   recordPendingOrderEmail(orderId: string, payerEmail: string | undefined): void {
@@ -405,7 +439,8 @@ export class SqliteAppStore {
     const entitlement = this.getActiveEntitlementForUser(user.id);
     return {
       user,
-      hasPaidAccess: entitlement !== null,
+      hasPaidAccess: this.isAdminUser(user.id) || entitlement !== null,
+      isAdmin: this.isAdminUser(user.id),
       entitlement,
     };
   }

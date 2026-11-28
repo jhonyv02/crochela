@@ -266,7 +266,7 @@ function AppContent() {
     return <ThankYouView onNavigate={navigateTo} />;
   }
 
-  if (routePath === '/login') {
+  if (routePath === '/login' && (!session.authenticated || !session.hasPaidAccess)) {
     return (
       <AuthGateView
         session={session}
@@ -280,7 +280,7 @@ function AppContent() {
   }
 
   // Rota principal '/': página de vendas
-  if (routePath !== '/app') {
+  if (routePath !== '/app' && routePath !== '/login') {
     return (
       <SalesPageView
         onBackToApp={() => navigateTo('/app')}

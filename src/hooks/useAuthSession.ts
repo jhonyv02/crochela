@@ -16,6 +16,7 @@ export interface AuthEntitlement {
 export interface AuthSessionState {
   authenticated: boolean;
   hasPaidAccess: boolean;
+  isAdmin?: boolean;
   user: AuthUser | null;
   entitlement: AuthEntitlement | null;
 }
@@ -47,6 +48,7 @@ export function useAuthSession() {
       const next: AuthSessionState = {
         authenticated: Boolean(data.authenticated),
         hasPaidAccess: Boolean(data.hasPaidAccess),
+        isAdmin: Boolean(data.isAdmin),
         user: data.user ?? null,
         entitlement: data.entitlement ?? null,
       };
@@ -78,6 +80,7 @@ export function useAuthSession() {
     const next: AuthSessionState = {
       authenticated: Boolean(json.authenticated),
       hasPaidAccess: Boolean(json.hasPaidAccess),
+      isAdmin: Boolean(json.isAdmin),
       user: json.user ?? null,
       entitlement: json.entitlement ?? null,
     };
@@ -99,6 +102,7 @@ export function useAuthSession() {
     const next: AuthSessionState = {
       authenticated: Boolean(json.authenticated),
       hasPaidAccess: Boolean(json.hasPaidAccess),
+      isAdmin: Boolean(json.isAdmin),
       user: json.user ?? null,
       entitlement: json.entitlement ?? null,
     };
