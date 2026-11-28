@@ -1,0 +1,45 @@
+name: Validar build e servidor de producao
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server.js'
+      - 'server.ts'
+      - 'src/**'
+      - 'package*.json'
+      - '.github/workflows/validate-server.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Verificar entrada e rotas
+        env:
+          NODE_ENV: production
+          PORT: '3099'
+          CROCHETECA_PRICE_CENTS: '1490'
+          MERCADO_PAGO_ENV: sandbox
+          CROCHETECA_DB_PATH: /tmp/crochela-ci.db
+        run: |
+          test -f server.js
+          test -f server-runtime.mjs
+          test -f dist/index.html
+          node server.js > /tmp/crochela-server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/crochela-server.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:3099/api/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3099/api/health
+          curl -fsS http://127.0.0.1:3099/api/checkout/config
+          curl -fsS http://127.0.0.1:3099/checkout >/dev/null
+          curl -fsS http://127.0.0.1:3099/ >/dev/null

@@ -13,3 +13,5 @@ coverage/
 
 # Generated PWA development files
 dev-dist/
+
+/server-runtime.mjs
