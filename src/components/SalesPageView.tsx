@@ -21,6 +21,7 @@ import { HERO_IMAGE, RECIPES } from '../data/recipes';
 import { SOCIAL_PROOF_SLOTS } from '../data/socialProofSlots';
 import { PIECE_SHOWCASE_SLOTS } from '../data/pieceShowcaseSlots';
 import { RealCrochetGallery } from './RealCrochetGallery';
+import { SalesBonuses } from './SalesBonuses';
 import { useSpeechReader } from '../hooks/useSpeechReader';
 import { formatTimeMinutes } from '../utils/crochetLogic';
 import {
@@ -638,6 +639,8 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
             </div>
           </section>
         )}
+
+        <SalesBonuses />
 
         {/* 5. FAQ direto ao ponto */}
         <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-5">
