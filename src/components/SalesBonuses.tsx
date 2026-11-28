@@ -38,6 +38,18 @@ export function SalesBonuses({ accessPriceCents, onCheckout }: { accessPriceCent
             </article>
           ))}
         </div>
+        {accessPriceCents === 1490 && (
+          <figure className="mt-8 sm:mt-10 max-w-5xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden bg-white border border-[#D8D4CC] shadow-sm" data-testid="complete-package-mockup">
+            <figcaption className="px-3 sm:px-5 py-3 text-center text-xs sm:text-sm font-medium text-[#575D59]">
+              Apresentação ilustrativa do pacote planejado. Telas conceituais; os oito bônus digitais ainda estão em preparação.
+            </figcaption>
+            <img src="/crochela-pacote-completo.webp"
+              alt="Mockup ilustrativo da Crochela em notebook, celular e tablet, com peças de crochê e as oito capas dos bônus planejados"
+              width={1440} height={810} loading="lazy" decoding="async"
+              className="block w-full h-auto"
+            />
+          </figure>
+        )}
         <div className="mt-8 sm:mt-10 max-w-xl mx-auto bg-white rounded-3xl border border-[#D8D4CC] overflow-hidden shadow-sm">
           <div className="px-5 sm:px-8 pt-7 pb-5">
             <h3 className="font-display text-xl sm:text-2xl font-bold text-[#1F2421] text-center">Veja tudo que está planejado para o pacote completo</h3>
