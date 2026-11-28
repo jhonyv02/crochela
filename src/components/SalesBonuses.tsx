@@ -13,11 +13,12 @@ const BONUSES = [
 
 const formatPrice = (cents: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
 
-export function SalesBonuses({ accessPriceCents, onCheckout }: { accessPriceCents: number | null; onCheckout: () => void }) {
+export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { accessPriceCents: number | null; onCheckout: () => void; phase?: 'all' | 'bonuses' | 'offer' }) {
   const estimatedTotal = accessPriceCents === null ? null : accessPriceCents + BONUSES.reduce((sum, item) => sum + item.referenceCents, 0);
   return (
-    <section id="bonus" className="py-10 sm:py-14 bg-[#F5F3EE] border-b border-[#E5E2DC]" aria-labelledby="bonus-title">
+    <section id={phase === "offer" ? "oferta" : "bonus"} className={`py-10 sm:py-14 border-b border-[#E5E2DC] ${phase === "offer" ? "bg-white" : "bg-[#F5F3EE]"}`} aria-label={phase === "offer" ? "Oferta de acesso à Crochela" : "Bônus planejados"}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
+        {phase !== "offer" && <>
         <div className="text-center max-w-2xl mx-auto">
           <span className="inline-flex items-center gap-2 text-xs font-bold tracking-wide text-[#1B5E4A]">
             <Gift className="w-4 h-4" aria-hidden="true" /> CLUBE DE BÔNUS
@@ -26,7 +27,7 @@ export function SalesBonuses({ accessPriceCents, onCheckout }: { accessPriceCent
           <p className="mt-3 text-sm sm:text-base text-[#575D59]">Estamos preparando materiais complementares para ajudar você a escolher os fios, melhorar o acabamento e organizar seus projetos de crochê.</p>
           <p className="mt-3 text-sm font-semibold text-[#1B5E4A]">Planejados para inclusão no acesso à Crochela, sem cobrança adicional. Ainda não disponíveis.</p>
         </div>
-        <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 max-w-3xl mx-auto">
           {BONUSES.map(({ id, icon: Icon, title, description }, index) => (
             <article key={id} className="rounded-2xl border border-[#E5E2DC] bg-white p-4 sm:p-5 shadow-sm">
               <div className="flex items-center justify-between gap-2">
@@ -38,7 +39,14 @@ export function SalesBonuses({ accessPriceCents, onCheckout }: { accessPriceCent
             </article>
           ))}
         </div>
-        <div className="mt-8 sm:mt-10 max-w-xl mx-auto bg-white rounded-3xl border border-[#D8D4CC] overflow-hidden shadow-sm">
+        </>}
+        {phase !== "bonuses" && <>
+        <div className="text-center mb-6">
+          <p className="text-xs font-bold uppercase tracking-widest text-[#1B5E4A]">Acesso à Crochela</p>
+          <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold text-[#1F2421]">Comece seu próximo projeto hoje</h2>
+          <p className="mt-2 text-sm sm:text-base text-[#575D59]">Um pagamento único para acessar os recursos disponíveis no aplicativo.</p>
+        </div>
+        <div className="mt-4 max-w-xl mx-auto bg-white rounded-3xl border-2 border-[#1B5E4A] overflow-hidden shadow-lg">
           <div className="px-5 sm:px-8 pt-7 pb-5">
             {accessPriceCents === 1490 && (
               <figure className="mb-5 w-full mx-auto rounded-xl overflow-hidden bg-[#FAFAF8] border border-[#E5E2DC]" data-testid="complete-package-mockup">
@@ -81,7 +89,8 @@ export function SalesBonuses({ accessPriceCents, onCheckout }: { accessPriceCent
             <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-[#575D59]"><Lock className="w-3.5 h-3.5" aria-hidden="true" /> Pagamento pelo Mercado Pago</p>
           </div>
         </div>
-        <p className="mt-5 text-center text-xs text-[#575D59]">Imagem ilustrativa. A compra atual dá acesso aos conteúdos já disponíveis no aplicativo. Os bônus acima são um anúncio de conteúdos planejados, sem data de lançamento confirmada.</p>
+        <p className="mt-5 text-center text-xs text-[#575D59]">Imagem ilustrativa. A compra atual dá acesso aos conteúdos já disponíveis no aplicativo. Os bônus são conteúdos planejados, sem data de lançamento confirmada.</p>
+        </>}
       </div>
     </section>
   );

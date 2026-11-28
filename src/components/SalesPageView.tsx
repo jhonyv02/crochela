@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
+  Calculator,
+  Sparkles,
   ArrowLeft,
   ArrowRight,
   Check,
@@ -18,7 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { HERO_IMAGE, RECIPES } from '../data/recipes';
-import { SOCIAL_PROOF_SLOTS } from '../data/socialProofSlots';
+import { SalesBenefitBand } from './SalesBenefitBand';
 import { SalesCatalogMarquee } from './SalesCatalogMarquee';
 import { RealCrochetGallery } from './RealCrochetGallery';
 import { SalesBonuses } from './SalesBonuses';
@@ -148,22 +151,6 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
     setDemoRows(0);
   };
 
-  const deliverables = [
-    `${totalRecipes} receitas completas em passo a passo com fotos, lista de fios e medida da agulha`,
-    'Botão Ouvir em português para seguir as etapas com as mãos livres (quando o aparelho tiver voz)',
-    'Contador de carreiras gigante (+1) na receita e em tela cheia para não errar a contagem',
-    'Retomada automática do último passo e do cronômetro exatamente onde você parou',
-    'Calculadoras de preço e de novelos para parar de cobrar barato ou faltar fio no meio da peça',
-    'Dicionário de pontos com explicação em áudio e tabela de medidas sempre no navegador',
-  ];
-
-  const painPoints = [
-    'Pausar e voltar vídeo dezenas de vezes com a mão ocupada na agulha.',
-    'Levar um susto ou atender alguém e esquecer em qual carreira estava.',
-    'Desmanchar metade do tapete por pular ponto ou errar aumento.',
-    'Chutar o preço da peça ou comprar novelo a menos e perder o lote da cor.',
-  ];
-
   const faqs = [
     {
       question: 'Tem mensalidade escondida depois que eu pagar?',
@@ -234,14 +221,15 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
               </p>
 
               <h1 className="font-display text-[28px] sm:text-[42px] font-bold text-[#1F2421] leading-[1.15] tracking-tight text-balance">
-                Pare de pausar vídeo com a mão cheia de fio e{' '}
+                Aprenda crochê no seu ritmo com{' '}
                 <mark className="bg-[#FDE68A] text-[#144838] px-2 py-0.5 rounded-md box-decoration-clone">
-                  perder a carreira no meio da peça.
+                  receitas, áudios e contador de carreiras.
                 </mark>
               </h1>
             </div>
 
-            {/* Imagens do catálogo entre o título principal e o subtítulo */}
+            <p className="max-w-2xl mx-auto text-sm sm:text-lg text-[#3F4843] leading-relaxed">Acompanhe seus projetos passo a passo, sem depender de pausar vídeos o tempo todo. Tudo no seu celular, tablet ou computador.</p>
+            {/* Apresentação visual do produto */}
             <div className="max-w-3xl mx-auto rounded-3xl overflow-hidden border border-[#E5E2DC] bg-white shadow-sm text-left">
               <img
                 src={HERO_IMAGE}
@@ -265,28 +253,9 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
               </div>
             </div>
 
-            {/* Subtítulo logo abaixo das imagens */}
-            <p className="max-w-2xl mx-auto text-sm sm:text-lg text-[#3F4843] leading-relaxed">
-              Todo mundo conhece essa dor: você tenta fazer crochê vendo vídeo corrido, volta vinte
-              vezes porque o celular apagou, perde a conta quando alguém te chama e acaba
-              desmanchando horas de trabalho. Chega de improvisar no papelzinho.
-            </p>
-
-            {/* Urgência real baseada em custo e tempo (sem mentiras) */}
-            <div className="max-w-2xl mx-auto rounded-2xl bg-[#FFF8EB] border border-[#E7C88B] p-4 space-y-1 text-left">
-              <p className="text-sm font-bold text-[#6B420B]">
-                Um único novelo custa mais que {displayPriceOrFallback}.
-              </p>
-              <p className="text-xs sm:text-sm text-[#6B420B]/90 leading-relaxed">
-                Cada peça que você desmancha por erro de carreira — ou vende no prejuízo por chutar
-                o preço — sai muito mais cara do que organizar tudo agora por{' '}
-                <strong className="tabular-nums" data-testid="sales-hero-price">
-                  {displayPriceOrFallback}
-                </strong>{' '}
-                em pagamento único.
-              </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl mx-auto">
+              {[[String(totalRecipes),'Receitas'],['Áudio','Passo a passo'],['+1','Contador'],[displayPriceOrFallback,'Pagamento único']].map(([value,label])=><div key={label} className="rounded-xl bg-white border border-[#E5E2DC] p-3 shadow-sm"><p className="font-bold text-[#1B5E4A] text-lg" data-testid={label==='Pagamento único'?'sales-hero-price':undefined}>{value}</p><p className="text-xs text-[#575D59]">{label}</p></div>)}
             </div>
-
             <div className="max-w-xl mx-auto flex flex-col sm:flex-row gap-2.5 pt-1">
               <button
                 type="button"
@@ -306,115 +275,43 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
                 <span>Testar uma receita</span>
               </button>
             </div>
+            <button type="button" onClick={()=>scrollToSection('pecas-criadas')} className="mx-auto flex flex-col items-center gap-1 text-[#1B5E4A] font-bold uppercase tracking-widest text-xs sm:text-sm">Role a tela e veja mais<ChevronDown className="w-7 h-7 motion-safe:animate-bounce" aria-hidden="true"/></button>
           </div>
         </section>
 
-        {/* 2. Dor real vs. O que você destrava imediatamente */}
-        <section className="border-y border-[#E5E2DC] bg-white py-10 sm:py-14">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            <div className="lg:col-span-5 rounded-2xl bg-[#FAFAF8] border border-[#E5E2DC] p-5 sm:p-6 space-y-3">
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">
-                Por que quem tenta só com vídeo solto trava no meio?
-              </h2>
-              <ul className="space-y-2.5 text-sm text-[#575D59]">
-                {painPoints.map((pain) => (
-                  <li key={pain} className="flex items-start gap-2">
-                    <X className="w-4 h-4 text-[#B91C1C] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{pain}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="lg:col-span-7 rounded-2xl bg-[#FAFAF8] border border-[#E5E2DC] p-5 sm:p-6 space-y-3">
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">
-                O que você destrava imediatamente no navegador:
-              </h2>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#3F4843]">
-                {deliverables.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <Check className="w-4 h-4 text-[#1B5E4A] shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
+        <SalesBenefitBand />
         <SalesCatalogMarquee />
+        <SalesBenefitBand />
 
-        <RealCrochetGallery />
-
-        {/* 3B. Rolo automático e infinito com 20 provas sociais (depoimentos de clientes) */}
-        <section
-          id="prova-social"
-          className="py-10 sm:py-14 bg-[#F5F3EE] overflow-hidden border-b border-[#E5E2DC]"
-          aria-label="Galeria automática de depoimentos de clientes"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-6">
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold tracking-wide text-[#1B5E4A]">
-                ❤️ QUEM USA, RECOMENDA!
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421]">
-                Veja o que nossos clientes estão falando
-              </h2>
-              <p className="text-sm sm:text-base text-[#575D59] max-w-2xl">
-                Pessoas reais, experiências reais. Confira as mensagens de quem já utiliza nosso sistema no dia a dia.
-              </p>
+        <section id="conteudo" aria-labelledby="conteudo-title" className="bg-[#F5F3EE] py-10 sm:py-14">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6">
+            <div className="text-center mb-6">
+              <p className="text-xs font-bold uppercase tracking-widest text-[#1B5E4A]">Conteúdo do aplicativo</p>
+              <h2 id="conteudo-title" className="mt-2 font-display text-2xl sm:text-4xl font-bold">O que você vai encontrar na Crochela</h2>
+              <p className="mt-2 text-sm sm:text-base text-[#575D59]">Tudo organizado em um só lugar para acompanhar suas peças.</p>
             </div>
-          </div>
-
-          <div className="w-full overflow-hidden" data-testid="social-proof-marquee">
-            <div className="social-proof-marquee-track gap-4 px-4">
-              {[...SOCIAL_PROOF_SLOTS, ...SOCIAL_PROOF_SLOTS].map((slot, idx) => {
-                const isClone = idx >= SOCIAL_PROOF_SLOTS.length;
-                return (
-                  <div
-                    key={`${slot.id}-${idx}`}
-                    aria-hidden={isClone ? 'true' : undefined}
-                    data-testid={isClone ? undefined : 'social-proof-slot'}
-                    data-slot-number={isClone ? undefined : slot.index}
-                    className="w-[220px] sm:w-[250px] aspect-[9/13] shrink-0 rounded-2xl border border-[#D8D4CC] bg-white p-4.5 shadow-xs flex flex-col justify-between"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-0.5 text-amber-500">
-                          {Array.from({ length: slot.rating }).map((_, sIdx) => (
-                            <span key={sIdx} className="text-xs">★</span>
-                          ))}
-                        </div>
-                        <span className="px-2 py-0.5 rounded-full bg-[#1B5E4A]/10 text-[#1B5E4A] text-[10px] font-bold tabular-nums">
-                          Verificado
-                        </span>
-                      </div>
-
-                      <p className="text-xs sm:text-sm text-[#1F2421] leading-relaxed italic line-clamp-5">
-                        &ldquo;{slot.message}&rdquo;
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-[#EFECE6] flex items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-[#1F2421] truncate">
-                          {slot.clientName}
-                        </p>
-                        <p className="text-[10px] text-[#575D59] truncate">
-                          {slot.clientCity}
-                        </p>
-                      </div>
-                      <span className="text-[10px] font-mono text-[#1B5E4A] font-semibold shrink-0">
-                        #{String(slot.index).padStart(2, '0')}
-                      </span>
-                    </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                {title:totalRecipes+' receitas em passo a passo',description:'Fotos de referência, materiais, agulhas e instruções para cada projeto.',icon:BookOpen,illustration:'Receita • Materiais • Etapas'},
+                {title:'Ouça enquanto crocheta',description:'Leitura em português, quando a voz estiver disponível no aparelho.',icon:Volume2,illustration:'▶ Ouvir instruções'},
+                {title:'Contador de carreiras',description:'Marque seu progresso com um toque e acompanhe a contagem.',icon:Plus,illustration:'Carreira 12  ·  +1'},
+                {title:'Organize seus projetos',description:'Retome as etapas e acompanhe o tempo dedicado às peças.',icon:Clock,illustration:'Meu projeto • Progresso'},
+                {title:'Calculadora de preço e novelos',description:'Calcule o custo dos materiais e estime o preço da peça.',icon:Calculator,illustration:'Materiais + tempo + margem'},
+                {title:'Dicionário de pontos e ajuda por IA',description:'Consulte os pontos e peça explicações sobre a receita selecionada.',icon:Sparkles,illustration:'Como faço este ponto?'},
+              ].map(({title,description,icon:Icon,illustration})=>(
+                <article key={title} className="overflow-hidden rounded-2xl bg-white border border-[#E5E2DC] shadow-sm">
+                  <div aria-hidden="true" className="aspect-[16/8] bg-gradient-to-br from-[#E6F0E8] to-[#D3E6DA] flex flex-col items-center justify-center gap-3 p-4">
+                    <div className="rounded-2xl bg-white shadow-sm p-4 text-[#1B5E4A]"><Icon className="w-8 h-8"/></div>
+                    <span className="rounded-lg bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#1B5E4A]">{illustration}</span>
                   </div>
-                );
-              })}
+                  <div className="p-4"><h3 className="font-bold text-base">{title}</h3><p className="mt-1 text-sm leading-relaxed text-[#575D59]">{description}</p></div>
+                </article>
+              ))}
             </div>
           </div>
         </section>
-
+        <SalesBonuses phase="bonuses" accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
+        <SalesBenefitBand />
         {/* 4. Demonstração interativa isolada de uma receita real */}
         {sampleRecipe && activeDemoStep && (
           <section
@@ -590,12 +487,31 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
           </section>
         )}
 
-        <SalesBonuses accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
-
+        <SalesBonuses phase="offer" accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
+        <SalesBenefitBand />
+        <RealCrochetGallery />
+        <SalesBenefitBand />
+        <section id="compra-segura" className="bg-[#F5F3EE] py-10 sm:py-14 px-4">
+          <div className="mx-auto max-w-2xl text-center rounded-3xl bg-white border border-[#E5E2DC] p-6 sm:p-9 shadow-sm">
+            <Lock className="w-12 h-12 text-[#1B5E4A] mx-auto mb-3" aria-hidden="true"/>
+            <p className="text-xs font-bold uppercase tracking-widest text-[#1B5E4A]">Compra e acesso</p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold">Pagamento único, sem mensalidade</h2>
+            <p className="mt-3 text-sm sm:text-base text-[#575D59]">O pagamento é processado pelo Mercado Pago. Após a confirmação, você pode acessar o aplicativo pelo navegador do celular, tablet ou computador.</p>
+          </div>
+        </section>
+        <SalesBenefitBand />
+        <section id="sobre-crochela" className="bg-white py-10 sm:py-14 px-4">
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#1B5E4A]">Conheça a Crochela</p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold">Seu espaço para criar, aprender e organizar o crochê</h2>
+            <p className="mt-3 text-sm sm:text-base text-[#575D59] leading-relaxed">A Crochela nasceu para reunir receitas e ferramentas de apoio à confecção de peças em uma experiência prática. Não é preciso alternar entre vários aplicativos para consultar materiais, contar carreiras ou calcular custos.</p>
+          </div>
+        </section>
+        <SalesBenefitBand />
         {/* 5. FAQ direto ao ponto */}
         <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-5">
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421]">
-            Perguntas diretas antes de fechar o pedido
+            Perguntas frequentes
           </h2>
 
           <div className="space-y-3">
@@ -641,6 +557,15 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
               <span>Ir para o checkout seguro ({displayPriceOrFallback})</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
+          </div>
+        </section>
+        <section className="bg-[#1B5E4A] text-white py-12 sm:py-16 px-4 text-center">
+          <div className="mx-auto max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-[#D8E7DE]">Agora é a sua vez</p>
+            <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold">Seu próximo projeto começa aqui</h2>
+            <p className="mt-3 text-sm sm:text-base text-white/90">Tenha as receitas e ferramentas da Crochela sempre à mão.</p>
+            <button type="button" onClick={onNavigateToCheckout} disabled={effectiveDisplayCents === null} className="mt-6 mx-auto w-full sm:w-auto min-h-12 rounded-xl bg-white text-[#1B5E4A] font-bold px-7 py-3 inline-flex justify-center items-center gap-2 disabled:opacity-50">Quero acessar por {displayPriceOrFallback}<ArrowRight className="w-5 h-5" aria-hidden="true"/></button>
+            <p className="mt-3 text-xs text-white/80">Pagamento único · Sem renovação automática</p>
           </div>
         </section>
       </main>
