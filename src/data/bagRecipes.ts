@@ -375,7 +375,7 @@ export const BAG_RECIPES: Recipe[] = MODELS.map((model,i) => {
  const stripRows=Math.round((w+2*h)*(stitch==='pb'?1.2:1));
  const lidRows=Math.max(3,Math.round(flap*(stitch==='pb'?1.2:1)));
  const colorLid=[3,16,19,23].includes(i)?base:contrast;
- const rim=[0,2,6,7,10,11,12,14,15,20,22,25,26].includes(i)?base:contrast;
+ const rim=[0,2,5,6,7,10,11,12,14,15,20,22,25,26].includes(i)?base:contrast;
  const start=stitch==='pb'?1:2;
  const steps: RecipeStep[]=[];let total=0;
  const add=(name:string,instruction:string,count?:string,r=0)=>{
@@ -426,7 +426,6 @@ export const BAG_RECIPES: Recipe[] = MODELS.map((model,i) => {
  add('Borda superior','Com '+rim+', contorne a abertura com uma volta de pb, distribuídos uniformemente e sem franzir. Termine com pbx e arremate. Reforce as laterais onde ficarão as alças.');
  const chain=handle.includes('corrente'),short=handle.includes('curta'),long=handle.includes('longa'),two=handle.includes('duas');
  if(short||long){
-  const len=short?Math.round(32*(stitch==='pb'?1.2:1)):Math.round(105*(stitch==='pb'?1.2:1));
   const makeHandle=(label:string,r:number)=>{
    add(label+' — início','Com '+rim+', faça 6 corr e 5 pb a partir da segunda corr. Vire.', '5 pb',1);
    add(label+' — comprimento','Faça '+(r-1)+' carreiras de 5 pb, subindo 1 corr que não conta como ponto. Meça a alça: '+(label.includes('longa')?'cerca de 100–110 cm':'cerca de 30–35 cm')+'. Reforce com fita interna se desejar; ajuste ao corpo.', '5 pb por carreira',r-1);
