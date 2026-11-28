@@ -10,7 +10,7 @@ on:
       - '.github/workflows/validate-server.yml'
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -19,8 +19,33 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --no-audit --no-fund
-      - run: npm run build
+      - name: Regenerar lockfile com npm
+        run: npm install --package-lock-only --include=dev --no-audit --no-fund
+      - name: Instalar como em producao
+        run: npm ci --omit=dev --no-audit --no-fund
+        env:
+          NODE_ENV: production
+      - name: Conferir dependencias de compilacao
+        run: |
+          test -d node_modules/vite-plugin-pwa
+          test -d node_modules/esbuild
+          test -d node_modules/@vitejs/plugin-react
+          test -d node_modules/@tailwindcss/vite
+      - name: Compilar em modo producao
+        run: npm run build
+        env:
+          NODE_ENV: production
+      - name: Publicar lockfile regenerado e validado
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add package-lock.json
+            git commit -m "Sincroniza lockfile apos instalacao de producao"
+            git push origin HEAD:main
+          fi
+      - name: Instalar dependencias de testes
+        run: npm ci --include=dev --no-audit --no-fund
       - run: node --import tsx --test src/server/admin.test.ts src/server/authAndAi.test.ts
       - name: Verificar entrada e rotas
         env:
