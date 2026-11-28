@@ -32,7 +32,7 @@ jobs:
           test -f server.js
           test -f server-runtime.mjs
           test -f dist/index.html
-          node server.js > /tmp/crochela-server.log 2>&1 &
+          node -e "require('./server.js')" > /tmp/crochela-server.log 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; cat /tmp/crochela-server.log' EXIT
           for i in $(seq 1 30); do
