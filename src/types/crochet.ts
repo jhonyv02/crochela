@@ -3,6 +3,7 @@ export type DifficultyLevel = 'Iniciante' | 'Intermediário' | 'Avançado';
 export type RecipeCategory =
   | 'Vestuário'
   | 'Tapetes'
+  | 'Bolsas'
   | 'Acessórios'
   | 'Decoração'
   | 'Cama, Mesa e Banho'

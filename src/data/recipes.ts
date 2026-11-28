@@ -1,4 +1,5 @@
 import type { Recipe, RecipeCategory, StitchGlossaryItem } from '../types/crochet';
+import { BAG_RECIPES } from './bagRecipes';
 
 import heroAtelierImg from '../assets/images/hero_crochela_atelier_1795482932587.webp';
 import amigurumiBearImg from '../assets/images/crochet_amigurumi_bear_1795482933087.webp';
@@ -39,6 +40,7 @@ export const HERO_IMAGE = heroAtelierImg;
 export const RECIPE_CATEGORIES: RecipeCategory[] = [
   'Tapetes',
   'Vestuário',
+  'Bolsas',
   'Acessórios',
   'Decoração',
   'Cama, Mesa e Banho',
@@ -50,6 +52,7 @@ export const RECIPE_CATEGORIES: RecipeCategory[] = [
 export const CATEGORY_IMAGES: Record<RecipeCategory, string> = {
   Tapetes: rugMandalaImg,
   Vestuário: cardiganWearableImg,
+  Bolsas: '/bag-catalog/bolsa-01.webp',
   Acessórios: bagToteImg,
   Decoração: cushionDecorImg,
   'Cama, Mesa e Banho': sousplatTableImg,
@@ -1854,4 +1857,5 @@ export const RECIPES: Recipe[] = [
       },
     ],
   },
+  ...BAG_RECIPES,
 ];

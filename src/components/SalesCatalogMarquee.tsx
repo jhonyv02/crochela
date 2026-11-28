@@ -13,9 +13,9 @@ export function SalesCatalogMarquee() {
         <div className="text-center max-w-3xl mx-auto mb-6 space-y-2">
           <p className="text-xs font-bold tracking-widest uppercase text-[#1B5E4A]">Catálogo</p>
           <h2 id="catalog-title" className="font-display text-2xl sm:text-4xl font-bold text-[#1F2421]">
-            Inspiração para criar bolsas de crochê cheias de estilo
+            27 modelos de bolsas com receitas no aplicativo
           </h2>
-          <p className="text-sm sm:text-base text-[#575D59]">Explore cores, texturas e formatos de bolsas artesanais para inspirar seus próximos projetos.</p>
+          <p className="text-sm sm:text-base text-[#575D59]">Cada modelo tem uma receita autoral de referência com materiais, pontos, montagem e acabamento.</p>
         </div>
         <div data-testid="piece-showcase-marquee" className="crochela-catalog space-y-3" data-paused={paused}>
           {rows.filter(row => row.length > 0).map((row, rowIndex) => {
@@ -42,7 +42,7 @@ export function SalesCatalogMarquee() {
           })}
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          <p className="text-xs text-[#575D59] text-center">Imagens ilustrativas geradas por IA para inspiração. Não representam trabalhos de clientes nem necessariamente receitas disponíveis no aplicativo.</p>
+          <p className="text-xs text-[#575D59] text-center">Imagens ilustrativas geradas por IA. As receitas são versões autorais inspiradas nas fotos, ainda sem teste físico; o resultado pode variar.</p>
           <button type="button" onClick={()=>setPaused(v=>!v)} aria-pressed={paused} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#1B5E4A] border border-[#D8D4CC] bg-white">
             {paused ? <Play className="w-3.5 h-3.5" aria-hidden="true"/> : <Pause className="w-3.5 h-3.5" aria-hidden="true"/>}
             {paused ? 'Retomar rolagem' : 'Pausar rolagem'}
