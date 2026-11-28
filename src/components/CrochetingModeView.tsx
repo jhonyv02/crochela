@@ -16,6 +16,8 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { RecipeStepGuide } from './RecipeStepGuide';
+import { spokenStep } from '../utils/recipeGuide';
 import { useSpeechReader } from '../hooks/useSpeechReader';
 import type { Recipe } from '../types/crochet';
 import { clampStepNumber, formatDuration, normalizeText } from '../utils/crochetLogic';
@@ -168,8 +170,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
 
   const handleSpeakActiveStep = useCallback(() => {
     if (!activeStep) return;
-    const countPart = activeStep.stitchCount ? ` Quantidade esperada: ${activeStep.stitchCount}.` : '';
-    const text = `Carreira atual ${rowCount}. Passo ${activeStep.number}: ${activeStep.title}. ${activeStep.instruction}.${countPart}`;
+    const text = `Carreiras concluídas: ${rowCount}. ` + spokenStep(activeStep);
     speak(`exec-step-${activeStep.number}`, text, rate);
   }, [activeStep, rate, rowCount, speak]);
 
@@ -353,6 +354,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           <p className="text-base sm:text-lg text-[#1F2421] leading-relaxed">
             {activeStep.instruction}
           </p>
+          <RecipeStepGuide key={recipe.id+':'+activeStep.number} recipe={recipe} step={activeStep} completedRows={rowCount} speak={speak}/>
 
           {/* Navegação entre passos */}
           <div className="grid grid-cols-2 gap-2.5 pt-1">

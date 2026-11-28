@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { AlertCircle, Camera, Send, Sparkles, X } from 'lucide-react';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
 
@@ -25,7 +25,8 @@ const QUICK_QUESTIONS = [
   'Como aumentar o tamanho da peça?',
 ];
 
-export const AssistantView: React.FC = () => {
+export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({context,compact=false}) => {
+  const fieldId=useId();
   const [status, setStatus] = useState<AiStatusResponse | null>(null);
   const [statusLoading, setStatusLoading] = useState(true);
   const [question, setQuestion] = useState('');
@@ -105,6 +106,7 @@ export const AssistantView: React.FC = () => {
         credentials: 'same-origin',
         body: JSON.stringify({
           question: trimmed,
+          recipeContext: context,
           imageBase64: photoSnapshot?.base64,
           imageMimeType: photoSnapshot?.mimeType,
         }),
@@ -166,7 +168,7 @@ export const AssistantView: React.FC = () => {
   };
 
   return (
-    <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+    <section className={compact ? "rounded-2xl bg-[#FAFAF8] p-3 space-y-4" : "max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6"}>
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E5E2DC] pb-5">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">
@@ -207,7 +209,7 @@ export const AssistantView: React.FC = () => {
           Perguntas rápidas
         </p>
         <div className="flex flex-wrap gap-2">
-          {QUICK_QUESTIONS.map((q) => (
+          {(context ? ['Explique esta etapa com palavras simples.','Como conferir os pontos nesta carreira?','O que faço se a peça estiver diferente?'] : QUICK_QUESTIONS).map((q) => (
             <button
               key={q}
               type="button"
@@ -269,11 +271,11 @@ export const AssistantView: React.FC = () => {
         className="bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-4"
       >
         <div>
-          <label htmlFor="assistant-question" className="block text-sm font-semibold mb-1.5">
+          <label htmlFor={fieldId+"-question"} className="block text-sm font-semibold mb-1.5">
             Escreva sua dúvida sobre crochê
           </label>
           <textarea
-            id="assistant-question"
+            id={fieldId+"-question"}
             rows={3}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
@@ -304,14 +306,14 @@ export const AssistantView: React.FC = () => {
 
         <div className="flex flex-col sm:flex-row gap-2.5">
           <label
-            htmlFor="assistant-photo"
+            htmlFor={fieldId+"-photo"}
             className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <Camera className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
             <span>{selectedPhoto ? 'Trocar foto da peça' : 'Enviar foto da peça'}</span>
           </label>
           <input
-            id="assistant-photo"
+            id={fieldId+"-photo"}
             type="file"
             accept="image/*"
             onChange={(e) => void handlePhotoChange(e)}

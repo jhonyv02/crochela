@@ -17,6 +17,8 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { RecipeStepGuide } from './RecipeStepGuide';
+import { spokenStep } from '../utils/recipeGuide';
 import { useSpeechReader } from '../hooks/useSpeechReader';
 import type { Recipe } from '../types/crochet';
 import { clampStepNumber, formatDuration, formatTimeMinutes } from '../utils/crochetLogic';
@@ -89,7 +91,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
     const step = recipe.steps[startIndex];
     if (!step) return;
     onChangeStep(step.number);
-    const text = `Passo ${step.number}: ${step.title}. ${step.instruction}`;
+    const text = spokenStep(step);
     speak(`step-${step.number}`, text, rate, () => {
       if (startIndex + 1 < recipe.steps.length) {
         handleSpeakSequence(startIndex + 1);
@@ -264,6 +266,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
           <p className="text-base sm:text-lg text-[#1F2421] leading-relaxed">
             {activeStep.instruction}
           </p>
+          <RecipeStepGuide key={recipe.id+':'+activeStep.number} recipe={recipe} step={activeStep} completedRows={rowCount} speak={speak}/>
 
           {voiceUnavailableNotice && (
             <div

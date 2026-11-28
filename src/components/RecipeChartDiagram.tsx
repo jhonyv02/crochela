@@ -79,7 +79,7 @@ function getChartTitle(type: VerifiedChartType): string {
 function getChartLegend(type: VerifiedChartType): string {
   switch (type) {
     case 'circular_12pa':
-      return 'Legenda: anel central tracejado = Anel Mágico · traços verticais = Ponto Alto (12 na 1ª volta, 24 na 2ª, 36 na 3ª) · ponto cheio = Ponto Baixíssimo de fechamento.';
+      return 'Legenda: anel central tracejado = Anel Mágico · traços verticais = Ponto Alto (12 na 1ª volta, 24 na 2ª) · ponto cheio = Ponto Baixíssimo de fechamento.';
     case 'granny_square':
       return 'Legenda: centro circular = Anel Mágico · conjuntos de 3 barras = bloquinhos de 3 Pontos Altos · arcos nos cantos = 2 ou 3 correntinhas de quina.';
     case 'mesh_grid':

@@ -46,7 +46,7 @@ export function useSpeechReader() {
 
       const effectiveRate = customRate ?? rate;
       const estimatedMs = Math.min(
-        18000,
+        180000,
         Math.max(3000, Math.round((text.length * 55) / effectiveRate))
       );
 
