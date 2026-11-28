@@ -1,0 +1,373 @@
+import React from 'react';
+import { ArrowRight, Play, Search, Shuffle, Sparkles, X } from 'lucide-react';
+import type {
+  DifficultyLevel,
+  Recipe,
+  RecipeCategory,
+  SortOption,
+} from '../types/crochet';
+import { RECIPE_CATEGORIES } from '../data/recipes';
+import { clampStepNumber } from '../utils/crochetLogic';
+import { RecipeCard } from './RecipeCard';
+import { RecipeImage } from './RecipeImage';
+
+interface LibraryViewProps {
+  mode: 'biblioteca' | 'favoritas';
+  recipes: Recipe[];
+  totalRecipesCount: number;
+  lastRecipe: Recipe | null;
+  lastRecipeStep: number;
+  lastRecipeRows: number;
+  query: string;
+  onQueryChange: (q: string) => void;
+  selectedCategory: RecipeCategory | 'Todas';
+  onCategoryChange: (c: RecipeCategory | 'Todas') => void;
+  selectedDifficulty: DifficultyLevel | 'Todas';
+  onDifficultyChange: (d: DifficultyLevel | 'Todas') => void;
+  sortBy: SortOption;
+  onSortChange: (s: SortOption) => void;
+  onlyCurated: boolean;
+  onToggleCurated: () => void;
+  favoriteIds: string[];
+  completedIds: string[];
+  recipeRows: Record<string, number>;
+  recipeSteps: Record<string, number>;
+  onOpenRecipe: (recipeId: string) => void;
+  onToggleFavorite: (recipeId: string) => void;
+  onOpenSurprise: () => void;
+  onGoToLibrary: () => void;
+  onResetFilters: () => void;
+}
+
+const DIFFICULTIES: (DifficultyLevel | 'Todas')[] = [
+  'Todas',
+  'Iniciante',
+  'Intermediário',
+  'Avançado',
+];
+
+export const LibraryView: React.FC<LibraryViewProps> = ({
+  mode,
+  recipes,
+  totalRecipesCount,
+  lastRecipe,
+  lastRecipeStep,
+  lastRecipeRows,
+  query,
+  onQueryChange,
+  selectedCategory,
+  onCategoryChange,
+  selectedDifficulty,
+  onDifficultyChange,
+  sortBy,
+  onSortChange,
+  onlyCurated,
+  onToggleCurated,
+  favoriteIds,
+  completedIds,
+  recipeRows,
+  recipeSteps,
+  onOpenRecipe,
+  onToggleFavorite,
+  onOpenSurprise,
+  onGoToLibrary,
+  onResetFilters,
+}) => {
+  const hasActiveFilters =
+    query.trim().length > 0 ||
+    selectedCategory !== 'Todas' ||
+    selectedDifficulty !== 'Todas' ||
+    onlyCurated ||
+    sortBy !== 'curadoria';
+
+  if (mode === 'favoritas') {
+    return (
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E5E2DC] pb-5">
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] text-balance">
+              Suas receitas favoritas
+            </h1>
+            <p className="mt-1 text-sm sm:text-base text-[#575D59]">
+              Salve suas peças preferidas para encontrar rápido na hora de pegar a agulha.
+            </p>
+          </div>
+          <span className="text-sm font-semibold text-[#1B5E4A] tabular-nums">
+            {recipes.length} {recipes.length === 1 ? 'receita salva' : 'receitas salvas'}
+          </span>
+        </div>
+
+        {recipes.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 sm:p-10 text-center max-w-xl mx-auto space-y-4">
+            <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+              Nenhuma receita favoritada ainda
+            </h2>
+            <p className="text-base text-[#575D59]">
+              Toque no coração de qualquer receita na biblioteca para guardá-la aqui e acompanhar
+              suas carreiras.
+            </p>
+            <button
+              type="button"
+              onClick={onGoToLibrary}
+              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] cursor-pointer"
+            >
+              Explorar receitas
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {recipes.map((recipe, index) => (
+              <RecipeCard
+                key={recipe.id}
+                recipe={recipe}
+                isFavorite={favoriteIds.includes(recipe.id)}
+                isCompleted={completedIds.includes(recipe.id)}
+                savedRows={recipeRows[recipe.id] ?? 0}
+                savedStep={recipeSteps[recipe.id] ?? 0}
+                imageLoading={index < 2 ? 'eager' : 'lazy'}
+                onOpenRecipe={onOpenRecipe}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  const clampedResumeStep = lastRecipe
+    ? clampStepNumber(lastRecipeStep, lastRecipe.steps.length)
+    : 1;
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
+      {/* Cabeçalho compacto no topo para exibir busca e receitas logo no celular */}
+      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] leading-tight">
+            Biblioteca de receitas
+          </h1>
+          <p className="mt-1 text-sm text-[#575D59]">
+            <strong className="font-semibold text-[#1B5E4A] tabular-nums">
+              {totalRecipesCount} {totalRecipesCount === 1 ? 'receita cadastrada' : 'receitas cadastradas'}
+            </strong>
+            {' · '}Passo a passo com áudio, contador e calculadoras.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenSurprise}
+          className="hidden sm:inline-flex min-h-[44px] px-4 py-2 rounded-xl border border-[#D8D4CC] bg-white text-[#1F2421] text-sm font-semibold hover:bg-[#F1EFEA] items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+        >
+          <Shuffle className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
+          <span>Sortear receita</span>
+        </button>
+      </section>
+
+      {/* Cartão "Continuar receita" quando já existe uma receita iniciada */}
+      {lastRecipe && (
+        <section
+          aria-labelledby="continue-recipe-heading"
+          className="bg-[#F0F7F4] rounded-2xl border border-[#1B5E4A]/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-[#D8E5DF] shrink-0">
+              <RecipeImage
+                src={lastRecipe.imageUrl}
+                alt={`Foto de ${lastRecipe.title}`}
+                title={lastRecipe.title}
+                loading="eager"
+                className="w-full h-full"
+              />
+            </div>
+            <div className="min-w-0">
+              <p
+                id="continue-recipe-heading"
+                className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A] inline-flex items-center gap-1"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                <span>Continuar receita</span>
+              </p>
+              <h2 className="mt-0.5 font-display text-lg sm:text-xl font-bold text-[#1F2421] truncate">
+                {lastRecipe.title}
+              </h2>
+              <p className="mt-0.5 text-xs sm:text-sm text-[#3F4843] tabular-nums">
+                Passo {clampedResumeStep} de {lastRecipe.steps.length}
+                {lastRecipeRows > 0
+                  ? ` · ${lastRecipeRows}/${lastRecipe.targetRows} carreiras`
+                  : ` · ${lastRecipe.yarn}`}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onOpenRecipe(lastRecipe.id)}
+            className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          >
+            <span>Continuar no passo {clampedResumeStep}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </section>
+      )}
+
+      {/* Busca e Filtros Compactos logo no início da biblioteca */}
+      <section
+        aria-label="Busca e filtros de receitas"
+        className="bg-white rounded-2xl border border-[#E5E2DC] p-3.5 sm:p-5 space-y-3"
+      >
+        <div>
+          <label htmlFor="recipe-search" className="block text-xs sm:text-sm font-semibold text-[#1F2421] mb-1">
+            Buscar por receita ou fio
+          </label>
+          <div className="relative">
+            <Search
+              className="w-4 h-4 sm:w-5 sm:h-5 text-[#575D59] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              id="recipe-search"
+              type="search"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+              placeholder="Nome da peça ou fio (ex: Tapete, Barbante, Anne)..."
+              className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm sm:text-base text-[#1F2421] placeholder:text-[#767C78] focus:outline-none focus:border-[#1B5E4A] focus:ring-2 focus:ring-[#1B5E4A]/20"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="col-span-2 sm:col-span-1">
+            <label htmlFor="category-select" className="block text-xs font-semibold text-[#575D59] mb-1">
+              Categoria
+            </label>
+            <select
+              id="category-select"
+              value={selectedCategory}
+              onChange={(e) => onCategoryChange(e.target.value as RecipeCategory | 'Todas')}
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm text-[#1F2421] focus:outline-none focus:border-[#1B5E4A] cursor-pointer"
+            >
+              <option value="Todas">Todas</option>
+              {RECIPE_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="difficulty-select" className="block text-xs font-semibold text-[#575D59] mb-1">
+              Nível
+            </label>
+            <select
+              id="difficulty-select"
+              value={selectedDifficulty}
+              onChange={(e) => onDifficultyChange(e.target.value as DifficultyLevel | 'Todas')}
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm text-[#1F2421] focus:outline-none focus:border-[#1B5E4A] cursor-pointer"
+            >
+              {DIFFICULTIES.map((diff) => (
+                <option key={diff} value={diff}>
+                  {diff === 'Todas' ? 'Todos' : diff}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="sort-select" className="block text-xs font-semibold text-[#575D59] mb-1">
+              Ordenar
+            </label>
+            <select
+              id="sort-select"
+              value={sortBy}
+              onChange={(e) => onSortChange(e.target.value as SortOption)}
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm text-[#1F2421] focus:outline-none focus:border-[#1B5E4A] cursor-pointer"
+            >
+              <option value="curadoria">Selecionadas</option>
+              <option value="tempo_menor">Menor tempo</option>
+              <option value="nivel_facil">Mais fáceis</option>
+              <option value="alfabetica">Ordem A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <button
+            type="button"
+            onClick={onToggleCurated}
+            aria-pressed={onlyCurated}
+            className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+              onlyCurated
+                ? 'bg-[#1B5E4A] text-white border-[#1B5E4A]'
+                : 'bg-[#FAFAF8] text-[#1F2421] border-[#D8D4CC] hover:bg-[#F1EFEA]'
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Selecionadas a dedo</span>
+          </button>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#D8D4CC] bg-white text-xs sm:text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Limpar filtros</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Contagem real e filtrada separadas + Lista de receitas */}
+      <section id="catalogo-receitas" aria-labelledby="catalogo-heading" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="catalogo-heading" className="sr-only">
+            Receitas disponíveis
+          </h2>
+          <p data-testid="catalog-counts" className="text-sm text-[#575D59] tabular-nums">
+            Mostrando <strong className="text-[#1F2421]">{recipes.length}</strong> de{' '}
+            <strong className="text-[#1F2421]">{totalRecipesCount}</strong> receitas cadastradas
+          </p>
+        </div>
+
+        {recipes.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 sm:p-10 text-center space-y-4">
+            <h3 className="font-display text-2xl font-bold text-[#1F2421]">
+              Nenhuma receita encontrada com esses filtros
+            </h3>
+            <p className="text-base text-[#575D59] max-w-md mx-auto">
+              Tente buscar outro nome de fio (como Barbante ou Anne) ou limpe os filtros para ver
+              todas as {totalRecipesCount} receitas.
+            </p>
+            <button
+              type="button"
+              onClick={onResetFilters}
+              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] cursor-pointer"
+            >
+              Mostrar todas as receitas
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            {recipes.map((recipe, index) => (
+              <RecipeCard
+                key={recipe.id}
+                recipe={recipe}
+                isFavorite={favoriteIds.includes(recipe.id)}
+                isCompleted={completedIds.includes(recipe.id)}
+                savedRows={recipeRows[recipe.id] ?? 0}
+                savedStep={recipeSteps[recipe.id] ?? 0}
+                imageLoading={index < 2 ? 'eager' : 'lazy'}
+                onOpenRecipe={onOpenRecipe}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+};

@@ -1,0 +1,772 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Calculator,
+  Maximize2,
+  Minimize2,
+  Minus,
+  Plus,
+  RotateCcw,
+  Ruler,
+  Sparkles,
+} from 'lucide-react';
+import type { CounterProject } from '../hooks/useLocalProgress';
+import type { PieceShape, Recipe, StitchDensity } from '../types/crochet';
+import {
+  calculateCrochetPrice,
+  calculateRequiredYarn,
+  formatBRL,
+} from '../utils/crochetLogic';
+
+export type ToolsSubTab = 'contador' | 'preco' | 'materiais';
+
+interface ToolsViewProps {
+  activeSubTab: ToolsSubTab;
+  onSelectSubTab: (tab: ToolsSubTab) => void;
+  counters: CounterProject[];
+  activeCounterId: string;
+  onSelectCounter: (id: string) => void;
+  onUpdateCounter: (id: string, patch: Partial<CounterProject>) => void;
+  onAddCounter: (name: string, targetRows: number, recipeId?: string | null) => void;
+  recipes: Recipe[];
+  recipeRows: Record<string, number>;
+  lastRecipeId: string | null;
+  onChangeRecipeRowCount: (recipeId: string, rows: number) => void;
+  onOpenBusinessPricing?: () => void;
+}
+
+type UnifiedCounterItem =
+  | {
+      kind: 'recipe';
+      key: string;
+      recipeId: string;
+      name: string;
+      rows: number;
+      targetRows: number;
+    }
+  | {
+      kind: 'custom';
+      key: string;
+      counterId: string;
+      name: string;
+      rows: number;
+      targetRows: number;
+    };
+
+export const ToolsView: React.FC<ToolsViewProps> = ({
+  activeSubTab,
+  onSelectSubTab,
+  counters,
+  activeCounterId,
+  onSelectCounter,
+  onUpdateCounter,
+  onAddCounter,
+  recipes,
+  recipeRows,
+  lastRecipeId,
+  onChangeRecipeRowCount,
+  onOpenBusinessPricing,
+}) => {
+  const [isFullscreenCounter, setIsFullscreenCounter] = useState(false);
+  const [newProjectName, setNewProjectName] = useState('');
+  const [selectedUnifiedKey, setSelectedUnifiedKey] = useState<string>('');
+
+  // Price calculator state
+  const [materialCost, setMaterialCost] = useState(45);
+  const [hoursWorked, setHoursWorked] = useState(6);
+  const [hourlyRate, setHourlyRate] = useState(25);
+  const [extraCosts, setExtraCosts] = useState(12);
+  const [profitMarginPercent, setProfitMarginPercent] = useState(25);
+
+  // Material calculator state
+  const [shape, setShape] = useState<PieceShape>('retangular');
+  const [widthCm, setWidthCm] = useState(50);
+  const [lengthCm, setLengthCm] = useState(75);
+  const [stitch, setStitch] = useState<StitchDensity>('alto');
+  const [yarnMetersPerSkein, setYarnMetersPerSkein] = useState(226);
+  const [yarnGramsPerSkein, setYarnGramsPerSkein] = useState(200);
+  const [includeSafetyMargin, setIncludeSafetyMargin] = useState(true);
+
+  // Unifica contadores customizados + receitas em andamento sem duplicar quando vinculados
+  const unifiedItems = useMemo<UnifiedCounterItem[]>(() => {
+    const linkedRecipeIds = new Set(
+      counters.map((c) => c.recipeId).filter((id): id is string => Boolean(id))
+    );
+
+    const recipeItems: UnifiedCounterItem[] = recipes
+      .filter((r) => !linkedRecipeIds.has(r.id) && ((recipeRows[r.id] ?? 0) > 0 || r.id === lastRecipeId))
+      .map((r) => ({
+        kind: 'recipe',
+        key: `recipe:${r.id}`,
+        recipeId: r.id,
+        name: r.title,
+        rows: recipeRows[r.id] ?? 0,
+        targetRows: r.targetRows,
+      }));
+
+    const customItems: UnifiedCounterItem[] = counters.map((c) => ({
+      kind: 'custom',
+      key: `custom:${c.id}`,
+      counterId: c.id,
+      name: c.name,
+      rows: c.recipeId ? recipeRows[c.recipeId] ?? c.rows : c.rows,
+      targetRows: c.targetRows,
+    }));
+
+    return [...recipeItems, ...customItems];
+  }, [counters, lastRecipeId, recipeRows, recipes]);
+
+  const activeUnified = useMemo(() => {
+    if (selectedUnifiedKey) {
+      const matched = unifiedItems.find((i) => i.key === selectedUnifiedKey);
+      if (matched) return matched;
+    }
+    if (activeCounterId) {
+      const matchedCustom = unifiedItems.find(
+        (i) => i.kind === 'custom' && i.counterId === activeCounterId
+      );
+      if (matchedCustom) return matchedCustom;
+    }
+    return unifiedItems[0] ?? null;
+  }, [activeCounterId, selectedUnifiedKey, unifiedItems]);
+
+  const updateUnifiedRows = (item: UnifiedCounterItem, nextRows: number) => {
+    const safeRows = Math.max(0, Math.floor(nextRows));
+    if (item.kind === 'recipe') {
+      onChangeRecipeRowCount(item.recipeId, safeRows);
+    } else {
+      onUpdateCounter(item.counterId, { rows: safeRows });
+    }
+  };
+
+  const handleTapIncrement = () => {
+    if (!activeUnified) return;
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      try {
+        navigator.vibrate(25);
+      } catch {
+        // Ignore vibration unsupported
+      }
+    }
+    updateUnifiedRows(activeUnified, activeUnified.rows + 1);
+  };
+
+  const priceResult = calculateCrochetPrice({
+    materialCost,
+    hoursWorked,
+    hourlyRate,
+    extraCosts,
+    profitMarginPercent,
+  });
+
+  const materialResult = calculateRequiredYarn({
+    shape,
+    widthCm,
+    lengthCm,
+    stitch,
+    yarnMetersPerSkein,
+    yarnGramsPerSkein,
+    includeSafetyMargin,
+  });
+
+  // Distraction-free full-screen counter overlay
+  if (isFullscreenCounter && activeUnified) {
+    return (
+      <div
+        className="fixed inset-0 z-50 bg-[#FAFAF8] flex flex-col justify-between p-4 sm:p-8"
+        role="region"
+        aria-label="Contador de carreiras em tela cheia"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold text-[#1B5E4A]">Contador em tela cheia</p>
+            <h2 className="font-display text-2xl font-bold text-[#1F2421]">{activeUnified.name}</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsFullscreenCounter(false)}
+            className="min-h-[48px] px-4 py-2 rounded-xl bg-white border border-[#D8D4CC] text-sm font-semibold text-[#1F2421] inline-flex items-center gap-2 cursor-pointer"
+          >
+            <Minimize2 className="w-4 h-4" aria-hidden="true" />
+            <span>Sair da tela cheia</span>
+          </button>
+        </div>
+
+        <div className="text-center space-y-2 my-auto">
+          <span className="font-mono text-8xl sm:text-9xl font-bold text-[#1F2421] tabular-nums block">
+            {activeUnified.rows}
+          </span>
+          <p className="text-base text-[#575D59] tabular-nums">
+            Meta: {activeUnified.targetRows} carreiras
+          </p>
+        </div>
+
+        <div className="space-y-4 max-w-xl w-full mx-auto">
+          <button
+            type="button"
+            onClick={handleTapIncrement}
+            aria-label="Somar +1 carreira"
+            className="w-full min-h-[200px] rounded-3xl bg-[#1B5E4A] text-white hover:bg-[#144838] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 shadow-lg cursor-pointer"
+          >
+            <span className="font-mono text-5xl font-bold">+1</span>
+            <span className="text-base font-medium text-white/90">
+              Toque aqui sem precisar olhar
+            </span>
+          </button>
+
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => updateUnifiedRows(activeUnified, activeUnified.rows - 1)}
+              className="min-h-[56px] rounded-2xl bg-white border border-[#D8D4CC] text-base font-semibold text-[#1F2421] inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Minus className="w-5 h-5" aria-hidden="true" />
+              <span>Voltar 1</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => updateUnifiedRows(activeUnified, 0)}
+              className="min-h-[56px] rounded-2xl bg-white border border-[#D8D4CC] text-base font-semibold text-[#1F2421] inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <RotateCcw className="w-5 h-5" aria-hidden="true" />
+              <span>Zerar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <div className="space-y-2 border-b border-[#E5E2DC] pb-6">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">
+          Ferramentas de execução
+        </h1>
+        <p className="text-base text-[#575D59]">
+          Conte carreiras sincronizadas com sua receita, calcule preços e estime a quantidade de
+          novelos antes de comprar.
+        </p>
+      </div>
+
+      {/* Sub-navigation Tabs */}
+      <div
+        role="tablist"
+        aria-label="Escolha uma ferramenta"
+        className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#EFECE6]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSubTab === 'contador'}
+          onClick={() => onSelectSubTab('contador')}
+          className={`min-h-[48px] px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+            activeSubTab === 'contador'
+              ? 'bg-white text-[#1B5E4A] shadow-sm'
+              : 'text-[#575D59] hover:text-[#1F2421]'
+          }`}
+        >
+          <Sparkles className="w-4 h-4" aria-hidden="true" />
+          <span>Contador de carreiras</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSubTab === 'preco'}
+          onClick={() => onSelectSubTab('preco')}
+          className={`min-h-[48px] px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+            activeSubTab === 'preco'
+              ? 'bg-white text-[#1B5E4A] shadow-sm'
+              : 'text-[#575D59] hover:text-[#1F2421]'
+          }`}
+        >
+          <Calculator className="w-4 h-4" aria-hidden="true" />
+          <span>Calculadora de preço</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSubTab === 'materiais'}
+          onClick={() => onSelectSubTab('materiais')}
+          className={`min-h-[48px] px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+            activeSubTab === 'materiais'
+              ? 'bg-white text-[#1B5E4A] shadow-sm'
+              : 'text-[#575D59] hover:text-[#1F2421]'
+          }`}
+        >
+          <Ruler className="w-4 h-4" aria-hidden="true" />
+          <span>Calculadora de materiais</span>
+        </button>
+      </div>
+
+      {/* 1. Contador de Carreiras Unificado */}
+      {activeSubTab === 'contador' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {activeUnified ? (
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+                    {activeUnified.name}
+                  </h2>
+                  <p className="text-sm text-[#575D59] tabular-nums">
+                    Progresso: {activeUnified.rows} de {activeUnified.targetRows} carreiras
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsFullscreenCounter(true)}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F1EFEA] text-sm font-semibold text-[#1F2421] hover:bg-[#E5E2DC] inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Maximize2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Abrir em tela cheia</span>
+                </button>
+              </div>
+
+              <div className="text-center py-4 bg-[#FAFAF8] rounded-2xl border border-[#EFECE6]">
+                <span
+                  data-testid="tools-counter-value"
+                  className="font-mono text-7xl font-bold text-[#1F2421] tabular-nums"
+                >
+                  {activeUnified.rows}
+                </span>
+                <span className="mt-1 block text-sm text-[#575D59]">carreiras contadas</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleTapIncrement}
+                aria-label="Somar +1 carreira"
+                className="w-full min-h-[168px] rounded-3xl bg-[#1B5E4A] text-white hover:bg-[#144838] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer"
+              >
+                <span className="font-mono text-4xl font-bold">+1 carreira</span>
+                <span className="text-sm text-white/90">
+                  Sincronizado automaticamente com sua receita
+                </span>
+              </button>
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => updateUnifiedRows(activeUnified, activeUnified.rows - 1)}
+                  className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D8D4CC] bg-white text-sm font-semibold text-[#1F2421] hover:bg-[#F7F6F3] inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Minus className="w-4 h-4" aria-hidden="true" />
+                  <span>Diminuir 1</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => updateUnifiedRows(activeUnified, 0)}
+                  className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D8D4CC] bg-white text-sm font-semibold text-[#1F2421] hover:bg-[#F7F6F3] inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <RotateCcw className="w-4 h-4" aria-hidden="true" />
+                  <span>Zerar contador</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 text-center space-y-3">
+              <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+                Nenhum contador ativo no momento
+              </h2>
+              <p className="text-sm sm:text-base text-[#575D59]">
+                Inicie qualquer receita da biblioteca ou crie um contador avulso abaixo para sua
+                peça livre.
+              </p>
+            </div>
+          )}
+
+          {/* Lista unificada + Criação */}
+          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-6 space-y-5">
+            <h3 className="font-display text-xl font-bold text-[#1F2421]">
+              Receitas e contadores
+            </h3>
+
+            {unifiedItems.length > 0 && (
+              <div className="space-y-2">
+                {unifiedItems.map((item) => {
+                  const isSelected = activeUnified?.key === item.key;
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => {
+                        setSelectedUnifiedKey(item.key);
+                        if (item.kind === 'custom') {
+                          onSelectCounter(item.counterId);
+                        }
+                      }}
+                      className={`w-full min-h-[56px] px-4 py-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'border-[#1B5E4A] bg-[#F0F7F4]'
+                          : 'border-[#E5E2DC] bg-[#FAFAF8] hover:bg-[#F1EFEA]'
+                      }`}
+                    >
+                      <span className="font-semibold text-[#1F2421] truncate">{item.name}</span>
+                      <span className="font-mono text-sm font-bold text-[#1B5E4A] tabular-nums shrink-0">
+                        {item.rows}/{item.targetRows}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {activeUnified && activeUnified.kind === 'custom' && (
+              <div className="pt-3 border-t border-[#EFECE6] space-y-2">
+                <label htmlFor="target-rows-input" className="block text-sm font-semibold text-[#1F2421]">
+                  Meta de carreiras do contador
+                </label>
+                <input
+                  id="target-rows-input"
+                  type="number"
+                  min={1}
+                  value={activeUnified.targetRows}
+                  onChange={(e) =>
+                    onUpdateCounter(activeUnified.counterId, {
+                      targetRows: Math.max(1, Number(e.target.value) || 1),
+                    })
+                  }
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newProjectName.trim()) return;
+                onAddCounter(newProjectName, 20, null);
+                setNewProjectName('');
+                setSelectedUnifiedKey('');
+              }}
+              className="pt-3 border-t border-[#EFECE6] space-y-2"
+            >
+              <label htmlFor="new-project-name" className="block text-sm font-semibold text-[#1F2421]">
+                Criar novo contador avulso
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="new-project-name"
+                  type="text"
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  placeholder="Ex: Sousplat verde"
+                  className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                />
+                <button
+                  type="submit"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] cursor-pointer whitespace-nowrap"
+                >
+                  Adicionar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Calculadora de Preço */}
+      {activeSubTab === 'preco' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-5">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+                Calculadora de preço rápida
+              </h2>
+              <p className="mt-1 text-sm text-[#575D59]">
+                Valorize seu tempo e material. Para calcular com margem líquida real e enviar
+                orçamento no WhatsApp, use também a área Meu Negócio.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="calc-material" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Custo dos materiais (R$)
+                </label>
+                <input
+                  id="calc-material"
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  value={materialCost}
+                  onChange={(e) => setMaterialCost(Number(e.target.value) || 0)}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="calc-extras" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Embalagem e extras (R$)
+                </label>
+                <input
+                  id="calc-extras"
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  value={extraCosts}
+                  onChange={(e) => setExtraCosts(Number(e.target.value) || 0)}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="calc-hours" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Horas trabalhadas
+                </label>
+                <input
+                  id="calc-hours"
+                  type="number"
+                  min={0}
+                  step="0.5"
+                  value={hoursWorked}
+                  onChange={(e) => setHoursWorked(Number(e.target.value) || 0)}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="calc-rate" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Valor da sua hora (R$/h)
+                </label>
+                <input
+                  id="calc-rate"
+                  type="number"
+                  min={0}
+                  step="1"
+                  value={hourlyRate}
+                  onChange={(e) => setHourlyRate(Number(e.target.value) || 0)}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+
+              <div className="sm:col-span-2">
+                <label htmlFor="calc-margin" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Acréscimo sobre o custo (%)
+                </label>
+                <input
+                  id="calc-margin"
+                  type="number"
+                  min={0}
+                  max={300}
+                  value={profitMarginPercent}
+                  onChange={(e) => setProfitMarginPercent(Number(e.target.value) || 0)}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+            </div>
+
+            {onOpenBusinessPricing && (
+              <button
+                type="button"
+                onClick={onOpenBusinessPricing}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#1B5E4A]/40 bg-[#F0F7F4] text-[#1B5E4A] text-sm font-bold cursor-pointer"
+              >
+                Abrir calculadora avançada com margem real em Meu Negócio
+              </button>
+            )}
+          </div>
+
+          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-5">
+            <div>
+              <span className="text-sm font-semibold text-[#1B5E4A]">Preço sugerido de venda</span>
+              <p
+                data-testid="price-suggested-total"
+                className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#1F2421] tabular-nums"
+              >
+                {formatBRL(priceResult.suggestedPrice)}
+              </p>
+            </div>
+
+            <dl className="space-y-3 pt-4 border-t border-[#EFECE6] text-sm">
+              <div className="flex items-center justify-between">
+                <dt className="text-[#575D59]">Materiais + extras</dt>
+                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                  {formatBRL(priceResult.materialAndExtras)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-[#575D59]">Sua mão de obra ({hoursWorked}h)</dt>
+                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                  {formatBRL(priceResult.laborCost)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-[#575D59]">Custo base total</dt>
+                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                  {formatBRL(priceResult.baseCost)}
+                </dd>
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-[#EFECE6]">
+                <dt className="text-[#1B5E4A] font-semibold">
+                  Acréscimo adicional ({profitMarginPercent}%)
+                </dt>
+                <dd className="font-mono font-bold text-[#1B5E4A] tabular-nums">
+                  {formatBRL(priceResult.profitAmount)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      )}
+
+      {/* 3. Calculadora de Materiais */}
+      {activeSubTab === 'materiais' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-5">
+            <div>
+              <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+                Calculadora de materiais
+              </h2>
+              <p className="mt-1 text-sm text-[#575D59]">
+                Estime quantos metros e novelos comprar para não faltar fio no meio da peça nem
+                desperdiçar material.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="mat-shape" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Formato da peça
+                </label>
+                <select
+                  id="mat-shape"
+                  value={shape}
+                  onChange={(e) => setShape(e.target.value as PieceShape)}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base cursor-pointer"
+                >
+                  <option value="retangular">Retangular (tapete, manta, trilho)</option>
+                  <option value="redonda">Redonda (mandala, sousplat, cesto)</option>
+                  <option value="vestuario">Vestuário (blusa, cardigã)</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="mat-stitch" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Ponto principal
+                </label>
+                <select
+                  id="mat-stitch"
+                  value={stitch}
+                  onChange={(e) => setStitch(e.target.value as StitchDensity)}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base cursor-pointer"
+                >
+                  <option value="alto">Ponto Alto (rende mais)</option>
+                  <option value="meio_alto">Meio Ponto Alto</option>
+                  <option value="baixo">Ponto Baixo (trama fechada)</option>
+                  <option value="fantasia">Ponto Pipoca / Relevo</option>
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="mat-width" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  {shape === 'redonda' ? 'Diâmetro desejado (cm)' : 'Largura (cm)'}
+                </label>
+                <input
+                  id="mat-width"
+                  type="number"
+                  min={5}
+                  value={widthCm}
+                  onChange={(e) => setWidthCm(Math.max(5, Number(e.target.value) || 5))}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+
+              {shape !== 'redonda' && (
+                <div>
+                  <label htmlFor="mat-length" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                    Comprimento / Altura (cm)
+                  </label>
+                  <input
+                    id="mat-length"
+                    type="number"
+                    min={5}
+                    value={lengthCm}
+                    onChange={(e) => setLengthCm(Math.max(5, Number(e.target.value) || 5))}
+                    className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="mat-skein-m" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Metragem do novelo (m)
+                </label>
+                <input
+                  id="mat-skein-m"
+                  type="number"
+                  min={20}
+                  value={yarnMetersPerSkein}
+                  onChange={(e) => setYarnMetersPerSkein(Math.max(20, Number(e.target.value) || 20))}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="mat-skein-g" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  Peso do novelo (g)
+                </label>
+                <input
+                  id="mat-skein-g"
+                  type="number"
+                  min={20}
+                  value={yarnGramsPerSkein}
+                  onChange={(e) => setYarnGramsPerSkein(Math.max(20, Number(e.target.value) || 20))}
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                />
+              </div>
+            </div>
+
+            <label className="flex items-center gap-3 pt-2 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeSafetyMargin}
+                onChange={(e) => setIncludeSafetyMargin(e.target.checked)}
+                className="w-5 h-5 accent-[#1B5E4A] rounded cursor-pointer"
+              />
+              <span className="text-sm font-medium text-[#1F2421]">
+                Incluir margem de segurança de +10% para variações de tensão
+              </span>
+            </label>
+          </div>
+
+          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-5">
+            <div>
+              <span className="text-sm font-semibold text-[#1B5E4A]">Quantidade para comprar</span>
+              <p
+                data-testid="material-skeins-needed"
+                className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#1F2421] tabular-nums"
+              >
+                {materialResult.skeinsNeeded}{' '}
+                <span className="text-2xl font-sans font-semibold">
+                  {materialResult.skeinsNeeded === 1 ? 'novelo' : 'novelos'}
+                </span>
+              </p>
+            </div>
+
+            <dl className="space-y-3 pt-4 border-t border-[#EFECE6] text-sm">
+              <div className="flex items-center justify-between">
+                <dt className="text-[#575D59]">Metragem estimada</dt>
+                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                  {materialResult.estimatedMeters.toLocaleString('pt-BR')} m
+                </dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-[#575D59]">Peso total estimado</dt>
+                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                  {materialResult.estimatedGrams.toLocaleString('pt-BR')} g
+                </dd>
+              </div>
+              <div className="flex items-center justify-between">
+                <dt className="text-[#575D59]">Área aproximada da peça</dt>
+                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                  {materialResult.areaCm2.toLocaleString('pt-BR')} cm²
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+};

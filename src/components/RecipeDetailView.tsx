@@ -1,0 +1,705 @@
+import React, { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Maximize2,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Square,
+  Volume2,
+  X,
+} from 'lucide-react';
+import { useSpeechReader } from '../hooks/useSpeechReader';
+import type { Recipe } from '../types/crochet';
+import { clampStepNumber, formatDuration, formatTimeMinutes } from '../utils/crochetLogic';
+import { LearnView } from './LearnView';
+import { RecipeChartDiagram } from './RecipeChartDiagram';
+import { RecipeImage } from './RecipeImage';
+
+interface RecipeDetailViewProps {
+  recipe: Recipe;
+  isFavorite: boolean;
+  isCompleted: boolean;
+  currentStepNumber: number;
+  rowCount: number;
+  timerSeconds: number;
+  onBack: () => void;
+  onStartCrocheting: () => void;
+  onToggleFavorite: () => void;
+  onToggleCompleted: () => void;
+  onChangeStep: (stepNumber: number) => void;
+  onChangeRowCount: (rows: number) => void;
+  onChangeTimerSeconds: (seconds: number) => void;
+  onOpenFullscreenCounter: () => void;
+}
+
+export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
+  recipe,
+  isFavorite,
+  isCompleted,
+  currentStepNumber,
+  rowCount,
+  timerSeconds,
+  onBack,
+  onStartCrocheting,
+  onToggleFavorite,
+  onToggleCompleted,
+  onChangeStep,
+  onChangeRowCount,
+  onChangeTimerSeconds,
+  onOpenFullscreenCounter,
+}) => {
+  const { speakingId, rate, setRate, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
+    useSpeechReader();
+  const [isTimerRunning, setIsTimerRunning] = useState(false);
+  const [showQuickRef, setShowQuickRef] = useState(false);
+
+  useEffect(() => {
+    if (!isTimerRunning) return;
+    const interval = window.setInterval(() => {
+      onChangeTimerSeconds(timerSeconds + 1);
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [isTimerRunning, onChangeTimerSeconds, timerSeconds]);
+
+  useEffect(() => {
+    return () => {
+      stop();
+    };
+  }, [stop]);
+
+  const activeStepNumber = clampStepNumber(currentStepNumber, recipe.steps.length);
+  const activeStepIndex = activeStepNumber - 1;
+  const activeStep = recipe.steps[activeStepIndex] ?? recipe.steps[0];
+
+  const progressPercent = Math.min(
+    100,
+    Math.round((rowCount / Math.max(1, recipe.targetRows)) * 100)
+  );
+
+  const handleSpeakSequence = (startIndex: number) => {
+    const step = recipe.steps[startIndex];
+    if (!step) return;
+    onChangeStep(step.number);
+    const text = `Passo ${step.number}: ${step.title}. ${step.instruction}`;
+    speak(`step-${step.number}`, text, rate, () => {
+      if (startIndex + 1 < recipe.steps.length) {
+        handleSpeakSequence(startIndex + 1);
+      }
+    });
+  };
+
+  const handleSelectStep = (stepNumber: number) => {
+    const safe = clampStepNumber(stepNumber, recipe.steps.length);
+    if (speakingId) {
+      stop();
+    }
+    onChangeStep(safe);
+  };
+
+  const activeStepAudioId = activeStep ? `step-${activeStep.number}` : '';
+  const isSpeakingActiveStep = speakingId === activeStepAudioId;
+
+  return (
+    <article className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-6 sm:space-y-8">
+      {/* Barra superior */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            stop();
+            onBack();
+          }}
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E5E2DC] text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center gap-2 cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          <span>Voltar às receitas</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowQuickRef(true)}
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E5E2DC] text-sm font-semibold text-[#1B5E4A] hover:bg-[#F0F7F4] inline-flex items-center gap-2 cursor-pointer"
+        >
+          <BookOpen className="w-4 h-4" aria-hidden="true" />
+          <span>Aprender pontos e medidas</span>
+        </button>
+      </div>
+
+      {/* Cabeçalho completo da receita */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-stretch">
+        <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-[#E5E2DC] bg-[#F1EFEA] aspect-[4/3] lg:aspect-auto lg:min-h-[280px]">
+          <RecipeImage
+            src={recipe.imageUrl}
+            alt={`Foto da receita ${recipe.title}`}
+            title={recipe.title}
+            loading="eager"
+            className="w-full h-full"
+          />
+        </div>
+
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-7 flex flex-col justify-between gap-5">
+          <div className="space-y-2.5">
+            <p className="text-xs sm:text-sm font-medium text-[#575D59]">
+              {recipe.category} ·{' '}
+              <span className="font-semibold text-[#1B5E4A]">{recipe.difficulty}</span> ·{' '}
+              <span className="tabular-nums">{formatTimeMinutes(recipe.estimatedMinutes)}</span>
+            </p>
+            <h1 className="font-display text-2xl sm:text-4xl font-bold text-[#1F2421] text-balance">
+              {recipe.title}
+            </h1>
+            <p className="text-sm sm:text-base text-[#575D59] leading-relaxed">{recipe.summary}</p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3.5 border-y border-[#EFECE6]">
+            <div>
+              <span className="block text-xs text-[#575D59]">Fio e quantidade</span>
+              <span className="mt-0.5 block text-xs sm:text-sm font-semibold text-[#1F2421]">
+                {recipe.yarnAmount || recipe.yarn}
+              </span>
+            </div>
+            <div>
+              <span className="block text-xs text-[#575D59]">Agulha</span>
+              <span className="mt-0.5 block text-xs sm:text-sm font-semibold text-[#1F2421] font-mono tabular-nums">
+                {recipe.hookSize}
+              </span>
+            </div>
+            <div>
+              <span className="block text-xs text-[#575D59]">Tamanho final</span>
+              <span className="mt-0.5 block text-xs sm:text-sm font-semibold text-[#1F2421]">
+                {recipe.finishedSize || 'Medida padrão'}
+              </span>
+            </div>
+            <div>
+              <span className="block text-xs text-[#575D59]">Carreiras</span>
+              <span className="mt-0.5 block text-xs sm:text-sm font-semibold text-[#1F2421] font-mono tabular-nums">
+                {recipe.targetRows} carreiras
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                stop();
+                onStartCrocheting();
+              }}
+              data-testid="start-crocheting-btn"
+              className="flex-1 sm:flex-initial min-h-[52px] px-6 py-3 rounded-2xl bg-[#1B5E4A] text-white text-sm sm:text-base font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+              <span>{rowCount > 0 ? 'Continuar esta peça' : 'Começar esta peça'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              aria-pressed={isFavorite}
+              className={`min-h-[52px] px-4 py-2.5 rounded-2xl text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                isFavorite
+                  ? 'bg-[#F0F7F4] border border-[#1B5E4A] text-[#1B5E4A]'
+                  : 'bg-[#F1EFEA] text-[#1F2421] hover:bg-[#E5E2DC]'
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
+              <span>{isFavorite ? 'Favoritada' : 'Favoritar'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleCompleted}
+              aria-pressed={isCompleted}
+              className={`min-h-[52px] px-4 py-2.5 rounded-2xl text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer border ${
+                isCompleted
+                  ? 'border-[#1B5E4A] bg-[#1B5E4A]/10 text-[#1B5E4A]'
+                  : 'border-[#D8D4CC] bg-white text-[#1F2421] hover:bg-[#F7F6F3]'
+              }`}
+            >
+              <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+              <span>{isCompleted ? 'Peça feita' : 'Já fiz'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Painel rápido de execução */}
+      {activeStep && (
+        <section
+          aria-labelledby="active-step-heading"
+          data-testid="active-step-panel"
+          className="bg-white rounded-3xl border-2 border-[#1B5E4A]/35 p-5 sm:p-6 space-y-4 shadow-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A] tabular-nums">
+                Passo atual: {activeStep.number} de {recipe.steps.length}
+                {activeStep.rowsRange ? ` · ${activeStep.rowsRange}` : ''}
+                {activeStep.stitchCount ? ` · ${activeStep.stitchCount}` : ''}
+              </p>
+              <h2
+                id="active-step-heading"
+                className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-[#1F2421]"
+              >
+                {activeStep.title}
+              </h2>
+            </div>
+
+            <div className="text-right tabular-nums">
+              <span className="text-xs text-[#575D59] block">Carreiras feitas</span>
+              <span className="font-mono text-lg font-bold text-[#1B5E4A]">
+                {rowCount} / {recipe.targetRows}
+              </span>
+            </div>
+          </div>
+
+          <p className="text-base sm:text-lg text-[#1F2421] leading-relaxed">
+            {activeStep.instruction}
+          </p>
+
+          {voiceUnavailableNotice && (
+            <div
+              role="status"
+              data-testid="voice-unavailable-notice"
+              className="rounded-2xl bg-[#FFF8EB] border border-[#E7C88B] px-4 py-3 flex items-start justify-between gap-3 text-xs sm:text-sm text-[#6B420B]"
+            >
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{voiceUnavailableNotice}</span>
+              </div>
+              <button
+                type="button"
+                onClick={clearVoiceNotice}
+                aria-label="Fechar aviso de voz"
+                className="p-1 rounded-lg hover:bg-[#F5E7C6] shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={() => handleSelectStep(activeStepNumber - 1)}
+              disabled={activeStepNumber <= 1}
+              className="min-h-[52px] px-3 py-2.5 rounded-2xl border border-[#D8D4CC] bg-[#FAFAF8] text-[#1F2421] text-sm font-semibold hover:bg-[#F1EFEA] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+              <span>Anterior</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleSelectStep(activeStepNumber + 1)}
+              disabled={activeStepNumber >= recipe.steps.length}
+              className="min-h-[52px] px-3 py-2.5 rounded-2xl border border-[#D8D4CC] bg-[#FAFAF8] text-[#1F2421] text-sm font-semibold hover:bg-[#F1EFEA] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>Próximo</span>
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (isSpeakingActiveStep) {
+                  stop();
+                } else {
+                  handleSpeakSequence(activeStepIndex);
+                }
+              }}
+              aria-pressed={isSpeakingActiveStep}
+              className={`min-h-[52px] px-3 py-2.5 rounded-2xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                isSpeakingActiveStep
+                  ? 'bg-[#B45309] text-white hover:bg-[#92400E]'
+                  : 'bg-[#F1EFEA] text-[#1F2421] hover:bg-[#E5E2DC]'
+              }`}
+            >
+              {isSpeakingActiveStep ? (
+                <>
+                  <Square className="w-4 h-4 fill-current" aria-hidden="true" />
+                  <span>Parar</span>
+                </>
+              ) : (
+                <>
+                  <Volume2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Ouvir</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onChangeRowCount(rowCount + 1)}
+              className="min-h-[52px] px-3 py-2.5 rounded-2xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] active:scale-[0.98] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-transform"
+            >
+              <span>+1 carreira</span>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Contador de Carreiras + Cronômetro */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <section
+          aria-labelledby="recipe-counter-heading"
+          className="bg-white rounded-3xl border border-[#E5E2DC] p-6 space-y-4"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 id="recipe-counter-heading" className="font-display text-xl font-bold text-[#1F2421]">
+                Contador de carreiras
+              </h2>
+              <p className="text-sm text-[#575D59] tabular-nums">
+                Meta da receita: {recipe.targetRows} carreiras ({progressPercent}%)
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenFullscreenCounter}
+              className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#F1EFEA] text-xs sm:text-sm font-semibold text-[#1F2421] hover:bg-[#E5E2DC] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Maximize2 className="w-4 h-4" aria-hidden="true" />
+              <span>Tela cheia</span>
+            </button>
+          </div>
+
+          <div className="w-full h-2.5 rounded-full bg-[#EFECE6] overflow-hidden">
+            <div
+              className="h-full bg-[#1B5E4A] transition-all duration-200"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onChangeRowCount(Math.max(0, rowCount - 1))}
+              aria-label="Diminuir uma carreira"
+              className="min-h-[56px] min-w-[64px] px-4 rounded-2xl border border-[#D8D4CC] bg-[#FAFAF8] text-[#1F2421] hover:bg-[#F1EFEA] flex items-center justify-center cursor-pointer"
+            >
+              <Minus className="w-6 h-6" aria-hidden="true" />
+            </button>
+
+            <div className="flex-1 text-center py-2">
+              <span
+                data-testid="recipe-row-count"
+                className="font-mono text-4xl font-bold text-[#1F2421] tabular-nums"
+              >
+                {rowCount}
+              </span>
+              <span className="block text-xs text-[#575D59]">carreiras feitas</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onChangeRowCount(rowCount + 1)}
+              aria-label="Somar uma carreira no contador"
+              className="min-h-[56px] min-w-[110px] px-6 rounded-2xl bg-[#1B5E4A] text-white text-lg font-bold hover:bg-[#144838] active:scale-[0.98] flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-5 h-5" aria-hidden="true" />
+              <span>1</span>
+            </button>
+          </div>
+
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={() => onChangeRowCount(0)}
+              className="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold text-[#575D59] hover:text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Zerar carreiras</span>
+            </button>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="recipe-stopwatch-heading"
+          className="bg-white rounded-3xl border border-[#E5E2DC] p-6 flex flex-col justify-between gap-4"
+        >
+          <div>
+            <h2
+              id="recipe-stopwatch-heading"
+              className="font-display text-xl font-bold text-[#1F2421]"
+            >
+              Cronômetro da peça
+            </h2>
+            <p className="text-sm text-[#575D59]">
+              Acompanhe quanto tempo você leva para saber quanto cobrar depois.
+            </p>
+          </div>
+
+          <div className="py-2 text-center">
+            <span
+              data-testid="recipe-stopwatch-display"
+              className="font-mono text-4xl font-bold text-[#1F2421] tabular-nums"
+            >
+              {formatDuration(timerSeconds)}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsTimerRunning((r) => !r)}
+              className={`flex-1 min-h-[52px] px-5 py-3 rounded-2xl text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                isTimerRunning
+                  ? 'bg-[#B45309] text-white hover:bg-[#92400E]'
+                  : 'bg-[#1B5E4A] text-white hover:bg-[#144838]'
+              }`}
+            >
+              {isTimerRunning ? (
+                <>
+                  <Pause className="w-4 h-4" aria-hidden="true" />
+                  <span>Pausar cronômetro</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4" aria-hidden="true" />
+                  <span>{timerSeconds > 0 ? 'Continuar' : 'Iniciar cronômetro'}</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsTimerRunning(false);
+                onChangeTimerSeconds(0);
+              }}
+              aria-label="Zerar cronômetro"
+              className="min-h-[52px] px-4 py-3 rounded-2xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              <span>Zerar</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* Materiais, Glossário, Gráfico Verificado e Passos */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <aside className="lg:col-span-4 space-y-6">
+          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-6 space-y-4">
+            <h2 className="font-display text-2xl font-bold text-[#1F2421]">Materiais</h2>
+            <ul className="space-y-3 text-sm sm:text-base text-[#1F2421]">
+              {recipe.materials.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 leading-relaxed">
+                  <span
+                    className="mt-2 w-1.5 h-1.5 rounded-full bg-[#1B5E4A] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {recipe.stitchGlossary && recipe.stitchGlossary.length > 0 && (
+            <div className="bg-white rounded-3xl border border-[#E5E2DC] p-6 space-y-3.5">
+              <h2 className="font-display text-xl font-bold text-[#1F2421]">
+                Abreviações desta receita
+              </h2>
+              <dl className="space-y-2.5 text-sm">
+                {recipe.stitchGlossary.map((item) => (
+                  <div key={item.abbr} className="border-b border-[#EFECE6] pb-2 last:border-b-0 last:pb-0">
+                    <dt className="font-bold text-[#1F2421]">
+                      <span className="font-mono text-[#1B5E4A]">{item.abbr}</span> · {item.name}
+                    </dt>
+                    <dd className="text-xs text-[#575D59] mt-0.5 leading-relaxed">
+                      {item.explanation}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          <RecipeChartDiagram
+            chartType={recipe.verifiedChartType}
+            needsTechnicalReview={recipe.needsTechnicalReview}
+            reviewNote={recipe.reviewNote}
+          />
+        </aside>
+
+        <section aria-labelledby="steps-heading" className="lg:col-span-8 space-y-5">
+          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 id="steps-heading" className="font-display text-2xl font-bold text-[#1F2421]">
+                Todos os passos da receita
+              </h2>
+              <p className="text-sm text-[#575D59]">
+                Toque em qualquer passo para marcar onde você parou ou clique em “Ouvir”.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F1EFEA]">
+                {[0.85, 1.0, 1.15].map((speed) => (
+                  <button
+                    key={speed}
+                    type="button"
+                    onClick={() => setRate(speed)}
+                    className={`min-h-[36px] px-2.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer ${
+                      rate === speed ? 'bg-white text-[#1B5E4A]' : 'text-[#575D59]'
+                    }`}
+                  >
+                    {speed}x
+                  </button>
+                ))}
+              </div>
+
+              {speakingId ? (
+                <button
+                  type="button"
+                  onClick={stop}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#B45309] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Square className="w-4 h-4 fill-current" aria-hidden="true" />
+                  <span>Parar leitura</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleSpeakSequence(activeStepIndex)}
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Volume2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Ouvir daqui</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <ol className="space-y-4">
+            {recipe.steps.map((step, index) => {
+              const stepAudioId = `step-${step.number}`;
+              const isSpeakingThis = speakingId === stepAudioId;
+              const isCurrentStep = activeStepNumber === step.number;
+
+              return (
+                <li
+                  key={step.number}
+                  className={`rounded-3xl border p-5 sm:p-6 transition-colors ${
+                    isSpeakingThis || isCurrentStep
+                      ? 'bg-[#F0F7F4] border-[#1B5E4A]'
+                      : 'bg-white border-[#E5E2DC]'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectStep(step.number)}
+                      className="text-left cursor-pointer"
+                    >
+                      <p className="text-xs font-semibold text-[#1B5E4A]">
+                        Passo {step.number}
+                        {step.rowsRange ? ` · ${step.rowsRange}` : ''}
+                        {step.stitchCount ? ` · ${step.stitchCount}` : ''}
+                        {isCurrentStep ? ' · Passo atual' : ''}
+                      </p>
+                      <h3 className="mt-0.5 text-lg sm:text-xl font-bold text-[#1F2421]">
+                        {step.title}
+                      </h3>
+                    </button>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      {!isCurrentStep && (
+                        <button
+                          type="button"
+                          onClick={() => handleSelectStep(step.number)}
+                          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-white text-xs font-semibold text-[#1F2421] hover:bg-[#F1EFEA] cursor-pointer"
+                        >
+                          Marcar passo
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isSpeakingThis) {
+                            stop();
+                          } else {
+                            handleSpeakSequence(index);
+                          }
+                        }}
+                        aria-pressed={isSpeakingThis}
+                        aria-label={
+                          isSpeakingThis ? `Parar passo ${step.number}` : `Ouvir passo ${step.number}`
+                        }
+                        className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors ${
+                          isSpeakingThis
+                            ? 'bg-[#B45309] text-white hover:bg-[#92400E]'
+                            : 'bg-[#F1EFEA] text-[#1F2421] hover:bg-[#1B5E4A] hover:text-white'
+                        }`}
+                      >
+                        {isSpeakingThis ? (
+                          <>
+                            <Square className="w-4 h-4 fill-current" aria-hidden="true" />
+                            <span>Parar</span>
+                          </>
+                        ) : (
+                          <>
+                            <Volume2 className="w-4 h-4" aria-hidden="true" />
+                            <span>Ouvir</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  <p className="mt-3 text-base text-[#1F2421] leading-relaxed">
+                    {step.instruction}
+                  </p>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </div>
+
+      {/* Drawer de aprendizado sem sair da receita */}
+      {showQuickRef && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Aprender pontos sem sair da receita"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+        >
+          <div className="bg-[#FAFAF8] w-full max-w-4xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl border border-[#E5E2DC] flex flex-col overflow-hidden shadow-xl">
+            <div className="px-5 py-4 bg-white border-b border-[#E5E2DC] flex items-center justify-between gap-3">
+              <div>
+                <h2 className="font-display text-xl font-bold text-[#1F2421]">
+                  Aprenda Crochê e consulte pontos
+                </h2>
+                <p className="text-xs text-[#575D59]">
+                  Ao fechar, você continua exatamente no passo {activeStepNumber} desta receita.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowQuickRef(false)}
+                aria-label="Fechar janela de aprendizado"
+                className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E5E2DC] bg-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6">
+              <LearnView embedded />
+            </div>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+};

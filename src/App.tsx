@@ -1,0 +1,563 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+import { useEffect, useMemo, useState } from 'react';
+import { MarketingTracking } from './tracking/MarketingTracking';
+import { trackMeta } from './tracking/browser';
+import { WifiOff } from 'lucide-react';
+import { AboutAccessView } from './components/AboutAccessView';
+import { AssistantView } from './components/AssistantView';
+import { AuthGateView } from './components/AuthGateView';
+import { BusinessView } from './components/BusinessView';
+import { CrochetingModeView } from './components/CrochetingModeView';
+import { Header, type AppTab } from './components/Header';
+import { HomeView } from './components/HomeView';
+import { ExtrasView } from './components/ExtrasView';
+import { CheckoutView } from './components/CheckoutView';
+import { LearnView } from './components/LearnView';
+import { LibraryView } from './components/LibraryView';
+import { MyProjectsView } from './components/MyProjectsView';
+import { OnboardingView } from './components/OnboardingView';
+import { RecipeDetailView } from './components/RecipeDetailView';
+import { SalesPageView } from './components/SalesPageView';
+import { ThankYouView } from './components/ThankYouView';
+import { Sidebar } from './components/Sidebar';
+import { SurpriseModal } from './components/SurpriseModal';
+import { ToolsView, type ToolsSubTab } from './components/ToolsView';
+import { RECIPES } from './data/recipes';
+import { useAuthSession } from './hooks/useAuthSession';
+import { useLocalProgress } from './hooks/useLocalProgress';
+import { useOnlineStatus } from './hooks/useOnlineStatus';
+import type {
+  CrochetUsageGoal,
+  DifficultyLevel,
+  Recipe,
+  RecipeCategory,
+  SortOption,
+} from './types/crochet';
+import {
+  clampStepNumber,
+  filterAndSortRecipes,
+  pickSurpriseRecipe,
+} from './utils/crochetLogic';
+
+function normalizeRoutePath(pathname: string): string {
+  const cleaned = pathname.replace(/\/+$/, '');
+  return cleaned || '/';
+}
+
+export default function App() {
+  const [trackingRoute, setTrackingRoute] = useState(()=>normalizeRoutePath(window.location.pathname));
+  useEffect(()=>{const update=()=>setTrackingRoute(normalizeRoutePath(window.location.pathname));window.addEventListener('popstate',update);window.addEventListener('crochela:navigate',update);return()=>{window.removeEventListener('popstate',update);window.removeEventListener('crochela:navigate',update);};},[]);
+  return <><AppContent/><MarketingTracking route={trackingRoute}/></>;
+}
+
+function AppContent() {
+  const [routePath, setRoutePath] = useState<string>(() =>
+    normalizeRoutePath(window.location.pathname)
+  );
+  const [activeTab, setActiveTab] = useState<AppTab>('inicio');
+  const [activeToolsSubTab, setActiveToolsSubTab] = useState<ToolsSubTab>('contador');
+  const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
+  const [isCrochetingMode, setIsCrochetingMode] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+
+  const isOnline = useOnlineStatus();
+  const {
+    session,
+    loading: authLoading,
+    login,
+    register,
+    recoverAccess,
+    claimOrder,
+    logout,
+  } = useAuthSession();
+
+  const autostartSkipOnboarding =
+    typeof window !== 'undefined' &&
+    new URLSearchParams(window.location.search).get('autostart') === '1';
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setRoutePath(normalizeRoutePath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateTo = (targetPath: string) => {
+    const normalized = normalizeRoutePath(targetPath);
+    if (normalizeRoutePath(window.location.pathname) !== normalized) {
+      window.history.pushState({}, '', normalized);
+    }
+    setRoutePath(normalized);
+    window.dispatchEvent(new Event('crochela:navigate'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Library search, filter & sort state
+  const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<RecipeCategory | 'Todas'>('Todas');
+  const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyLevel | 'Todas'>('Todas');
+  const [sortBy, setSortBy] = useState<SortOption>('curadoria');
+  const [onlyCurated, setOnlyCurated] = useState(false);
+
+  // Surprise modal state
+  const [surpriseRecipe, setSurpriseRecipe] = useState<Recipe | null>(null);
+
+  const {
+    progress,
+    syncStatus,
+    lastSyncedAt,
+    toggleFavorite,
+    toggleCompleted,
+    setRecipeStep,
+    markRecipeOpened,
+    setRecipeRowCount,
+    setRecipeTimerSeconds,
+    setActiveCounterId,
+    updateStandaloneCounter,
+    addStandaloneCounter,
+    setOnboardingChoice,
+    addProject,
+    updateProject,
+    deleteProject,
+    updateBusinessData,
+    exportBackupJson,
+    importBackupJson,
+  } = useLocalProgress(session.hasPaidAccess);
+
+  const filteredRecipes = useMemo(
+    () =>
+      filterAndSortRecipes(RECIPES, {
+        query,
+        category: selectedCategory,
+        difficulty: selectedDifficulty,
+        sortBy,
+        onlyCurated,
+      }),
+    [query, selectedCategory, selectedDifficulty, sortBy, onlyCurated]
+  );
+
+  const favoriteRecipes = useMemo(
+    () =>
+      filterAndSortRecipes(RECIPES, {
+        query: '',
+        category: 'Todas',
+        difficulty: 'Todas',
+        sortBy: 'curadoria',
+        onlyFavorites: true,
+        favoriteIds: progress.favorites,
+      }),
+    [progress.favorites]
+  );
+
+  const selectedRecipe = useMemo(
+    () => RECIPES.find((r) => r.id === selectedRecipeId) ?? null,
+    [selectedRecipeId]
+  );
+
+  const lastRecipe = useMemo(
+    () => RECIPES.find((r) => r.id === progress.lastRecipeId) ?? null,
+    [progress.lastRecipeId]
+  );
+
+  const lastRecipeStep = lastRecipe
+    ? clampStepNumber(progress.recipeSteps[lastRecipe.id] ?? 1, lastRecipe.steps.length)
+    : 1;
+
+  const lastRecipeRows = lastRecipe ? (progress.recipeRows[lastRecipe.id] ?? 0) : 0;
+
+  const activeCustomProject = useMemo(
+    () => progress.myProjects.find((p) => p.status === 'em_andamento') ?? null,
+    [progress.myProjects]
+  );
+
+  const handleSelectTab = (tab: AppTab) => {
+    setSelectedRecipeId(null);
+    setIsCrochetingMode(false);
+    setActiveTab(tab);
+    setIsMobileSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectTool = (subTab: ToolsSubTab) => {
+    setSelectedRecipeId(null);
+    setIsCrochetingMode(false);
+    setActiveTab('ferramentas');
+    setActiveToolsSubTab(subTab);
+    setIsMobileSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenRecipe = (recipeId: string) => {
+    markRecipeOpened(recipeId);
+    setSelectedRecipeId(recipeId);
+    setIsCrochetingMode(false);
+    setSurpriseRecipe(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenRecipesWithCategory = (category?: RecipeCategory) => {
+    setSelectedRecipeId(null);
+    setIsCrochetingMode(false);
+    if (category) {
+      setSelectedCategory(category);
+    }
+    setActiveTab('receitas');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenSurprise = () => {
+    const picked = pickSurpriseRecipe(RECIPES, surpriseRecipe?.id ?? selectedRecipeId ?? undefined);
+    setSurpriseRecipe(picked);
+  };
+
+  const handleResetFilters = () => {
+    setQuery('');
+    setSelectedCategory('Todas');
+    setSelectedDifficulty('Todas');
+    setSortBy('curadoria');
+    setOnlyCurated(false);
+  };
+
+  const handleOpenFullscreenCounterFromRecipe = (recipe: Recipe) => {
+    const existing = progress.standaloneCounters.find(
+      (c) => c.recipeId === recipe.id || c.name === recipe.title
+    );
+    if (existing) {
+      setActiveCounterId(existing.id);
+      updateStandaloneCounter(existing.id, {
+        rows: progress.recipeRows[recipe.id] ?? existing.rows,
+        targetRows: recipe.targetRows,
+        recipeId: recipe.id,
+      });
+    } else {
+      addStandaloneCounter(recipe.title, recipe.targetRows, recipe.id);
+    }
+    setSelectedRecipeId(null);
+    setIsCrochetingMode(false);
+    setActiveTab('ferramentas');
+    setActiveToolsSubTab('contador');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectOnboardingGoal = (goal: CrochetUsageGoal) => {
+    setOnboardingChoice(goal);
+    if (goal === 'aprendendo') {
+      setActiveTab('aprenda');
+    } else if (goal === 'negocio') {
+      setActiveTab('negocio');
+    } else {
+      setActiveTab('inicio');
+    }
+  };
+
+  if (routePath === '/checkout') {
+    return <CheckoutView onNavigate={navigateTo} isAuthenticated={session.authenticated} hasPaidAccess={session.hasPaidAccess}
+      onClaimApprovedOrder={async (orderId, orderToken)=>{await claimOrder({orderId,orderToken});}}
+      onRegisterWithOrder={async payload=>{const result=await register(payload);if(!result.hasPaidAccess)throw Error('Não foi possível vincular a compra. Recupere pelo código do pedido.');}}
+      onLoginWithOrder={async payload=>{const result=await login(payload);if(!result.hasPaidAccess)throw Error('Não foi possível vincular a compra. Recupere pelo código do pedido.');}} />;
+  }
+
+  if (routePath === '/obrigado') {
+    return <ThankYouView onNavigate={navigateTo} />;
+  }
+
+  if (routePath === '/login') {
+    return (
+      <AuthGateView
+        session={session}
+        loading={authLoading}
+        onLogin={login}
+        onRecoverAccess={recoverAccess}
+        onLogout={logout}
+        onGoToSalesPage={() => navigateTo('/')}
+      />
+    );
+  }
+
+  // Rota principal '/': página de vendas
+  if (routePath !== '/app') {
+    return (
+      <SalesPageView
+        onBackToApp={() => navigateTo('/app')}
+        onNavigateToCheckout={() => {trackMeta('CheckoutClick',{content_ids:['crochela'],content_type:'product'},undefined,true);navigateTo('/checkout');}}
+        isAuthenticated={session.authenticated}
+        hasPaidAccess={session.hasPaidAccess}
+      />
+    );
+  }
+
+  // Bloqueio real de acesso pago na rota /app
+  if (authLoading || !session.authenticated || !session.hasPaidAccess) {
+    return (
+      <AuthGateView
+        session={session}
+        loading={authLoading}
+        onLogin={login}
+        onRecoverAccess={recoverAccess}
+        onLogout={logout}
+        onGoToSalesPage={() => navigateTo('/')}
+      />
+    );
+  }
+
+  // Primeira entrada: pergunta leve e pulável sobre como usa o crochê
+  if (!progress.onboardingCompleted && !autostartSkipOnboarding) {
+    return (
+      <div className="min-h-screen bg-[#FAFAF8] text-[#1F2421]">
+        <OnboardingView
+          userName={session.user?.name}
+          onSelectGoal={handleSelectOnboardingGoal}
+          onSkip={() => setOnboardingChoice(null)}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAFAF8] text-[#1F2421]">
+      <Sidebar
+        activeTab={activeTab}
+        activeToolsSubTab={activeToolsSubTab}
+        hasSelectedRecipe={selectedRecipe !== null}
+        totalRecipesCount={RECIPES.length}
+        myProjectsCount={progress.myProjects.length}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
+        onSelectTab={handleSelectTab}
+        onSelectTool={handleSelectTool}
+        onOpenSurprise={handleOpenSurprise}
+        onOpenSalesPage={() => navigateTo('/')}
+      />
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <Header
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+          onOpenSurprise={handleOpenSurprise}
+          isSidebarOpen={isMobileSidebarOpen}
+          onOpenSidebar={() => setIsMobileSidebarOpen(true)}
+        />
+
+        {!isOnline && (
+          <div
+            role="status"
+            className="bg-[#FFF8EB] border-b border-[#E7C88B] px-4 py-2 text-xs sm:text-sm text-[#6B420B] flex items-center justify-center gap-2"
+          >
+            <WifiOff className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>
+              Você está sem internet. Suas receitas salvas e contadores continuam funcionando no
+              aparelho.
+            </span>
+          </div>
+        )}
+
+        <main className="flex-1 pb-24 md:pb-12">
+          {selectedRecipe && isCrochetingMode ? (
+            <CrochetingModeView
+              recipe={selectedRecipe}
+              currentStepNumber={progress.recipeSteps[selectedRecipe.id] ?? 1}
+              rowCount={progress.recipeRows[selectedRecipe.id] ?? 0}
+              timerSeconds={progress.recipeTimers[selectedRecipe.id] ?? 0}
+              onExit={() => setIsCrochetingMode(false)}
+              onChangeStep={(stepNumber) => setRecipeStep(selectedRecipe.id, stepNumber)}
+              onChangeRowCount={(rows) => setRecipeRowCount(selectedRecipe.id, rows)}
+              onChangeTimerSeconds={(secs) => setRecipeTimerSeconds(selectedRecipe.id, secs)}
+            />
+          ) : selectedRecipe ? (
+            <RecipeDetailView
+              recipe={selectedRecipe}
+              isFavorite={progress.favorites.includes(selectedRecipe.id)}
+              isCompleted={progress.completed.includes(selectedRecipe.id)}
+              currentStepNumber={progress.recipeSteps[selectedRecipe.id] ?? 1}
+              rowCount={progress.recipeRows[selectedRecipe.id] ?? 0}
+              timerSeconds={progress.recipeTimers[selectedRecipe.id] ?? 0}
+              onBack={() => setSelectedRecipeId(null)}
+              onStartCrocheting={() => setIsCrochetingMode(true)}
+              onToggleFavorite={() => toggleFavorite(selectedRecipe.id)}
+              onToggleCompleted={() => toggleCompleted(selectedRecipe.id)}
+              onChangeStep={(stepNumber) => setRecipeStep(selectedRecipe.id, stepNumber)}
+              onChangeRowCount={(rows) => setRecipeRowCount(selectedRecipe.id, rows)}
+              onChangeTimerSeconds={(secs) => setRecipeTimerSeconds(selectedRecipe.id, secs)}
+              onOpenFullscreenCounter={() => handleOpenFullscreenCounterFromRecipe(selectedRecipe)}
+            />
+          ) : activeTab === 'inicio' ? (
+            <HomeView
+              userName={session.user?.name}
+              usageGoal={progress.usageGoal}
+              lastRecipe={lastRecipe}
+              lastRecipeStep={lastRecipeStep}
+              lastRecipeRows={lastRecipeRows}
+              activeCustomProject={activeCustomProject}
+              totalRecipesCount={RECIPES.length}
+              onContinueRecipe={(id) => {
+                markRecipeOpened(id);
+                setSelectedRecipeId(id);
+                setIsCrochetingMode(true);
+              }}
+              onOpenRecipes={handleOpenRecipesWithCategory}
+              onOpenPriceCalculator={() => handleSelectTool('preco')}
+              onOpenRowCounter={() => handleSelectTool('contador')}
+              onOpenLearn={() => handleSelectTab('aprenda')}
+              onOpenMyProjects={() => handleSelectTab('minhas-pecas')}
+              onOpenBusiness={() => handleSelectTab('negocio')}
+              onOpenAssistant={() => handleSelectTab('assistente')}
+            />
+          ) : activeTab === 'receitas' ? (
+            <LibraryView
+              mode="biblioteca"
+              recipes={filteredRecipes}
+              totalRecipesCount={RECIPES.length}
+              lastRecipe={lastRecipe}
+              lastRecipeStep={lastRecipeStep}
+              lastRecipeRows={lastRecipeRows}
+              query={query}
+              onQueryChange={setQuery}
+              selectedCategory={selectedCategory}
+              onCategoryChange={setSelectedCategory}
+              selectedDifficulty={selectedDifficulty}
+              onDifficultyChange={setSelectedDifficulty}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              onlyCurated={onlyCurated}
+              onToggleCurated={() => setOnlyCurated((v) => !v)}
+              favoriteIds={progress.favorites}
+              completedIds={progress.completed}
+              recipeRows={progress.recipeRows}
+              recipeSteps={progress.recipeSteps}
+              onOpenRecipe={handleOpenRecipe}
+              onToggleFavorite={toggleFavorite}
+              onOpenSurprise={handleOpenSurprise}
+              onGoToLibrary={() => handleSelectTab('receitas')}
+              onResetFilters={handleResetFilters}
+            />
+          ) : activeTab === 'minhas-pecas' ? (
+            <MyProjectsView
+              projects={progress.myProjects}
+              favoriteRecipes={favoriteRecipes}
+              favoriteIds={progress.favorites}
+              completedIds={progress.completed}
+              recipeRows={progress.recipeRows}
+              recipeSteps={progress.recipeSteps}
+              onAddProject={addProject}
+              onUpdateProject={updateProject}
+              onDeleteProject={deleteProject}
+              onOpenRecipe={handleOpenRecipe}
+              onToggleFavorite={toggleFavorite}
+              onGoToRecipes={() => handleSelectTab('receitas')}
+            />
+          ) : activeTab === 'ferramentas' ? (
+            <ToolsView
+              activeSubTab={activeToolsSubTab}
+              onSelectSubTab={setActiveToolsSubTab}
+              counters={progress.standaloneCounters}
+              activeCounterId={progress.activeCounterId}
+              onSelectCounter={setActiveCounterId}
+              onUpdateCounter={updateStandaloneCounter}
+              onAddCounter={addStandaloneCounter}
+              recipes={RECIPES}
+              recipeRows={progress.recipeRows}
+              lastRecipeId={progress.lastRecipeId}
+              onChangeRecipeRowCount={setRecipeRowCount}
+              onOpenBusinessPricing={() => handleSelectTab('negocio')}
+            />
+          ) : activeTab === 'aprenda' ? (
+            <LearnView />
+          ) : activeTab === 'negocio' ? (
+            <BusinessView
+              business={progress.business}
+              onUpdateBusiness={updateBusinessData}
+            />
+          ) : activeTab === 'extras' ? (
+            <ExtrasView />
+          ) : activeTab === 'assistente' ? (
+            <AssistantView />
+          ) : (
+            <AboutAccessView
+              user={session.user}
+              entitlement={session.entitlement}
+              syncStatus={syncStatus}
+              lastSyncedAt={lastSyncedAt}
+              onExportBackup={exportBackupJson}
+              onImportBackup={importBackupJson}
+              onLogout={logout}
+            />
+          )}
+        </main>
+
+        <footer className="border-t border-[#E5E2DC] bg-white pb-20 md:pb-8 pt-8 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#575D59]">
+            <div>
+              <span className="font-display font-bold text-[#1B5E4A] text-base">Crochela</span>
+              <span className="mx-2" aria-hidden="true">
+                ·
+              </span>
+              <span className="tabular-nums">
+                {RECIPES.length} receitas em passo a passo no navegador
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-5">
+              <button
+                type="button"
+                onClick={() => handleSelectTab('inicio')}
+                className="hover:text-[#1F2421] cursor-pointer"
+              >
+                Início
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab('receitas')}
+                className="hover:text-[#1F2421] cursor-pointer"
+              >
+                Receitas
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab('minhas-pecas')}
+                className="hover:text-[#1F2421] cursor-pointer"
+              >
+                Minhas peças
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab('aprenda')}
+                className="hover:text-[#1F2421] cursor-pointer"
+              >
+                Aprenda Crochê
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab('negocio')}
+                className="hover:text-[#1F2421] cursor-pointer"
+              >
+                Meu Negócio
+              </button>
+              <a
+                href="/"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('/');
+                }}
+                className="hover:text-[#1F2421] font-medium text-[#1B5E4A]"
+              >
+                Página de vendas
+              </a>
+            </div>
+          </div>
+        </footer>
+
+        <SurpriseModal
+          recipe={surpriseRecipe}
+          onClose={() => setSurpriseRecipe(null)}
+          onRedraw={handleOpenSurprise}
+          onAccept={handleOpenRecipe}
+        />
+      </div>
+    </div>
+  );
+}

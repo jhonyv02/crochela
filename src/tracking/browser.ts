@@ -1,0 +1,68 @@
+import { META_PIXEL_ID, UTM_KEYS } from './shared';
+const CONSENT = 'crochela_marketing_consent_v1';
+const ATTRIBUTION = 'crochela_attribution_v1';
+const CONSENT_ID = 'crochela_marketing_receipt_v1';
+const REVOKE_PENDING = 'crochela_revoke_pending_v1';
+function receipt(){try{let id=localStorage.getItem(CONSENT_ID);if(!id){id=crypto.randomUUID();localStorage.setItem(CONSENT_ID,id);}return id;}catch{return undefined;}}
+export function retryRevocation(){try{const id=localStorage.getItem(REVOKE_PENDING);if(!id)return;void fetch('/api/marketing/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consentId:id}),keepalive:true}).then(r=>{if(r.ok&&localStorage.getItem(REVOKE_PENDING)===id)localStorage.removeItem(REVOKE_PENDING);}).catch(()=>{});}catch{}}
+const sent = new Set<string>();
+type Fbq = ((...args: unknown[])=>void) & {callMethod?: (...args:unknown[])=>void; queue?: unknown[][]; push?: Fbq; loaded?:boolean; version?:string};
+const win = () => window as Window & {fbq?:Fbq; _fbq?:Fbq};
+export function getConsent(): 'yes'|'no'|null {try {const v=localStorage.getItem(CONSENT);return v==='yes'||v==='no'?v:null;}catch{return null;}}
+let memoryConsent: 'yes'|'no'|null = null;
+export const marketingAllowed = () => (memoryConsent ?? getConsent()) === 'yes';
+export function setConsent(value:'yes'|'no') {
+  memoryConsent=value;
+  try{localStorage.setItem(CONSENT,value);}catch{}
+  if(value==='no'){
+    win().fbq?.('consent','revoke');
+    try{localStorage.removeItem(ATTRIBUTION);const id=localStorage.getItem(CONSENT_ID);if(id)localStorage.setItem(REVOKE_PENDING,id);localStorage.removeItem(CONSENT_ID);}catch{}
+    retryRevocation();
+    for(const key of ['_fbp','_fbc']) document.cookie=`${key}=; Max-Age=0; Path=/; SameSite=Lax`;
+  } else { receipt();captureAttribution(); if(win().fbq)win().fbq?.('consent','grant'); }
+}
+let initialized=false;
+function initPixel(){
+  if(!marketingAllowed())return false;
+  const w=win();
+  if(!w.fbq){
+    const n: Fbq = (...args:unknown[])=>{ if(n.callMethod)n.callMethod(...args);else n.queue!.push(args); };
+    n.queue=[];n.push=n;n.loaded=true;n.version='2.0';w.fbq=n;w._fbq=n;
+    const script=document.createElement('script');script.async=true;script.src='https://connect.facebook.net/pt_BR/fbevents.js';document.head.appendChild(script);
+  }
+  if(!initialized){w.fbq('consent','grant');w.fbq('set','autoConfig',false,META_PIXEL_ID);w.fbq('init',META_PIXEL_ID);initialized=true;}
+  return true;
+}
+function cookie(name:string){const raw=document.cookie.split('; ').find(s=>s.startsWith(`${name}=`))?.slice(name.length+1);try{return raw?decodeURIComponent(raw):undefined;}catch{return undefined;}}
+export function captureAttribution(){
+  if(!marketingAllowed())return;
+  try{
+    const params=new URLSearchParams(location.search), previous=JSON.parse(localStorage.getItem(ATTRIBUTION)||'{}');
+    const data=Date.now()-Number(previous.savedAt||0)<90*86400000?previous:{};
+    const utm=Object.fromEntries(UTM_KEYS.flatMap(k=>{const v=params.get(k);return v?[[k,v.slice(0,200)]]:[];}));
+    const click=params.get('fbclid');
+    if(Object.keys(utm).length)data.utm=utm;
+    if(click&&/^[A-Za-z0-9_-]{1,500}$/.test(click))data.fbc=`fb.1.${Date.now()}.${click}`;
+    data.savedAt=Date.now();localStorage.setItem(ATTRIBUTION,JSON.stringify(data));
+  }catch{}
+}
+export function checkoutAttribution(){
+  if(!marketingAllowed())return undefined;
+  captureAttribution();
+  let data: {fbc?:string;utm?:Record<string,string>}={};try{data=JSON.parse(localStorage.getItem(ATTRIBUTION)||'{}');}catch{}
+  return {consent:true, consentId:receipt(), fbp:cookie('_fbp'),fbc:cookie('_fbc')||data.fbc,utm:data.utm};
+}
+export function trackMeta(name:string, data:Record<string,unknown>={}, id?:string, custom=false){
+  try {
+    if(!marketingAllowed() || (id&&sent.has(id)))return;
+    if(!initPixel())return;
+    win().fbq?.(custom?'trackSingleCustom':'trackSingle',META_PIXEL_ID,name,data,...(id?[{eventID:id}]:[]));
+    if(id)sent.add(id);
+  }catch{/* analytics never blocks checkout */}
+}
+export function trackPurchase(data:Record<string,unknown>, id:string){
+  if(!marketingAllowed())return;
+  try{if(localStorage.getItem(id))return;}catch{}
+  trackMeta('Purchase',data,id);
+  if(sent.has(id))try{localStorage.setItem(id,'1');}catch{}
+}
