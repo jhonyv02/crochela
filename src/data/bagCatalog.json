@@ -1,82 +1,137 @@
 [
   {
-    "id": "pexels-33545235",
-    "title": "Bolsa verde elegante",
-    "author": "Maks057Kh",
-    "source": "https://www.pexels.com/photo/green-crochet-bag-on-modern-display-platform-33545235/",
-    "remote": "https://images.pexels.com/photos/33545235/pexels-photo-33545235/free-photo-of-green-crochet-bag-on-modern-display-platform.jpeg?auto=compress&cs=tinysrgb&w=640",
-    "license": "Pexels License",
-    "licenseUrl": "https://www.pexels.com/license/",
-    "imageUrl": "/bag-catalog/pexels-33545235.webp"
+    "id": "bolsa-01",
+    "title": "Bolsa de crochê — inspiração 01",
+    "imageUrl": "/bag-catalog/bolsa-01.webp"
   },
   {
-    "id": "pexels-33853683",
-    "title": "Bolsa colorida com alça",
-    "author": "straupelechit",
-    "source": "https://www.pexels.com/photo/colorful-crochet-handbag-hanging-outdoors-33853683/",
-    "remote": "https://images.pexels.com/photos/33853683/pexels-photo-33853683/free-photo-of-colorful-crochet-handbag-hanging-outdoors.jpeg?auto=compress&cs=tinysrgb&w=640",
-    "license": "Pexels License",
-    "licenseUrl": "https://www.pexels.com/license/",
-    "imageUrl": "/bag-catalog/pexels-33853683.webp"
+    "id": "bolsa-02",
+    "title": "Bolsa de crochê — inspiração 02",
+    "imageUrl": "/bag-catalog/bolsa-02.webp"
   },
   {
-    "id": "pexels-30023852",
-    "title": "Bolsa de crochê minimalista",
-    "author": "Sonia Ribeiro",
-    "source": "https://www.pexels.com/photo/stylish-minimalist-fashion-with-crochet-bag-30023852/",
-    "remote": "https://images.pexels.com/photos/30023852/pexels-photo-30023852/free-photo-of-stylish-minimalist-fashion-with-crochet-bag.jpeg?auto=compress&cs=tinysrgb&w=640",
-    "license": "Pexels License",
-    "licenseUrl": "https://www.pexels.com/license/",
-    "imageUrl": "/bag-catalog/pexels-30023852.webp"
+    "id": "bolsa-03",
+    "title": "Bolsa de crochê — inspiração 03",
+    "imageUrl": "/bag-catalog/bolsa-03.webp"
   },
   {
-    "id": "pexels-7262477",
-    "title": "Bolsas em tons neutros",
-    "author": "Sarah Chai",
-    "source": "https://www.pexels.com/photo/beige-and-white-crochet-bags-7262477/",
-    "remote": "https://images.pexels.com/photos/7262477/pexels-photo-7262477.jpeg?auto=compress&cs=tinysrgb&w=640",
-    "license": "Pexels License",
-    "licenseUrl": "https://www.pexels.com/license/",
-    "imageUrl": "/bag-catalog/pexels-7262477.webp"
+    "id": "bolsa-04",
+    "title": "Bolsa de crochê — inspiração 04",
+    "imageUrl": "/bag-catalog/bolsa-04.webp"
   },
   {
-    "id": "pexels-10885127",
-    "title": "Bolsa artesanal",
-    "author": "Ahmed Elwakel_ph",
-    "source": "https://www.pexels.com/photo/handmade-crochet-bag-10885127/",
-    "remote": "https://images.pexels.com/photos/10885127/pexels-photo-10885127.jpeg?auto=compress&cs=tinysrgb&w=640",
-    "license": "Pexels License",
-    "licenseUrl": "https://www.pexels.com/license/",
-    "imageUrl": "/bag-catalog/pexels-10885127.webp"
+    "id": "bolsa-05",
+    "title": "Bolsa de crochê — inspiração 05",
+    "imageUrl": "/bag-catalog/bolsa-05.webp"
   },
   {
-    "id": "pexels-11146485",
-    "title": "Bolsa de crochê em composição de moda",
-    "author": "seyfi durmaz",
-    "source": "https://www.pexels.com/photo/photo-of-a-woman-holding-a-knitted-bag-11146485/",
-    "remote": "https://images.pexels.com/photos/11146485/pexels-photo-11146485.jpeg?auto=compress&cs=tinysrgb&w=640",
-    "license": "Pexels License",
-    "licenseUrl": "https://www.pexels.com/license/",
-    "imageUrl": "/bag-catalog/pexels-11146485.webp"
+    "id": "bolsa-06",
+    "title": "Bolsa de crochê — inspiração 06",
+    "imageUrl": "/bag-catalog/bolsa-06.webp"
   },
   {
-    "id": "pexels-32596220",
-    "title": "Coleção de bolsas coloridas",
-    "author": "MAG Photography",
-    "source": "https://www.pexels.com/photo/handmade-crochet-bags-display-in-rabat-shop-32596220/",
-    "remote": "https://images.pexels.com/photos/32596220/pexels-photo-32596220/free-photo-of-handmade-crochet-bags-display-in-rabat-shop.jpeg?auto=compress&cs=tinysrgb&w=640",
-    "license": "Pexels License",
-    "licenseUrl": "https://www.pexels.com/license/",
-    "imageUrl": "/bag-catalog/pexels-32596220.webp"
+    "id": "bolsa-07",
+    "title": "Bolsa de crochê — inspiração 07",
+    "imageUrl": "/bag-catalog/bolsa-07.webp"
   },
   {
-    "id": "pexels-33573037",
-    "title": "Coleção de bolsas artesanais",
-    "author": "Kirandeep Singh Walia",
-    "source": "https://www.pexels.com/photo/handmade-crochet-bags-vibrant-vietnamese-craft-33573037/",
-    "remote": "https://images.pexels.com/photos/33573037/pexels-photo-33573037/free-photo-of-handmade-crochet-bags-vibrant-vietnamese-craft.jpeg?auto=compress&cs=tinysrgb&w=640",
-    "license": "Pexels License",
-    "licenseUrl": "https://www.pexels.com/license/",
-    "imageUrl": "/bag-catalog/pexels-33573037.webp"
+    "id": "bolsa-08",
+    "title": "Bolsa de crochê — inspiração 08",
+    "imageUrl": "/bag-catalog/bolsa-08.webp"
+  },
+  {
+    "id": "bolsa-09",
+    "title": "Bolsa de crochê — inspiração 09",
+    "imageUrl": "/bag-catalog/bolsa-09.webp"
+  },
+  {
+    "id": "bolsa-10",
+    "title": "Bolsa de crochê — inspiração 10",
+    "imageUrl": "/bag-catalog/bolsa-10.webp"
+  },
+  {
+    "id": "bolsa-11",
+    "title": "Bolsa de crochê — inspiração 11",
+    "imageUrl": "/bag-catalog/bolsa-11.webp"
+  },
+  {
+    "id": "bolsa-12",
+    "title": "Bolsa de crochê — inspiração 12",
+    "imageUrl": "/bag-catalog/bolsa-12.webp"
+  },
+  {
+    "id": "bolsa-13",
+    "title": "Bolsa de crochê — inspiração 13",
+    "imageUrl": "/bag-catalog/bolsa-13.webp"
+  },
+  {
+    "id": "bolsa-14",
+    "title": "Bolsa de crochê — inspiração 14",
+    "imageUrl": "/bag-catalog/bolsa-14.webp"
+  },
+  {
+    "id": "bolsa-15",
+    "title": "Bolsa de crochê — inspiração 15",
+    "imageUrl": "/bag-catalog/bolsa-15.webp"
+  },
+  {
+    "id": "bolsa-16",
+    "title": "Bolsa de crochê — inspiração 16",
+    "imageUrl": "/bag-catalog/bolsa-16.webp"
+  },
+  {
+    "id": "bolsa-17",
+    "title": "Bolsa de crochê — inspiração 17",
+    "imageUrl": "/bag-catalog/bolsa-17.webp"
+  },
+  {
+    "id": "bolsa-18",
+    "title": "Bolsa de crochê — inspiração 18",
+    "imageUrl": "/bag-catalog/bolsa-18.webp"
+  },
+  {
+    "id": "bolsa-19",
+    "title": "Bolsa de crochê — inspiração 19",
+    "imageUrl": "/bag-catalog/bolsa-19.webp"
+  },
+  {
+    "id": "bolsa-20",
+    "title": "Bolsa de crochê — inspiração 20",
+    "imageUrl": "/bag-catalog/bolsa-20.webp"
+  },
+  {
+    "id": "bolsa-21",
+    "title": "Bolsa de crochê — inspiração 21",
+    "imageUrl": "/bag-catalog/bolsa-21.webp"
+  },
+  {
+    "id": "bolsa-22",
+    "title": "Bolsa de crochê — inspiração 22",
+    "imageUrl": "/bag-catalog/bolsa-22.webp"
+  },
+  {
+    "id": "bolsa-23",
+    "title": "Bolsa de crochê — inspiração 23",
+    "imageUrl": "/bag-catalog/bolsa-23.webp"
+  },
+  {
+    "id": "bolsa-24",
+    "title": "Bolsa de crochê — inspiração 24",
+    "imageUrl": "/bag-catalog/bolsa-24.webp"
+  },
+  {
+    "id": "bolsa-25",
+    "title": "Bolsa de crochê — inspiração 25",
+    "imageUrl": "/bag-catalog/bolsa-25.webp"
+  },
+  {
+    "id": "bolsa-26",
+    "title": "Bolsa de crochê — inspiração 26",
+    "imageUrl": "/bag-catalog/bolsa-26.webp"
+  },
+  {
+    "id": "bolsa-27",
+    "title": "Bolsa de crochê — inspiração 27",
+    "imageUrl": "/bag-catalog/bolsa-27.webp"
   }
 ]
