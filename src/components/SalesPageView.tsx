@@ -640,7 +640,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
           </section>
         )}
 
-        <SalesBonuses />
+        <SalesBonuses accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
 
         {/* 5. FAQ direto ao ponto */}
         <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-5">
