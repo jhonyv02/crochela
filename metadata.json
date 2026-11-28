@@ -1,0 +1,6 @@
+{
+  "name": "Crochela",
+  "description": "Biblioteca de receitas de crochê em passo a passo com áudio, contador de carreiras, cronômetro, calculadoras e dicionário de pontos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
