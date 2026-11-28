@@ -46,3 +46,22 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Catálogo: dois conjuntos idênticos e espaçamento incluído em cada conjunto,
+   para o ciclo não saltar entre a última e a primeira imagem. */
+.crochela-catalog-window { overflow:hidden; border-radius:1rem; }
+.crochela-catalog-track { display:flex; width:max-content; animation:crochela-catalog-loop 48s linear infinite; }
+.crochela-catalog-reverse { animation-direction:reverse; animation-duration:52s; }
+.crochela-catalog-set { display:flex; flex:none; gap:12px; padding-right:12px; }
+.crochela-catalog-group { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; flex:none; width:clamp(190px,58vw,280px); }
+@keyframes crochela-catalog-loop { from {transform:translateX(0);} to {transform:translateX(-50%);} }
+.crochela-catalog-window:hover .crochela-catalog-track,
+.crochela-catalog-window:focus-within .crochela-catalog-track {animation-play-state:paused;}
+.crochela-catalog[data-paused="true"] .crochela-catalog-window {overflow-x:auto;scrollbar-width:thin;}
+.crochela-catalog[data-paused="true"] .crochela-catalog-track {animation:none;transform:none;}
+.crochela-catalog[data-paused="true"] [data-copy="1"] {display:none;}
+@media (prefers-reduced-motion:reduce) {
+  .crochela-catalog-window {overflow-x:auto;}
+  .crochela-catalog-track {animation:none!important;transform:none;}
+  .crochela-catalog [data-copy="1"] {display:none;}
+}

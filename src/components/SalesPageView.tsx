@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { HERO_IMAGE, RECIPES } from '../data/recipes';
 import { SOCIAL_PROOF_SLOTS } from '../data/socialProofSlots';
-import { PIECE_SHOWCASE_SLOTS } from '../data/pieceShowcaseSlots';
+import { SalesCatalogMarquee } from './SalesCatalogMarquee';
 import { RealCrochetGallery } from './RealCrochetGallery';
 import { SalesBonuses } from './SalesBonuses';
 import { useSpeechReader } from '../hooks/useSpeechReader';
@@ -342,57 +342,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
           </div>
         </section>
 
-        {/* 3A. Rolo automático com 20 peças que podem ser criadas usando o sistema */}
-        <section
-          id="pecas-criadas"
-          className="py-10 sm:py-14 bg-[#FAFAF8] overflow-hidden border-b border-[#E5E2DC]"
-          aria-label="Galeria de modelos ilustrativos do catálogo"
-        >
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 mb-6">
-            <div className="space-y-1.5">
-              <span className="text-xs font-bold tracking-wide text-[#1B5E4A]">
-                🧶 CATÁLOGO DE INSPIRAÇÃO
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421]">
-                O que você pode criar usando o nosso sistema
-              </h2>
-              <p className="text-sm sm:text-base text-[#575D59] max-w-2xl">
-                Confira modelos ilustrativos da biblioteca, com passo a passo, gráficos e contadores de carreiras para acompanhar seus projetos.
-              </p>
-            </div>
-          </div>
-
-          <div className="w-full overflow-hidden" data-testid="piece-showcase-marquee">
-            <div className="social-proof-marquee-track gap-4 px-4">
-              {[...PIECE_SHOWCASE_SLOTS, ...PIECE_SHOWCASE_SLOTS].map((slot, idx) => {
-                const isClone = idx >= PIECE_SHOWCASE_SLOTS.length;
-                return (
-                  <div
-                    key={`${slot.id}-${idx}`}
-                    aria-hidden={isClone ? 'true' : undefined}
-                    data-testid={isClone ? undefined : 'piece-showcase-slot'}
-                    className="w-[190px] sm:w-[220px] aspect-[9/14] shrink-0 rounded-2xl border border-[#D8D4CC] bg-white overflow-hidden shadow-xs flex flex-col relative group"
-                  >
-                    <img
-                      src={slot.imageUrl}
-                      alt={isClone ? '' : slot.alt}
-                      loading="eager"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-10 text-white flex flex-col justify-end">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-300">
-                        {slot.label}
-                      </span>
-                      <p className="text-xs sm:text-sm font-bold leading-snug truncate">
-                        {slot.pieceName}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        <SalesCatalogMarquee />
 
         <RealCrochetGallery />
 
