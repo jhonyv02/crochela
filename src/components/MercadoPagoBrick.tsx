@@ -296,6 +296,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
               debitCard: 'all',
             },
             visual: {
+              defaultPaymentOption: { creditCardForm: true },
               hideFormTitle: true,
               style: {
                 theme: 'default',
