@@ -1,5 +1,6 @@
 import {checkoutAttribution,trackMeta,trackPurchase} from '../tracking/browser';
 import {commerceData,paymentInfoEventId,purchaseEventId} from '../tracking/shared';
+import { HERO_IMAGE } from '../data/recipes';
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -133,6 +134,7 @@ function loadMercadoPagoSdk(): Promise<void> {
     script.dataset.mpSdk = 'v2';
     script.onload = () => resolve();
     script.onerror = () => {
+      script.remove();
       mpSdkLoadPromise = null;
       reject(new Error('Não foi possível carregar o Checkout Bricks do Mercado Pago.'));
     };
@@ -951,7 +953,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
 
       <div className="p-4 sm:p-6 space-y-5">
         <div className="flex items-start gap-4 pb-5 border-b border-[#E5E2DC]">
-          <img src="/crochela-pacote-completo.webp" alt="Apresentação ilustrativa da Crochela" width={120} height={90} className="w-[92px] sm:w-[120px] aspect-[4/3] object-cover rounded-lg border border-[#E5E2DC]"/>
+          <img src={HERO_IMAGE} alt="Imagem ilustrativa de peças de crochê" width={120} height={90} className="w-[92px] sm:w-[120px] aspect-[4/3] object-cover rounded-lg border border-[#E5E2DC]"/>
           <div className="min-w-0 flex-1">
             <h1 className="font-display font-bold text-lg sm:text-xl">Crochela — Acesso completo</h1>
             <p className="mt-1 text-xs sm:text-sm text-[#575D59]">{totalRecipesCount} receitas cadastradas · áudio · contador · calculadoras</p>
