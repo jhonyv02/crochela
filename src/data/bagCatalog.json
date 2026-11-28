@@ -1,0 +1,90 @@
+[
+  {
+    "id": "cordao",
+    "title": "Bolsa de cordão de algodão",
+    "file": "Szydełkowa torba.jpg",
+    "author": "Valki77",
+    "license": "by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Szyde%C5%82kowa_torba.jpg",
+    "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Szyde%C5%82kowa_torba.jpg?width=500",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "imageUrl": "/bag-catalog/cordao.webp"
+  },
+  {
+    "id": "square",
+    "title": "Bolsa de quadradinhos",
+    "file": "Grannysquaretote.jpg",
+    "author": "Durova",
+    "license": "by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Grannysquaretote.jpg",
+    "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Grannysquaretote.jpg?width=500",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "imageUrl": "/bag-catalog/square.webp"
+  },
+  {
+    "id": "silling",
+    "title": "Bolsa artesanal de crochê",
+    "file": "Silling bag.jpg",
+    "author": "Brindhashanmugam312",
+    "license": "by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Silling_bag.jpg",
+    "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Silling_bag.jpg?width=500",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "imageUrl": "/bag-catalog/silling.webp"
+  },
+  {
+    "id": "bucket",
+    "title": "Bolsa estilo saco",
+    "file": "Crocheted bucket handbag.JPG",
+    "author": "Bongoramsey",
+    "license": "by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crocheted_bucket_handbag.JPG",
+    "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Crocheted_bucket_handbag.JPG?width=500",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "imageUrl": "/bag-catalog/bucket.webp"
+  },
+  {
+    "id": "fair-isle",
+    "title": "Bolsa em crochê gobelino",
+    "file": "Torba wykonana półsłupkami techniką szydełkowania gobelinowego metodą fair isle. 02.jpg",
+    "author": "Valki77",
+    "license": "by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Torba_wykonana_p%C3%B3%C5%82s%C5%82upkami_technik%C4%85_szyde%C5%82kowania_gobelinowego_metod%C4%85_fair_isle._02.jpg",
+    "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Torba_wykonana_p%C3%B3%C5%82s%C5%82upkami_technik%C4%85_szyde%C5%82kowania_gobelinowego_metod%C4%85_fair_isle._02.jpg?width=500",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "imageUrl": "/bag-catalog/fair-isle.webp"
+  },
+  {
+    "id": "creme",
+    "title": "Bolsa clássica de algodão",
+    "file": "Handbag (AM 1996.223.3-1).jpg",
+    "author": "Auckland Museum",
+    "license": "by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Handbag_(AM_1996.223.3-1).jpg",
+    "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Handbag_(AM_1996.223.3-1).jpg?width=500",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "imageUrl": "/bag-catalog/creme.webp"
+  },
+  {
+    "id": "rede",
+    "title": "Bolsa preta de crochê em rede",
+    "file": "Bag (AM 1996.223.1-2).jpg",
+    "author": "Auckland Museum",
+    "license": "by/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bag_(AM_1996.223.1-2).jpg",
+    "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Bag_(AM_1996.223.1-2).jpg?width=500",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "imageUrl": "/bag-catalog/rede.webp"
+  },
+  {
+    "id": "projeto",
+    "title": "Bolsa de crochê em confecção",
+    "file": "Crochet bag.jpg",
+    "author": "Whippetsgalore2",
+    "license": "by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Crochet_bag.jpg",
+    "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Crochet_bag.jpg?width=500",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "imageUrl": "/bag-catalog/projeto.webp"
+  }
+]
