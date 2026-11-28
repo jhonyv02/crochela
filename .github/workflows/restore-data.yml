@@ -1,0 +1,79 @@
+name: Restaurar biblioteca e validar build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'crochela-restaurar-data.zip'
+      - 'src/data/**'
+      - '.github/workflows/restore-data.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restaurar arquivos originais
+        id: restore
+        run: |
+          python - <<'PY'
+          import hashlib, pathlib, zipfile, os
+          p = pathlib.Path('crochela-restaurar-data.zip')
+          expected = {
+              'src/data/recipes.ts': '22a0e688f2f134eb3738018aa4cc49cd97f00279',
+              'src/data/references.ts': 'dfdd5fad46148b0a253c9009023e88a60bd204c4',
+              'src/data/pieceShowcaseSlots.ts': '0cf81fc083315b1b7a302b8fb3606e8327ec2dd4',
+              'src/data/socialProofSlots.ts': 'cc3ec7e2da5f65b318de63b7f9d78c3b21155e27',
+          }
+          def gitsha(data):
+              return hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+          if p.exists():
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == '4522129b37202ac3b79ae6ba27982e005f225d220526c4241460e9744ca9afbb'
+              with zipfile.ZipFile(p) as z:
+                  assert set(z.namelist()) == set(expected)
+                  for name, sha in expected.items():
+                      data = z.read(name)
+                      assert gitsha(data) == sha
+                      dest = pathlib.Path(name)
+                      if dest.exists():
+                          assert dest.read_bytes() == data, name
+                      else:
+                          dest.parent.mkdir(parents=True, exist_ok=True)
+                          dest.write_bytes(data)
+          if not all(pathlib.Path(name).is_file() for name in expected):
+              print('Aguardando o pacote original crochela-restaurar-data.zip.')
+              ready = 'false'
+          else:
+              ready = 'true'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('ready=' + ready + '\n')
+          PY
+      - name: Publicar biblioteca restaurada
+        if: steps.restore.outputs.ready == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data
+          if ! git diff --cached --quiet; then
+            git commit -m "Restaura os quatro modulos originais de dados da Crochela"
+            git push origin HEAD:main
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.restore.outputs.ready == 'true'
+        with:
+          node-version: '22'
+      - name: Instalar dependencias
+        if: steps.restore.outputs.ready == 'true'
+        run: npm install --no-audit --no-fund
+      - name: Validar build
+        if: steps.restore.outputs.ready == 'true'
+        run: npm run build
+      - name: Publicar lockfile npm validado
+        if: steps.restore.outputs.ready == 'true'
+        run: |
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Registra dependencias npm verificadas pelo build"
+            git push origin HEAD:main
+          fi
