@@ -99,18 +99,31 @@ export function parseCheckoutConfig(env: NodeJS.ProcessEnv = process.env): Check
   const productionAllowed = env.MERCADO_PAGO_ALLOW_PRODUCTION?.trim().toLowerCase() === 'true';
   const buyerAuthReady = env.CROCHETECA_BUYER_AUTH_READY?.trim().toLowerCase() === 'true';
 
-  const publicKey =
-    mode === 'production'
-      ? nonEmpty(env.MERCADO_PAGO_PRODUCTION_PUBLIC_KEY)
-      : nonEmpty(env.MERCADO_PAGO_SANDBOX_PUBLIC_KEY);
-  const accessToken =
-    mode === 'production'
-      ? nonEmpty(env.MERCADO_PAGO_PRODUCTION_ACCESS_TOKEN)
-      : nonEmpty(env.MERCADO_PAGO_SANDBOX_ACCESS_TOKEN);
-  const webhookSecret =
-    mode === 'production'
-      ? nonEmpty(env.MERCADO_PAGO_PRODUCTION_WEBHOOK_SECRET)
-      : nonEmpty(env.MERCADO_PAGO_SANDBOX_WEBHOOK_SECRET);
+  const canonicalPublicKey = nonEmpty(env.MERCADO_PAGO_PRODUCTION_PUBLIC_KEY);
+  const canonicalAccessToken = nonEmpty(env.MERCADO_PAGO_PRODUCTION_ACCESS_TOKEN);
+  // Compatibility with installations that used generic Mercado Pago names.
+  // Only accept a complete live pair from one namespace, never sandbox keys
+  // or conflicting partial credentials. Explicit production values take priority.
+  const aliases = [
+    { publicKey: nonEmpty(env.MERCADO_PAGO_PUBLIC_KEY), accessToken: nonEmpty(env.MERCADO_PAGO_ACCESS_TOKEN), webhookSecret: nonEmpty(env.MERCADO_PAGO_WEBHOOK_SECRET) },
+    { publicKey: nonEmpty(env.MP_PUBLIC_KEY), accessToken: nonEmpty(env.MP_ACCESS_TOKEN), webhookSecret: nonEmpty(env.MP_WEBHOOK_SECRET) },
+    { publicKey: nonEmpty(env.MERCADOPAGO_PUBLIC_KEY), accessToken: nonEmpty(env.MERCADOPAGO_ACCESS_TOKEN), webhookSecret: nonEmpty(env.MERCADOPAGO_WEBHOOK_SECRET) },
+  ].filter(pair => pair.publicKey?.startsWith('APP_USR-') && pair.accessToken?.startsWith('APP_USR-') &&
+    (!canonicalPublicKey || canonicalPublicKey === pair.publicKey) &&
+    (!canonicalAccessToken || canonicalAccessToken === pair.accessToken));
+  const distinctPairs = new Set(aliases.map(pair => JSON.stringify([pair.publicKey, pair.accessToken])));
+  const alias = distinctPairs.size === 1 ? aliases[0] : undefined;
+  const publicKey = mode === 'production'
+    ? canonicalPublicKey ?? alias?.publicKey ?? null
+    : nonEmpty(env.MERCADO_PAGO_SANDBOX_PUBLIC_KEY);
+  const accessToken = mode === 'production'
+    ? canonicalAccessToken ?? alias?.accessToken ?? null
+    : nonEmpty(env.MERCADO_PAGO_SANDBOX_ACCESS_TOKEN);
+  const matchingWebhookSecrets = new Set(aliases.map(pair => pair.webhookSecret).filter(Boolean));
+  const aliasWebhook = matchingWebhookSecrets.size === 1 ? [...matchingWebhookSecrets][0] : null;
+  const webhookSecret = mode === 'production'
+    ? nonEmpty(env.MERCADO_PAGO_PRODUCTION_WEBHOOK_SECRET) ?? (alias ? aliasWebhook : null)
+    : nonEmpty(env.MERCADO_PAGO_SANDBOX_WEBHOOK_SECRET);
 
   const webhookBaseUrl = normalizeWebhookBaseUrl(env);
   const hasHttpsWebhookUrl = Boolean(webhookBaseUrl && webhookBaseUrl.startsWith('https://'));
@@ -134,8 +147,10 @@ export function parseCheckoutConfig(env: NodeJS.ProcessEnv = process.env): Check
   } else if (!publicKey || !accessToken) {
     unavailableReason =
       mode === 'production'
-        ? 'As credenciais de produção do Mercado Pago ainda não estão aplicadas no servidor.'
+        ? 'Credenciais de produção do Mercado Pago ausentes ou incompatíveis: ' + [!publicKey ? 'Public Key' : '', !accessToken ? 'Access Token' : ''].filter(Boolean).join(' e ') + '. Confira os nomes das variáveis no servidor.'
         : 'As credenciais de teste (Sandbox) do Mercado Pago ainda não estão aplicadas no servidor.';
+  } else if (mode === 'production' && (!publicKey.startsWith('APP_USR-') || !accessToken.startsWith('APP_USR-'))) {
+    unavailableReason = 'As credenciais configuradas não são chaves de produção APP_USR do Mercado Pago.';
   } else if (mode === 'production' && (!webhookSecret || !hasHttpsWebhookUrl)) {
     unavailableReason =
       'A produção exige assinatura secreta e URL pública HTTPS estável configuradas para o webhook do Mercado Pago.';

@@ -827,3 +827,29 @@ test('Erro "Unauthorized use of live credentials" do Mercado Pago retorna orient
     store.close();
   }
 });
+
+test('produção aceita par legado APP_USR completo sem misturar namespaces nem ignorar bloqueios', () => {
+  const env = {
+    MERCADO_PAGO_ENV: 'production',
+    MERCADO_PAGO_ALLOW_PRODUCTION: 'true',
+    CROCHETECA_BUYER_AUTH_READY: 'true',
+    CROCHETECA_PRICE_CENTS: '1490',
+    APP_URL: 'https://example.com',
+    MERCADO_PAGO_PUBLIC_KEY: 'APP_USR-legacy-pub',
+    MERCADO_PAGO_ACCESS_TOKEN: 'APP_USR-legacy-token',
+    MERCADO_PAGO_WEBHOOK_SECRET: 'legacy-signature',
+  };
+  const cfg = parseCheckoutConfig(env);
+  assert.equal(cfg.checkoutEnabled, true);
+  assert.equal(cfg.publicKey, env.MERCADO_PAGO_PUBLIC_KEY);
+  assert.equal(cfg.accessToken, env.MERCADO_PAGO_ACCESS_TOKEN);
+  assert.equal(cfg.webhookSecret, env.MERCADO_PAGO_WEBHOOK_SECRET);
+  assert.equal(JSON.stringify(getPublicCheckoutConfig(cfg)).includes(env.MERCADO_PAGO_ACCESS_TOKEN), false);
+  assert.equal(parseCheckoutConfig({...env, MERCADO_PAGO_ALLOW_PRODUCTION:'false'}).checkoutEnabled, false);
+  assert.equal(parseCheckoutConfig({...env, CROCHETECA_BUYER_AUTH_READY:'false'}).checkoutEnabled, false);
+  assert.equal(parseCheckoutConfig({...env, MERCADO_PAGO_ACCESS_TOKEN:'TEST-token'}).checkoutEnabled, false);
+  assert.equal(parseCheckoutConfig({...env, MERCADO_PAGO_PRODUCTION_PUBLIC_KEY:'APP_USR-other-pub'}).checkoutEnabled, false);
+  assert.equal(parseCheckoutConfig({...env, MERCADO_PAGO_WEBHOOK_SECRET:''}).checkoutEnabled, false);
+  assert.equal(parseCheckoutConfig({...env, MP_PUBLIC_KEY:'APP_USR-other-pub', MP_ACCESS_TOKEN:'APP_USR-other-token'}).checkoutEnabled, false);
+  assert.equal(parseCheckoutConfig({...env, MERCADO_PAGO_ENV:'sandbox'}).checkoutEnabled, false);
+});
