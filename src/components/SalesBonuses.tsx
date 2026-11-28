@@ -41,10 +41,7 @@ export function SalesBonuses({ accessPriceCents, onCheckout }: { accessPriceCent
         <div className="mt-8 sm:mt-10 max-w-xl mx-auto bg-white rounded-3xl border border-[#D8D4CC] overflow-hidden shadow-sm">
           <div className="px-5 sm:px-8 pt-7 pb-5">
             {accessPriceCents === 1490 && (
-              <figure className="mb-4 w-full max-w-[300px] sm:max-w-[340px] mx-auto rounded-xl overflow-hidden bg-[#FAFAF8] border border-[#E5E2DC]" data-testid="complete-package-mockup">
-                <figcaption className="px-2 py-1.5 text-center text-[10px] leading-snug text-[#575D59]">
-                  Apresentação ilustrativa do pacote planejado. Telas conceituais; os oito bônus digitais ainda estão em preparação.
-                </figcaption>
+              <figure className="mb-5 w-full mx-auto rounded-xl overflow-hidden bg-[#FAFAF8] border border-[#E5E2DC]" data-testid="complete-package-mockup">
                 <img src="/crochela-pacote-completo.webp"
                   alt="Mockup ilustrativo da Crochela em notebook, celular e tablet, com peças de crochê e as oito capas dos bônus planejados"
                   width={1440} height={810} loading="lazy" decoding="async"
@@ -84,7 +81,7 @@ export function SalesBonuses({ accessPriceCents, onCheckout }: { accessPriceCent
             <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-[#575D59]"><Lock className="w-3.5 h-3.5" aria-hidden="true" /> Pagamento pelo Mercado Pago</p>
           </div>
         </div>
-        <p className="mt-5 text-center text-xs text-[#575D59]">A compra atual dá acesso aos conteúdos já disponíveis no aplicativo. Os bônus acima são um anúncio de conteúdos planejados, sem data de lançamento confirmada.</p>
+        <p className="mt-5 text-center text-xs text-[#575D59]">Imagem ilustrativa. A compra atual dá acesso aos conteúdos já disponíveis no aplicativo. Os bônus acima são um anúncio de conteúdos planejados, sem data de lançamento confirmada.</p>
       </div>
     </section>
   );
