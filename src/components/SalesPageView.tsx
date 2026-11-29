@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  AlertCircle,
   BookOpen,
   Calculator,
   Sparkles,
@@ -8,26 +7,19 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Clock,
+  Images,
   Lock,
-  MessageSquareHeart,
-  Play,
   Plus,
-  RotateCcw,
-  Square,
   Volume2,
-  X,
 } from 'lucide-react';
 import { HERO_IMAGE, RECIPES } from '../data/recipes';
 import { SalesBenefitBand } from './SalesBenefitBand';
+import { SalesAppGallery } from './SalesAppGallery';
 import { SalesCatalogMarquee } from './SalesCatalogMarquee';
 import { SalesFashionMarquee } from './SalesFashionMarquee';
 import { RealCrochetGallery } from './RealCrochetGallery';
 import { SalesBonuses } from './SalesBonuses';
-import { useSpeechReader } from '../hooks/useSpeechReader';
-import { formatTimeMinutes } from '../utils/crochetLogic';
 import {
   formatBRLFromCents,
   MercadoPagoBrick,
@@ -58,23 +50,6 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   const [configLoading, setConfigLoading] = useState(true);
   const [configError, setConfigError] = useState<string | null>(null);
 
-  // Estado 100% isolado da demonstração interativa na página de vendas (não altera localStorage do app)
-  const [demoStepIndex, setDemoStepIndex] = useState<number>(0);
-  const [demoRows, setDemoRows] = useState<number>(0);
-  const {
-    speakingId,
-    voiceUnavailableNotice,
-    clearVoiceNotice,
-    speak,
-    stop: stopSpeech,
-  } = useSpeechReader();
-
-  useEffect(() => {
-    return () => {
-      stopSpeech();
-    };
-  }, [stopSpeech]);
-
   const loadConfig = useCallback(async () => {
     setConfigLoading(true);
     setConfigError(null);
@@ -104,12 +79,6 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   };
 
   const totalRecipes = RECIPES.length;
-  const sampleRecipe = RECIPES[0];
-  const demoSteps = sampleRecipe ? sampleRecipe.steps.slice(0, 2) : [];
-  const activeDemoStep = demoSteps[demoStepIndex] ?? demoSteps[0];
-  const isSpeakingDemo = Boolean(
-    activeDemoStep && speakingId === `demo-step-${activeDemoStep.number}`
-  );
   const showcaseThumbs = RECIPES.slice(1, 4);
 
   // Quando o servidor configurar preço real (amountCents), ele sempre prevalece sobre o preview inicial (R$ 14,90)
@@ -128,35 +97,6 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   const displayPriceOrFallback = configLoading
     ? formatBRLFromCents(INITIAL_PREVIEW_CENTS)
     : priceDisplay;
-
-  const handleDemoStepChange = (nextIndex: number) => {
-    const safeIndex = Math.max(0, Math.min(nextIndex, Math.max(0, demoSteps.length - 1)));
-    if (speakingId) {
-      stopSpeech();
-    }
-    clearVoiceNotice();
-    setDemoStepIndex(safeIndex);
-  };
-
-  const handleToggleDemoAudio = () => {
-    if (!activeDemoStep) return;
-    const audioId = `demo-step-${activeDemoStep.number}`;
-    if (speakingId === audioId) {
-      stopSpeech();
-      return;
-    }
-    const text = `Passo ${activeDemoStep.number}: ${activeDemoStep.title}. ${activeDemoStep.instruction}`;
-    speak(audioId, text);
-  };
-
-  const handleResetDemo = () => {
-    stopSpeech();
-    clearVoiceNotice();
-    setDemoStepIndex(0);
-    setDemoRows(0);
-  };
-
-
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#1F2421]">
@@ -209,7 +149,10 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
                 <button type="button" onClick={onNavigateToCheckout} className="min-h-[54px] px-4 py-3 rounded-xl bg-[#b91d59] hover:bg-[#a2174c] shadow-lg shadow-pink-900/10 text-white font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer">
                   <span>Quero liberar agora por {displayPriceOrFallback}</span><ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true"/>
                 </button>
-                <button type="button" onClick={() => scrollToSection('demo-receita')} className="min-h-[44px] px-4 py-2 rounded-xl border border-[#d9a9be] bg-white/70 text-[#8e194b] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"><Play className="w-4 h-4" aria-hidden="true"/>Testar uma receita</button>
+                <a href="#por-dentro" className="min-h-[44px] px-4 py-2 rounded-xl border border-[#d9a9be] bg-white/70 text-[#8e194b] text-sm font-bold inline-flex items-center justify-center gap-2">
+                  <Images className="w-4 h-4" aria-hidden="true" />
+                  Ver o app por dentro
+                </a>
                 <p className="text-xs text-[#604858] font-medium flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1"><span className="inline-flex items-center gap-1"><Lock className="w-3.5 h-3.5" aria-hidden="true"/>Compra segura</span><span>✓ Pagamento único</span><span>✓ Sem mensalidade</span></p>
               </div>
             </div>
@@ -253,6 +196,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
           </div>
         </section>
 
+        <SalesAppGallery />
         <SalesBenefitBand />
         <SalesCatalogMarquee />
         <SalesFashionMarquee id="conjuntos-croche" label="Conjuntos de verão" title={`${FASHION_SETS.length} conjuntos de crochê para criar`} description="Combine croppeds, blusas, saias, shorts e pantalonas. Explore os modelos e aprenda a confeccionar as duas peças com as receitas do aplicativo." recipes={FASHION_SETS} reverse />
@@ -288,181 +232,6 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         </section>
         <SalesBonuses phase="bonuses" accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
         <SalesBenefitBand />
-        {/* 4. Demonstração interativa isolada de uma receita real */}
-        {sampleRecipe && activeDemoStep && (
-          <section
-            id="demo-receita"
-            className="py-10 sm:py-14 bg-white border-b border-[#E5E2DC]"
-            aria-label="Demonstração interativa de receita"
-          >
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div className="space-y-1">
-                  <span className="text-xs font-semibold text-[#1B5E4A]">
-                    Não acredite só no texto — teste na prática
-                  </span>
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421]">
-                    Experimente o passo a passo antes de pagar
-                  </h2>
-                </div>
-                <p className="text-xs text-[#575D59]">
-                  Demonstração isolada nesta página · Não altera seu progresso salvo no app
-                </p>
-              </div>
-
-              <div
-                className="bg-white rounded-3xl border border-[#E5E2DC] overflow-hidden grid grid-cols-1 md:grid-cols-12"
-                data-testid="interactive-recipe-demo"
-              >
-                <div className="md:col-span-5 bg-[#F1EFEA] flex flex-col">
-                  <img
-                    src={sampleRecipe.imageUrl}
-                    alt={sampleRecipe.title}
-                    loading="lazy"
-                    className="w-full h-56 md:h-64 object-cover"
-                  />
-                  <div className="p-4 sm:p-5 space-y-2 border-t border-[#E5E2DC] bg-white/80 flex-1">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#575D59]">
-                      <span className="font-semibold text-[#1F2421]">{sampleRecipe.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{sampleRecipe.difficulty}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                        {formatTimeMinutes(sampleRecipe.estimatedMinutes)}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="font-display text-xl font-bold text-[#1F2421]">
-                        {sampleRecipe.title}
-                      </h3>
-                      <p className="text-xs text-[#575D59] mt-1">
-                        {sampleRecipe.yarn} · Agulha {sampleRecipe.hookSize}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="md:col-span-7 p-5 sm:p-7 flex flex-col justify-between gap-5 bg-white">
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <span
-                        className="font-bold text-[#1B5E4A] tabular-nums"
-                        data-testid="demo-step-badge"
-                      >
-                        Passo {demoStepIndex + 1} de {demoSteps.length}
-                      </span>
-                      <span className="font-semibold text-[#575D59]">
-                        {activeDemoStep.rowsRange}
-                      </span>
-                    </div>
-
-                    <div className="rounded-2xl border border-[#E5E2DC] bg-[#FAFAF8] p-4 sm:p-5 space-y-2">
-                      <h4 className="text-base sm:text-lg font-bold text-[#1F2421]">
-                        {activeDemoStep.title}
-                      </h4>
-                      <p className="text-sm sm:text-base text-[#1F2421] leading-relaxed">
-                        {activeDemoStep.instruction}
-                      </p>
-                    </div>
-
-                    {voiceUnavailableNotice && (
-                      <div
-                        className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] px-3.5 py-2.5 text-xs text-[#92400E] flex items-start gap-2"
-                        role="status"
-                      >
-                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{voiceUnavailableNotice}</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Controles grandes pensados para uso com uma mão */}
-                  <div className="space-y-3 pt-2 border-t border-[#EFECE6]">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <button
-                        type="button"
-                        onClick={handleToggleDemoAudio}
-                        data-testid="demo-listen-button"
-                        className={`min-h-[48px] px-4 py-2.5 rounded-xl border text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer ${
-                          isSpeakingDemo
-                            ? 'border-[#1B5E4A] bg-[#1B5E4A] text-white'
-                            : 'border-[#E5E2DC] bg-[#FAFAF8] text-[#1F2421] hover:bg-[#F1EFEA]'
-                        }`}
-                      >
-                        {isSpeakingDemo ? (
-                          <>
-                            <Square className="w-4 h-4 fill-current" aria-hidden="true" />
-                            <span>Parar leitura</span>
-                          </>
-                        ) : (
-                          <>
-                            <Volume2 className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
-                            <span>Ouvir passo</span>
-                          </>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setDemoRows((prev) => prev + 1)}
-                        data-testid="demo-increment-row"
-                        className="min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer"
-                      >
-                        <Plus className="w-4 h-4" aria-hidden="true" />
-                        <span>+1 carreira</span>
-                        <span
-                          className="ml-1 px-2 py-0.5 rounded-md bg-white/20 font-mono text-xs tabular-nums"
-                          data-testid="demo-row-count"
-                        >
-                          {demoRows}
-                        </span>
-                      </button>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 flex-1">
-                        <button
-                          type="button"
-                          onClick={() => handleDemoStepChange(demoStepIndex - 1)}
-                          disabled={demoStepIndex === 0}
-                          data-testid="demo-prev-step"
-                          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5E2DC] bg-white text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                          <span>Anterior</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDemoStepChange(demoStepIndex + 1)}
-                          disabled={demoStepIndex >= demoSteps.length - 1}
-                          data-testid="demo-next-step"
-                          className="min-h-[44px] px-3.5 py-2 rounded-xl border border-[#E5E2DC] bg-white text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <span>Próximo passo</span>
-                          <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-
-                      {(demoRows > 0 || demoStepIndex > 0) && (
-                        <button
-                          type="button"
-                          onClick={handleResetDemo}
-                          className="min-h-[44px] px-3 py-2 rounded-xl text-xs font-semibold text-[#575D59] hover:text-[#1F2421] inline-flex items-center gap-1 cursor-pointer"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Reiniciar</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
         <SalesBonuses phase="offer" accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
         <SalesBenefitBand />
         <RealCrochetGallery />
