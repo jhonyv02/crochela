@@ -4,6 +4,7 @@ export type RecipeCategory =
   | 'Vestuário'
   | 'Vestidos'
   | 'Croppeds'
+  | 'Blusas e regatas'
   | 'Tapetes'
   | 'Bolsas'
   | 'Acessórios'
