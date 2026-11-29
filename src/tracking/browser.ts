@@ -11,6 +11,12 @@ const win = () => window as Window & {fbq?:Fbq; _fbq?:Fbq};
 export function getConsent(): 'yes'|'no'|null {try {const v=localStorage.getItem(CONSENT);return v==='yes'||v==='no'?v:null;}catch{return null;}}
 let memoryConsent: 'yes'|'no'|null = null;
 export const marketingAllowed = () => (memoryConsent ?? getConsent()) === 'yes';
+// Browser-only measurement; never treat silence as consent for attribution or CAPI.
+export const automaticPixel = import.meta.env.VITE_META_AUTO_PIXEL !== 'false';
+const browserPixelAllowed = () => {
+  const choice = memoryConsent ?? getConsent();
+  return choice === 'yes' || (choice === null && automaticPixel);
+};
 export function setConsent(value:'yes'|'no') {
   memoryConsent=value;
   try{localStorage.setItem(CONSENT,value);}catch{}
@@ -23,7 +29,7 @@ export function setConsent(value:'yes'|'no') {
 }
 let initialized=false;
 function initPixel(){
-  if(!marketingAllowed())return false;
+  if(!browserPixelAllowed())return false;
   const w=win();
   if(!w.fbq){
     const n: Fbq = (...args:unknown[])=>{ if(n.callMethod)n.callMethod(...args);else n.queue!.push(args); };
@@ -54,14 +60,14 @@ export function checkoutAttribution(){
 }
 export function trackMeta(name:string, data:Record<string,unknown>={}, id?:string, custom=false){
   try {
-    if(!marketingAllowed() || (id&&sent.has(id)))return;
+    if(!browserPixelAllowed() || (id&&sent.has(id)))return;
     if(!initPixel())return;
     win().fbq?.(custom?'trackSingleCustom':'trackSingle',META_PIXEL_ID,name,data,...(id?[{eventID:id}]:[]));
     if(id)sent.add(id);
   }catch{/* analytics never blocks checkout */}
 }
 export function trackPurchase(data:Record<string,unknown>, id:string){
-  if(!marketingAllowed())return;
+  if(!browserPixelAllowed())return;
   try{if(localStorage.getItem(id))return;}catch{}
   trackMeta('Purchase',data,id);
   if(sent.has(id))try{localStorage.setItem(id,'1');}catch{}
