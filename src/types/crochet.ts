@@ -5,6 +5,7 @@ export type RecipeCategory =
   | 'Vestidos'
   | 'Croppeds'
   | 'Blusas e regatas'
+  | 'Conjuntos'
   | 'Tapetes'
   | 'Bolsas'
   | 'Acessórios'
