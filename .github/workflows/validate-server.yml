@@ -46,7 +46,7 @@ jobs:
           fi
       - name: Instalar dependencias de testes
         run: npm ci --include=dev --no-audit --no-fund
-      - run: node --import tsx --test src/server/admin.test.ts src/server/authAndAi.test.ts src/data/bagRecipes.test.ts
+      - run: node --import tsx --test src/server/admin.test.ts src/server/authAndAi.test.ts src/data/bagRecipes.test.ts src/data/summerRecipes.test.ts
       - name: Verificar entrada e rotas
         env:
           NODE_ENV: production

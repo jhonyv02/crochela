@@ -2,6 +2,8 @@ export type DifficultyLevel = 'Iniciante' | 'Intermediário' | 'Avançado';
 
 export type RecipeCategory =
   | 'Vestuário'
+  | 'Vestidos'
+  | 'Croppeds'
   | 'Tapetes'
   | 'Bolsas'
   | 'Acessórios'
