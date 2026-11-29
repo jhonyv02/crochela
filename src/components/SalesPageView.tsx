@@ -161,10 +161,10 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#1F2421]">
       {/* Cabeçalho enxuto focado em conversão e confiança */}
-      <header className="sticky top-0 z-30 bg-[#FAFAF8]/95 backdrop-blur-sm border-b border-[#E5E2DC]">
+      <header className="sticky top-0 z-30 bg-[#fff7fa]/95 backdrop-blur-sm border-b border-[#edd0dc]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
-          <span className="font-display text-lg sm:text-xl font-bold text-[#1B5E4A] whitespace-nowrap shrink-0">
-            Crochela
+          <span className="font-display text-lg sm:text-xl font-bold text-[#a71951] whitespace-nowrap shrink-0">
+            🧶 Crochela
           </span>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -181,7 +181,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
             <button
               type="button"
               onClick={onNavigateToCheckout}
-              className="min-h-[40px] px-3 sm:px-4 py-2 rounded-xl bg-[#1B5E4A] text-white text-xs sm:text-sm font-semibold hover:bg-[#144838] whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
+              className="min-h-[40px] px-3 sm:px-4 py-2 rounded-xl bg-[#b91d59] text-white text-xs sm:text-sm font-semibold hover:bg-[#a2174c] whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
             >
               <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>Pagar {displayPriceOrFallback}</span>
@@ -191,70 +191,65 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
       </header>
 
       <main className="flex-1">
-        {/* 1. Topo organizado: Título principal -> Imagens -> Subtítulo -> Urgência e Ações */}
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 pt-6 pb-10 sm:pt-10 sm:pb-14">
-          <div className="space-y-6 text-center">
-            <div className="space-y-3">
-              <p className="text-xs sm:text-sm font-semibold text-[#1B5E4A] tabular-nums">
-                {totalRecipes} receitas cadastradas · Pagamento único · Sem mensalidade
-              </p>
-
-              <h1 className="font-display text-[28px] sm:text-[42px] font-bold text-[#1F2421] leading-[1.15] tracking-tight text-balance">
-                Aprenda crochê no seu ritmo com{' '}
-                <mark className="bg-[#FDE68A] text-[#144838] px-2 py-0.5 rounded-md box-decoration-clone">
-                  receitas, áudios e contador de carreiras.
-                </mark>
+        {/* Primeira dobra: mockup responsivo com recursos reais do aplicativo */}
+        <section id="inicio" className="overflow-hidden bg-gradient-to-br from-[#fff1f6] via-[#fff9f8] to-[#f3dce8]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-12 lg:py-16 grid lg:grid-cols-2 items-center gap-6 lg:gap-10">
+            <div className="text-center lg:text-left space-y-4">
+              <p className="inline-flex rounded-full bg-[#fce0eb] text-[#a71951] px-4 py-2 text-xs sm:text-sm font-bold">♡ O aplicativo para quem ama crochê</p>
+              <h1 className="font-display text-[32px] sm:text-[44px] lg:text-[49px] font-bold leading-[1.1] tracking-tight text-[#35152e]">
+                Organize, aprenda e crie suas peças de <span className="text-[#c52262]">crochê com facilidade.</span>
               </h1>
-            </div>
-
-            <p className="max-w-2xl mx-auto text-sm sm:text-lg text-[#3F4843] leading-relaxed">Acompanhe seus projetos passo a passo, sem depender de pausar vídeos o tempo todo. Tudo no seu celular, tablet ou computador.</p>
-            {/* Apresentação visual do produto */}
-            <div className="max-w-3xl mx-auto rounded-3xl overflow-hidden border border-[#E5E2DC] bg-white shadow-sm text-left">
-              <img
-                src={HERO_IMAGE}
-                alt="Peças de crochê artesanais e novelos naturais da Crochela"
-                className="w-full aspect-[16/9] max-h-[400px] object-cover"
-              />
-              <div className="p-3.5 sm:p-4 grid grid-cols-3 gap-2.5 sm:gap-3 bg-white border-t border-[#EFECE6]">
-                {showcaseThumbs.map((item) => (
-                  <div key={item.id} className="space-y-1">
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      loading="lazy"
-                      className="w-full aspect-square object-cover rounded-xl border border-[#E5E2DC]"
-                    />
-                    <p className="text-xs font-medium text-[#575D59] line-clamp-1">
-                      {item.category}
-                    </p>
-                  </div>
+              <p className="text-base sm:text-lg leading-relaxed text-[#604858] max-w-xl mx-auto lg:mx-0">Tenha {totalRecipes} receitas, instruções em áudio, contador de carreiras e ferramentas para seus projetos em um só aplicativo.</p>
+              <div className="hidden sm:grid gap-2 text-left max-w-md mx-auto lg:mx-0">
+                {['Acompanhe suas receitas passo a passo','Conte carreiras e organize seus projetos','Calcule materiais e preços de venda'].map(label => (
+                  <div key={label} className="flex gap-2 items-center text-sm font-semibold text-[#51354a]"><Check className="w-5 h-5 shrink-0 text-[#1B5E4A]" aria-hidden="true"/>{label}</div>
                 ))}
               </div>
+              <div className="flex flex-col gap-2 max-w-md mx-auto lg:mx-0">
+                <button type="button" onClick={onNavigateToCheckout} className="min-h-[54px] px-4 py-3 rounded-xl bg-[#b91d59] hover:bg-[#a2174c] shadow-lg shadow-pink-900/10 text-white font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer">
+                  <span>Quero liberar agora por {displayPriceOrFallback}</span><ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true"/>
+                </button>
+                <button type="button" onClick={() => scrollToSection('demo-receita')} className="min-h-[44px] px-4 py-2 rounded-xl border border-[#d9a9be] bg-white/70 text-[#8e194b] text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer"><Play className="w-4 h-4" aria-hidden="true"/>Testar uma receita</button>
+                <p className="text-xs text-[#604858] font-medium flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1"><span className="inline-flex items-center gap-1"><Lock className="w-3.5 h-3.5" aria-hidden="true"/>Compra segura</span><span>✓ Pagamento único</span><span>✓ Sem mensalidade</span></p>
+              </div>
             </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-2xl mx-auto">
-              {[[String(totalRecipes),'Receitas'],['Áudio','Passo a passo'],['+1','Contador'],[displayPriceOrFallback,'Pagamento único']].map(([value,label])=><div key={label} className="rounded-xl bg-white border border-[#E5E2DC] p-3 shadow-sm"><p className="font-bold text-[#1B5E4A] text-lg" data-testid={label==='Pagamento único'?'sales-hero-price':undefined}>{value}</p><p className="text-xs text-[#575D59]">{label}</p></div>)}
+            <div className="relative w-full max-w-[580px] mx-auto lg:mx-0 aspect-[5/4] rounded-[28px] overflow-hidden shadow-xl shadow-pink-950/10" role="img" aria-label="Ilustração de dois celulares mostrando a biblioteca de receitas e as ferramentas da Crochela">
+              <img src={HERO_IMAGE} alt="" className="absolute inset-0 w-full h-full object-cover" fetchPriority="high"/>
+              <div className="absolute inset-0 bg-gradient-to-br from-[#fce5ed]/90 via-[#f9dce7]/65 to-[#6f324d]/15"/>
+              <div className="absolute left-[42%] top-[14%] w-[42%] h-[76%] rotate-[9deg] rounded-[1.65rem] sm:rounded-[2rem] bg-[#2c2530] p-[5px] shadow-2xl border border-[#9e919a]">
+                <div className="h-full rounded-[1.35rem] sm:rounded-[1.65rem] bg-[#fff7fa] overflow-hidden px-[7%] pt-[7%] flex flex-col gap-[3%]">
+                  <div className="w-[33%] mx-auto h-[3%] rounded-full bg-[#302530] shrink-0"/>
+                  <p className="text-[clamp(9px,2.4vw,16px)] font-bold text-[#35152e] text-center">Receitas de crochê</p>
+                  {showcaseThumbs.map((item) => (
+                    <div key={item.id} className="flex items-center gap-1.5 rounded-lg bg-white shadow-sm p-1.5 min-h-0 flex-1 max-h-[23%]">
+                      <img src={item.imageUrl} alt="" className="h-full aspect-square rounded-md object-cover"/>
+                      <div className="min-w-0"><p className="text-[clamp(7px,1.55vw,11px)] font-bold text-[#35152e] line-clamp-2">{item.title}</p><p className="text-[clamp(6px,1.3vw,9px)] text-[#a71951]">{item.category}</p></div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="absolute left-[12%] top-[5%] w-[45%] h-[86%] -rotate-[7deg] rounded-[1.65rem] sm:rounded-[2rem] bg-[#29252c] p-[6px] border border-[#9e919a] shadow-2xl">
+                <div className="h-full rounded-[1.3rem] sm:rounded-[1.6rem] bg-gradient-to-b from-[#fce0eb] to-[#fff9fc] px-[7%] pt-[6%] overflow-hidden flex flex-col gap-[3%]">
+                  <div className="w-[35%] h-[3%] bg-[#302530] mx-auto rounded-full shrink-0"/>
+                  <div className="text-center leading-tight"><span className="block text-[clamp(13px,3.5vw,23px)]">🧶</span><p className="font-display text-[clamp(13px,3.5vw,24px)] font-bold text-[#a71951]">Crochela</p></div>
+                  <div><p className="text-[clamp(10px,2.4vw,16px)] font-bold text-[#35152e]">Olá, crocheteira!</p><p className="text-[clamp(7px,1.5vw,10px)] text-[#604858]">Pronta para criar hoje?</p></div>
+                  <div className="grid grid-cols-2 gap-1.5 flex-1 min-h-0 pb-[6%]">
+                    {[
+                      {label:'Receitas',detail:String(totalRecipes)+' modelos',Icon:BookOpen},
+                      {label:'Projetos',detail:'Organize',Icon:Clock},
+                      {label:'Calculadoras',detail:'Fios e preços',Icon:Calculator},
+                      {label:'Áudio',detail:'Passo a passo',Icon:Volume2},
+                      {label:'Contador',detail:'Carreiras',Icon:Plus},
+                      {label:'Assistente',detail:'Ajuda com IA',Icon:Sparkles},
+                    ].map(({label,detail,Icon}) => <div key={label} className="rounded-lg bg-white/95 shadow-sm p-1 sm:p-2 flex flex-col justify-center min-w-0"><Icon className="w-4 h-4 sm:w-6 sm:h-6 text-[#c52262] shrink-0" aria-hidden="true"/><p className="font-bold text-[#35152e] text-[clamp(7px,1.6vw,11px)] leading-tight">{label}</p><p className="text-[#735464] text-[clamp(6px,1.3vw,9px)] leading-tight">{detail}</p></div>)}
+                  </div>
+                </div>
+              </div>
+              <span className="absolute bottom-[3%] right-[3%] rounded-full bg-white/90 px-2 py-1 text-[9px] text-[#604858] font-semibold">Prévia ilustrativa do app</span>
             </div>
-            <div className="max-w-xl mx-auto flex flex-col sm:flex-row gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={onNavigateToCheckout}
-                className="min-h-[48px] px-5 py-3 rounded-xl bg-[#1B5E4A] text-white text-sm sm:text-base font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 flex-1 cursor-pointer shadow-sm"
-              >
-                <span>Quero liberar agora por {displayPriceOrFallback}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => scrollToSection('demo-receita')}
-                className="min-h-[48px] px-4 py-3 rounded-xl border border-[#1B5E4A]/35 bg-white text-[#1B5E4A] text-sm font-semibold hover:bg-[#F1EFEA] inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-              >
-                <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>Testar uma receita</span>
-              </button>
+            <div className="lg:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
+              {[[String(totalRecipes),'Receitas'],['Áudio','Passo a passo'],['+1','Contador de carreiras'],[displayPriceOrFallback,'Pagamento único']].map(([value,label])=><div key={label} className="rounded-xl bg-white/80 border border-[#edd0dc] p-3 text-center"><p className="font-bold text-[#a71951] text-lg" data-testid={label==='Pagamento único'?'sales-hero-price':undefined}>{value}</p><p className="text-xs text-[#604858]">{label}</p></div>)}
             </div>
-            <button type="button" onClick={()=>scrollToSection('pecas-criadas')} className="mx-auto flex flex-col items-center gap-1 text-[#1B5E4A] font-bold uppercase tracking-widest text-xs sm:text-sm">Role a tela e veja mais<ChevronDown className="w-7 h-7 motion-safe:animate-bounce" aria-hidden="true"/></button>
           </div>
         </section>
 
