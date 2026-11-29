@@ -1,24 +1,71 @@
-import {useEffect,useRef,useState} from 'react';
-import {captureAttribution,getConsent,setConsent,trackMeta,retryRevocation} from './browser';
-import {commerceData} from './shared';
-export function MarketingTracking({route}:{route:string}){
- const [consent,setChoice]=useState(getConsent),[editing,setEditing]=useState(false);
- const last=useRef('');
- const publicPage=route==='/'||route==='/checkout';
- useEffect(()=>{
-   retryRevocation();
-   if(consent!=='yes'||!publicPage){last.current='';return;}
-   if(last.current===route)return;last.current=route;
-   captureAttribution();trackMeta('PageView');
-   let active=true;
-   void fetch('/api/checkout/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(cfg=>{
-     if(!active)return;
-     const data=typeof cfg?.amountCents==='number'?commerceData(cfg.amountCents):{content_ids:['crochela'],content_type:'product'};
-     trackMeta(route==='/'?'ViewContent':'InitiateCheckout',data);
-   }).catch(()=>{});
-   return()=>{active=false;};
- },[route,consent,publicPage]);
- function choose(v:'yes'|'no'){setConsent(v);setChoice(v);setEditing(false);}
- if(!publicPage)return null;
- return <>{editing?<aside aria-label="Preferências de privacidade" className="fixed bottom-0 inset-x-0 z-[100] bg-white border-t border-[#ded8dc] shadow-lg p-4 text-sm text-[#1F2421]"><div className="max-w-5xl mx-auto flex flex-wrap items-center gap-3"><p className="flex-1 min-w-[220px]">Usamos cookies opcionais da Meta para medir anúncios e compras. Se aceitar, dados de atribuição e e-mail protegido por hash poderão ser enviados à Meta. Você pode recusar sem prejudicar sua compra.</p><button type="button" className="border rounded-xl px-4 py-3" onClick={()=>choose('no')}>Recusar</button><button type="button" className="bg-[#1B5E4A] text-white rounded-xl px-4 py-3" onClick={()=>choose('yes')}>Aceitar opcionais</button><button type="button" onClick={()=>setEditing(false)} className="px-3 py-3 underline text-[#575D59]">Fechar</button></div></aside>:<button type="button" onClick={()=>setEditing(true)} aria-label="Gerenciar preferências de privacidade" className="fixed bottom-2 left-2 z-40 bg-white border rounded-full px-3 py-2 text-xs text-[#575D59] shadow-sm">Privacidade</button>}</>;
+import { useEffect, useRef, useState } from 'react';
+import { captureAttribution, getConsent, retryRevocation, setConsent, trackMeta } from './browser';
+import { MAIN_PRODUCT_ID } from './shared';
+
+const product = { content_ids: [MAIN_PRODUCT_ID], content_type: 'product' };
+
+export function MarketingTracking({ route }: { route: string }) {
+  const [consent, setChoice] = useState(getConsent);
+  const [editing, setEditing] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const lastRoute = useRef('');
+  const publicPage = route === '/' || route === '/checkout';
+
+  useEffect(() => {
+    retryRevocation();
+    if (consent !== 'yes' || !publicPage) {
+      lastRoute.current = '';
+      return;
+    }
+    if (lastRoute.current === route) return;
+    lastRoute.current = route;
+
+    captureAttribution();
+    trackMeta('PageView');
+    trackMeta(route === '/' ? 'ViewContent' : 'InitiateCheckout', product);
+  }, [route, consent, publicPage]);
+
+  function choose(value: 'yes' | 'no') {
+    setConsent(value);
+    setChoice(value);
+    setEditing(false);
+  }
+
+  if (!publicPage) return null;
+
+  if (editing || (route === '/' && consent === null && !dismissed)) {
+    return (
+      <aside
+        aria-label="Preferências de privacidade"
+        className="fixed bottom-3 left-3 right-3 z-[100] max-w-[27rem] rounded-2xl border border-[#ded8dc] bg-white p-3 text-sm text-[#1F2421] shadow-lg sm:w-[27rem]"
+      >
+        <p>Usamos cookies opcionais da Meta para medir anúncios e compras. Ao aceitar, dados de atribuição e seu e-mail protegido por hash podem ser enviados à Meta.</p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={() => choose('yes')} className="rounded-xl bg-[#1B5E4A] px-3 py-2 text-white">Aceitar opcionais</button>
+          <button type="button" onClick={() => choose('no')} className="rounded-xl border px-3 py-2">Recusar</button>
+          <button
+            type="button"
+            onClick={() => {
+              setDismissed(true);
+              setEditing(false);
+            }}
+            className="px-2 py-2 text-[#575D59] underline"
+          >
+            Fechar
+          </button>
+        </div>
+      </aside>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setEditing(true)}
+      aria-label="Gerenciar preferências de privacidade"
+      className="fixed bottom-2 left-2 z-40 rounded-full border bg-white px-3 py-2 text-xs text-[#575D59] shadow-sm"
+    >
+      Privacidade
+    </button>
+  );
 }
