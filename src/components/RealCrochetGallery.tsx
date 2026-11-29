@@ -22,7 +22,6 @@ function RealPhoto({ photo }: { photo: Photo }) {
       </div>
       <figcaption className="px-3 py-3">
         <p className="text-sm sm:text-base font-semibold text-[#1F2421]">{photo.title}</p>
-        <p className="mt-1 text-[10px] leading-relaxed text-[#575D59] break-words"><a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline">{photo.author}</a> · <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">{photo.license}</a> · tamanho adaptado</p>
       </figcaption>
     </figure>
   );
@@ -38,6 +37,17 @@ export function RealCrochetGallery() {
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {photos.map(photo => <RealPhoto key={photo.id} photo={photo} />)}
         </div>
+
+        <details className="mt-5 text-xs text-[#575D59]">
+          <summary className="cursor-pointer w-fit font-medium">Créditos e licenças das fotografias</summary>
+          <ul className="mt-3 space-y-2 leading-relaxed">
+            {photos.map(photo => (
+              <li key={photo.id} className="break-words">
+                {photo.title} — <a href={photo.source} target="_blank" rel="noopener noreferrer" className="underline">{photo.author}</a> · <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">{photo.license}</a> · tamanho adaptado
+              </li>
+            ))}
+          </ul>
+        </details>
 
       </div>
     </section>
