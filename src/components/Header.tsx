@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calculator, FolderHeart, Home, Library, Menu, Shuffle } from 'lucide-react';
+import { Calculator, FolderHeart, Library, Menu, Shuffle, UserRound } from 'lucide-react';
 
 export type AppTab =
   | 'inicio'
@@ -20,11 +20,11 @@ interface HeaderProps {
   onOpenSidebar: () => void;
 }
 
-const BOTTOM_NAV_ITEMS: { id: Extract<AppTab, 'inicio' | 'receitas' | 'minhas-pecas' | 'ferramentas'>; label: string }[] = [
-  { id: 'inicio', label: 'Início' },
+const BOTTOM_NAV_ITEMS: { id: Extract<AppTab, 'receitas' | 'minhas-pecas' | 'ferramentas' | 'conta'>; label: string }[] = [
   { id: 'receitas', label: 'Receitas' },
-  { id: 'minhas-pecas', label: 'Minhas peças' },
   { id: 'ferramentas', label: 'Ferramentas' },
+  { id: 'minhas-pecas', label: 'Minhas peças' },
+  { id: 'conta', label: 'Perfil' },
 ];
 
 export const Header: React.FC<HeaderProps> = ({
@@ -36,7 +36,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <>
-      <header className="lg:hidden sticky top-0 z-30 bg-[#FAFAF8]/95 backdrop-blur-md border-b border-[#E5E2DC]">
+      <header className="lg:hidden sticky top-0 z-30 bg-[#F9F6EF]/95 backdrop-blur-md border-b border-[#E4DDD0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[52px] flex items-center justify-between gap-4">
           <div className="flex items-center gap-2 min-w-0">
             <button
@@ -45,25 +45,25 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="Abrir menu lateral"
               aria-expanded={isSidebarOpen}
               aria-controls="mobile-sidebar-drawer"
-              className="min-h-[44px] min-w-[44px] -ml-2 inline-flex items-center justify-center rounded-xl text-[#1F2421] hover:bg-[#EFECE6] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E4A]"
+              className="min-h-[44px] min-w-[44px] -ml-2 inline-flex items-center justify-center rounded-xl text-[#35332D] hover:bg-[#EDE6D9] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
 
             <button
               type="button"
-              onClick={() => onSelectTab('inicio')}
-              className="font-display text-xl font-bold tracking-tight text-[#1B5E4A] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B5E4A] cursor-pointer"
+              onClick={() => onSelectTab('receitas')}
+              className="font-display text-xl font-bold tracking-tight text-[#48634E] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#48634E] cursor-pointer"
             >
               Crochela
             </button>
           </div>
 
-          <div className="flex items-center shrink-0">
+          <div className={`flex items-center shrink-0 ${activeTab === 'receitas' ? 'hidden' : ''}`}>
             <button
               type="button"
               onClick={onOpenSurprise}
-              className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E4A]"
+              className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
             >
               <Shuffle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Receita surpresa</span>
@@ -76,17 +76,17 @@ export const Header: React.FC<HeaderProps> = ({
       <nav
         aria-label="Menu inferior"
         data-testid="mobile-bottom-nav"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 bg-white/95 backdrop-blur-md border-t border-[#E5E2DC] grid grid-cols-4 items-center px-1"
+        className="crochela-bottom-nav lg:hidden fixed left-3 right-3 z-40 h-[68px] bg-white/95 backdrop-blur-md border border-[#E4DDD0] rounded-3xl shadow-lg grid grid-cols-4 items-center px-1.5"
       >
         {BOTTOM_NAV_ITEMS.map((item) => {
           const isActive = activeTab === item.id;
           const Icon =
-            item.id === 'inicio'
-              ? Home
-              : item.id === 'receitas'
-                ? Library
-                : item.id === 'minhas-pecas'
-                  ? FolderHeart
+            item.id === 'receitas'
+              ? Library
+              : item.id === 'minhas-pecas'
+                ? FolderHeart
+                : item.id === 'conta'
+                  ? UserRound
                   : Calculator;
 
           return (
@@ -96,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={() => onSelectTab(item.id)}
               aria-current={isActive ? 'page' : undefined}
               className={`min-h-[48px] flex flex-col items-center justify-center gap-1 rounded-lg transition-colors cursor-pointer ${
-                isActive ? 'text-[#1B5E4A] font-semibold' : 'text-[#575D59]'
+                isActive ? 'bg-[#E7EEDF] text-[#48634E] font-semibold' : 'text-[#615B51]'
               }`}
             >
               <Icon

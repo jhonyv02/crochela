@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Play, Search, Shuffle, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Play, Search, Shuffle, Sparkles, X, SlidersHorizontal } from 'lucide-react';
 import type {
   DifficultyLevel,
   Recipe,
@@ -73,6 +73,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   onGoToLibrary,
   onResetFilters,
 }) => {
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
   const hasActiveFilters =
     query.trim().length > 0 ||
     selectedCategory !== 'Todas' ||
@@ -83,39 +84,39 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   if (mode === 'favoritas') {
     return (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E5E2DC] pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E4DDD0] pb-5">
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] text-balance">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#35332D] text-balance">
               Suas receitas favoritas
             </h1>
-            <p className="mt-1 text-sm sm:text-base text-[#575D59]">
+            <p className="mt-1 text-sm sm:text-base text-[#615B51]">
               Salve suas peças preferidas para encontrar rápido na hora de pegar a agulha.
             </p>
           </div>
-          <span className="text-sm font-semibold text-[#1B5E4A] tabular-nums">
+          <span className="text-sm font-semibold text-[#48634E] tabular-nums">
             {recipes.length} {recipes.length === 1 ? 'receita salva' : 'receitas salvas'}
           </span>
         </div>
 
         {recipes.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 sm:p-10 text-center max-w-xl mx-auto space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+          <div className="bg-white rounded-3xl border border-[#E4DDD0] p-8 sm:p-10 text-center max-w-xl mx-auto space-y-4">
+            <h2 className="font-display text-2xl font-bold text-[#35332D]">
               Nenhuma receita favoritada ainda
             </h2>
-            <p className="text-base text-[#575D59]">
+            <p className="text-base text-[#615B51]">
               Toque no coração de qualquer receita na biblioteca para guardá-la aqui e acompanhar
               suas carreiras.
             </p>
             <button
               type="button"
               onClick={onGoToLibrary}
-              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] cursor-pointer"
+              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] cursor-pointer"
             >
               Explorar receitas
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
             {recipes.map((recipe, index) => (
               <RecipeCard
                 key={recipe.id}
@@ -144,11 +145,11 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       {/* Cabeçalho compacto no topo para exibir busca e receitas logo no celular */}
       <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] leading-tight">
-            Biblioteca de receitas
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#35332D] leading-tight">
+            Receitas
           </h1>
-          <p className="mt-1 text-sm text-[#575D59]">
-            <strong className="font-semibold text-[#1B5E4A] tabular-nums">
+          <p className="mt-1 text-sm text-[#615B51]">
+            <strong className="font-semibold text-[#48634E] tabular-nums">
               {totalRecipesCount} {totalRecipesCount === 1 ? 'receita cadastrada' : 'receitas cadastradas'}
             </strong>
             {' · '}Passo a passo com áudio, contador e calculadoras.
@@ -158,10 +159,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         <button
           type="button"
           onClick={onOpenSurprise}
-          className="hidden sm:inline-flex min-h-[44px] px-4 py-2 rounded-xl border border-[#D8D4CC] bg-white text-[#1F2421] text-sm font-semibold hover:bg-[#F1EFEA] items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          className="inline-flex w-full sm:w-auto min-h-[52px] px-5 py-3 rounded-2xl bg-[#48634E] text-white text-base font-semibold hover:bg-[#354C3C] items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
         >
-          <Shuffle className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
-          <span>Sortear receita</span>
+          <Shuffle className="w-5 h-5 text-white" aria-hidden="true" />
+          <span>Receita surpresa</span>
         </button>
       </section>
 
@@ -169,7 +170,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       {lastRecipe && (
         <section
           aria-labelledby="continue-recipe-heading"
-          className="bg-[#F0F7F4] rounded-2xl border border-[#1B5E4A]/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+          className="bg-[#EEF2E8] rounded-2xl border border-[#48634E]/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
         >
           <div className="flex items-center gap-3.5 min-w-0">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-[#D8E5DF] shrink-0">
@@ -184,15 +185,15 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             <div className="min-w-0">
               <p
                 id="continue-recipe-heading"
-                className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A] inline-flex items-center gap-1"
+                className="text-xs font-bold uppercase tracking-wide text-[#48634E] inline-flex items-center gap-1"
               >
                 <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
                 <span>Continuar receita</span>
               </p>
-              <h2 className="mt-0.5 font-display text-lg sm:text-xl font-bold text-[#1F2421] truncate">
+              <h2 className="mt-0.5 font-display text-lg sm:text-xl font-bold text-[#35332D] truncate">
                 {lastRecipe.title}
               </h2>
-              <p className="mt-0.5 text-xs sm:text-sm text-[#3F4843] tabular-nums">
+              <p className="mt-0.5 text-xs sm:text-sm text-[#514E45] tabular-nums">
                 Passo {clampedResumeStep} de {lastRecipe.steps.length}
                 {lastRecipeRows > 0
                   ? ` · ${lastRecipeRows}/${lastRecipe.targetRows} carreiras`
@@ -204,7 +205,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenRecipe(lastRecipe.id)}
-            className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+            className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
             <span>Continuar no passo {clampedResumeStep}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -215,15 +216,15 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       {/* Busca e Filtros Compactos logo no início da biblioteca */}
       <section
         aria-label="Busca e filtros de receitas"
-        className="bg-white rounded-2xl border border-[#E5E2DC] p-3.5 sm:p-5 space-y-3"
+        className="space-y-3"
       >
         <div>
-          <label htmlFor="recipe-search" className="block text-xs sm:text-sm font-semibold text-[#1F2421] mb-1">
+          <label htmlFor="recipe-search" className="block text-xs sm:text-sm font-semibold text-[#35332D] mb-1">
             Buscar por receita ou fio
           </label>
           <div className="relative">
             <Search
-              className="w-4 h-4 sm:w-5 sm:h-5 text-[#575D59] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 sm:w-5 sm:h-5 text-[#615B51] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -232,21 +233,25 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Nome da peça ou fio (ex: Tapete, Barbante, Anne)..."
-              className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm sm:text-base text-[#1F2421] placeholder:text-[#767C78] focus:outline-none focus:border-[#1B5E4A] focus:ring-2 focus:ring-[#1B5E4A]/20"
+              className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-sm sm:text-base text-[#35332D] placeholder:text-[#767C78] focus:outline-none focus:border-[#48634E] focus:ring-2 focus:ring-[#48634E]/20"
             />
           </div>
         </div>
 
+        <button type="button" aria-expanded={filtersOpen} aria-controls="recipe-filters" onClick={() => setFiltersOpen(v => !v)} className="min-h-[46px] inline-flex items-center gap-2 rounded-full border border-[#D8CFC0] bg-white px-5 text-sm font-semibold cursor-pointer">
+          <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filtrar e ordenar {hasActiveFilters && <span aria-label="Filtros ativos">•</span>}
+        </button>
+        <div id="recipe-filters" hidden={!filtersOpen} className="rounded-2xl bg-white border border-[#E4DDD0] p-4 space-y-4">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div className="col-span-2 sm:col-span-1">
-            <label htmlFor="category-select" className="block text-xs font-semibold text-[#575D59] mb-1">
+            <label htmlFor="category-select" className="block text-xs font-semibold text-[#615B51] mb-1">
               Categoria
             </label>
             <select
               id="category-select"
               value={selectedCategory}
               onChange={(e) => onCategoryChange(e.target.value as RecipeCategory | 'Todas')}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm text-[#1F2421] focus:outline-none focus:border-[#1B5E4A] cursor-pointer"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-sm text-[#35332D] focus:outline-none focus:border-[#48634E] cursor-pointer"
             >
               <option value="Todas">Todas</option>
               {RECIPE_CATEGORIES.map((category) => (
@@ -258,14 +263,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="difficulty-select" className="block text-xs font-semibold text-[#575D59] mb-1">
+            <label htmlFor="difficulty-select" className="block text-xs font-semibold text-[#615B51] mb-1">
               Nível
             </label>
             <select
               id="difficulty-select"
               value={selectedDifficulty}
               onChange={(e) => onDifficultyChange(e.target.value as DifficultyLevel | 'Todas')}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm text-[#1F2421] focus:outline-none focus:border-[#1B5E4A] cursor-pointer"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-sm text-[#35332D] focus:outline-none focus:border-[#48634E] cursor-pointer"
             >
               {DIFFICULTIES.map((diff) => (
                 <option key={diff} value={diff}>
@@ -276,14 +281,14 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           </div>
 
           <div>
-            <label htmlFor="sort-select" className="block text-xs font-semibold text-[#575D59] mb-1">
+            <label htmlFor="sort-select" className="block text-xs font-semibold text-[#615B51] mb-1">
               Ordenar
             </label>
             <select
               id="sort-select"
               value={sortBy}
               onChange={(e) => onSortChange(e.target.value as SortOption)}
-              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm text-[#1F2421] focus:outline-none focus:border-[#1B5E4A] cursor-pointer"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-sm text-[#35332D] focus:outline-none focus:border-[#48634E] cursor-pointer"
             >
               <option value="curadoria">Selecionadas</option>
               <option value="tempo_menor">Menor tempo</option>
@@ -300,8 +305,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             aria-pressed={onlyCurated}
             className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border transition-colors inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               onlyCurated
-                ? 'bg-[#1B5E4A] text-white border-[#1B5E4A]'
-                : 'bg-[#FAFAF8] text-[#1F2421] border-[#D8D4CC] hover:bg-[#F1EFEA]'
+                ? 'bg-[#48634E] text-white border-[#48634E]'
+                : 'bg-[#F9F6EF] text-[#35332D] border-[#D8CFC0] hover:bg-[#F1ECE1]'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
@@ -312,46 +317,46 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             <button
               type="button"
               onClick={onResetFilters}
-              className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#D8D4CC] bg-white text-xs sm:text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+              className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#D8CFC0] bg-white text-xs sm:text-sm font-semibold text-[#35332D] hover:bg-[#F1ECE1] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Limpar filtros</span>
             </button>
           )}
         </div>
+        <button type="button" onClick={() => setFiltersOpen(false)} className="w-full min-h-[48px] rounded-xl bg-[#48634E] text-white font-semibold cursor-pointer">Ver {recipes.length} receitas</button>
+        </div>
       </section>
 
       {/* Contagem real e filtrada separadas + Lista de receitas */}
       <section id="catalogo-receitas" aria-labelledby="catalogo-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="catalogo-heading" className="sr-only">
-            Receitas disponíveis
-          </h2>
-          <p data-testid="catalog-counts" className="text-sm text-[#575D59] tabular-nums">
-            Mostrando <strong className="text-[#1F2421]">{recipes.length}</strong> de{' '}
-            <strong className="text-[#1F2421]">{totalRecipesCount}</strong> receitas cadastradas
+          <h2 id="catalogo-heading" className="font-display text-xl font-bold">{hasActiveFilters ? 'Resultados' : 'Explore as receitas'}</h2>
+          <p data-testid="catalog-counts" className="text-sm text-[#615B51] tabular-nums">
+            Mostrando <strong className="text-[#35332D]">{recipes.length}</strong> de{' '}
+            <strong className="text-[#35332D]">{totalRecipesCount}</strong> receitas cadastradas
           </p>
         </div>
 
         {recipes.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 sm:p-10 text-center space-y-4">
-            <h3 className="font-display text-2xl font-bold text-[#1F2421]">
+          <div className="bg-white rounded-3xl border border-[#E4DDD0] p-8 sm:p-10 text-center space-y-4">
+            <h3 className="font-display text-2xl font-bold text-[#35332D]">
               Nenhuma receita encontrada com esses filtros
             </h3>
-            <p className="text-base text-[#575D59] max-w-md mx-auto">
+            <p className="text-base text-[#615B51] max-w-md mx-auto">
               Tente buscar outro nome de fio (como Barbante ou Anne) ou limpe os filtros para ver
               todas as {totalRecipesCount} receitas.
             </p>
             <button
               type="button"
               onClick={onResetFilters}
-              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] cursor-pointer"
+              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] cursor-pointer"
             >
               Mostrar todas as receitas
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
             {recipes.map((recipe, index) => (
               <RecipeCard
                 key={recipe.id}

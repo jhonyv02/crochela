@@ -112,15 +112,15 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
   onOpenSalesPage,
 }) => {
   return (
-    <div className="flex flex-col h-full bg-white text-[#1F2421]">
-      <div className="h-16 px-5 flex items-center justify-between border-b border-[#EFECE6] shrink-0">
+    <div className="flex flex-col h-full bg-white text-[#35332D]">
+      <div className="h-16 px-5 flex items-center justify-between border-b border-[#EDE6D9] shrink-0">
         <button
           type="button"
           onClick={() => {
-            onSelectTab('inicio');
+            onSelectTab('receitas');
             onClose();
           }}
-          className="font-display text-2xl font-bold tracking-tight text-[#1B5E4A] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B5E4A]"
+          className="font-display text-2xl font-bold tracking-tight text-[#48634E] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#48634E]"
         >
           Crochela
         </button>
@@ -130,7 +130,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Fechar menu lateral"
-            className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-xl text-[#575D59] hover:text-[#1F2421] hover:bg-[#F5F3EE] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E4A]"
+            className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-xl text-[#615B51] hover:text-[#35332D] hover:bg-[#F5F3EE] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -139,7 +139,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
 
       <nav aria-label="Menu lateral" className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         <div className="space-y-1">
-          <p className="px-3 pb-1 text-xs font-semibold text-[#575D59]">Navegação</p>
+          <p className="px-3 pb-1 text-xs font-semibold text-[#615B51]">Navegação</p>
           {MAIN_ITEMS.map((item) => {
             const Icon = getPrimaryIcon(item.id);
             const isActive = !hasSelectedRecipe && activeTab === item.id;
@@ -159,10 +159,10 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
                   onClose();
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E4A] ${
+                className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E] ${
                   isActive
-                    ? 'bg-[#EBF4F0] text-[#1B5E4A] font-semibold'
-                    : 'text-[#3F4843] font-medium hover:bg-[#F5F3EE] hover:text-[#1F2421]'
+                    ? 'bg-[#E7EEDF] text-[#48634E] font-semibold'
+                    : 'text-[#514E45] font-medium hover:bg-[#F5F3EE] hover:text-[#35332D]'
                 }`}
               >
                 <span className="inline-flex items-center gap-3 min-w-0">
@@ -176,7 +176,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
                 {countLabel !== null && (
                   <span
                     className={`text-xs tabular-nums shrink-0 ${
-                      isActive ? 'text-[#1B5E4A]' : 'text-[#575D59]'
+                      isActive ? 'text-[#48634E]' : 'text-[#615B51]'
                     }`}
                   >
                     {countLabel}
@@ -187,8 +187,8 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           })}
         </div>
 
-        <div className="space-y-1 pt-4 border-t border-[#EFECE6]">
-          <p className="px-3 pb-1 text-xs font-semibold text-[#575D59]">Ferramentas rápidas</p>
+        <div className="space-y-1 pt-4 border-t border-[#EDE6D9]">
+          <p className="px-3 pb-1 text-xs font-semibold text-[#615B51]">Ferramentas rápidas</p>
           {TOOL_SHORTCUTS.map((tool) => {
             const Icon = getToolIcon(tool.id);
             const isActive =
@@ -205,10 +205,10 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
                   onClose();
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E4A] ${
+                className={`w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E] ${
                   isActive
-                    ? 'bg-[#EBF4F0] text-[#1B5E4A] font-semibold'
-                    : 'text-[#3F4843] font-medium hover:bg-[#F5F3EE] hover:text-[#1F2421]'
+                    ? 'bg-[#E7EEDF] text-[#48634E] font-semibold'
+                    : 'text-[#514E45] font-medium hover:bg-[#F5F3EE] hover:text-[#35332D]'
                 }`}
               >
                 <Icon
@@ -228,7 +228,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
               onOpenSalesPage();
               onClose();
             }}
-            className="w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-medium text-[#3F4843] hover:bg-[#F5F3EE] hover:text-[#1F2421] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E4A]"
+            className="w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-medium text-[#514E45] hover:bg-[#F5F3EE] hover:text-[#35332D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
             <span className="truncate whitespace-nowrap">Página de vendas</span>
@@ -236,14 +236,14 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
         </div>
       </nav>
 
-      <div className="p-4 border-t border-[#EFECE6] shrink-0">
+      <div className="p-4 border-t border-[#EDE6D9] shrink-0">
         <button
           type="button"
           onClick={() => {
             onOpenSurprise();
             onClose();
           }}
-          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E4A]"
+          className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
         >
           <Shuffle className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Receita surpresa</span>
@@ -282,7 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         aria-label="Menu lateral principal"
         data-testid="desktop-sidebar"
-        className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen border-r border-[#E5E2DC] bg-white z-20"
+        className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen border-r border-[#E4DDD0] bg-white z-20"
       >
         <SidebarContent
           activeTab={activeTab}
@@ -313,7 +313,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             aria-hidden="true"
             className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
           />
-          <aside className="relative z-10 w-72 max-w-[85vw] h-full border-r border-[#E5E2DC] bg-white shadow-xl">
+          <aside className="relative z-10 w-72 max-w-[85vw] h-full border-r border-[#E4DDD0] bg-white shadow-xl">
             <SidebarContent
               activeTab={activeTab}
               activeToolsSubTab={activeToolsSubTab}

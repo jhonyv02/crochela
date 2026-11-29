@@ -266,7 +266,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
   return (
     <div
       data-testid="crocheting-mode-view"
-      className="max-w-3xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-5"
+      className="max-w-3xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4"
     >
       {/* Topo compacto com retorno seguro e ajuda sem perder progresso */}
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -276,7 +276,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
             stop();
             onExit();
           }}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E5E2DC] text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center gap-2 cursor-pointer"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E4DDD0] text-sm font-semibold text-[#35332D] hover:bg-[#F1ECE1] inline-flex items-center gap-2 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
           <span>Ver receita completa</span>
@@ -285,7 +285,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         <button
           type="button"
           onClick={() => setShowInlineLearn(true)}
-          className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E5E2DC] text-sm font-semibold text-[#1B5E4A] hover:bg-[#F0F7F4] inline-flex items-center gap-2 cursor-pointer"
+          className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E4DDD0] text-sm font-semibold text-[#48634E] hover:bg-[#EEF2E8] inline-flex items-center gap-2 cursor-pointer"
         >
           <BookOpen className="w-4 h-4" aria-hidden="true" />
           <span>Consultar pontos</span>
@@ -293,37 +293,37 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
       </div>
 
       {/* Cartão de status da peça: Nome + Carreira atual + Meta + Progresso */}
-      <section className="bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-4">
+      <section className="bg-white rounded-3xl border border-[#E4DDD0] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A]">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#48634E]">
               Modo Estou Crochetando
             </p>
-            <h1 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold text-[#1F2421] leading-tight">
+            <h1 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold text-[#35332D] leading-tight">
               {recipe.title}
             </h1>
           </div>
 
           <div className="text-right tabular-nums shrink-0">
-            <span className="text-xs font-medium text-[#575D59] block">Carreira atual</span>
+            <span className="text-xs font-medium text-[#615B51] block">Carreira atual</span>
             <span
               data-testid="exec-row-counter"
-              className="font-mono text-3xl sm:text-4xl font-bold text-[#1B5E4A]"
+              className="font-mono text-3xl sm:text-4xl font-bold text-[#48634E]"
             >
               {rowCount}
-              <span className="text-lg text-[#575D59] font-normal"> / {recipe.targetRows}</span>
+              <span className="text-lg text-[#615B51] font-normal"> / {recipe.targetRows}</span>
             </span>
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <div className="w-full h-3 rounded-full bg-[#EFECE6] overflow-hidden">
+          <div className="w-full h-3 rounded-full bg-[#EDE6D9] overflow-hidden">
             <div
-              className="h-full bg-[#1B5E4A] transition-all duration-200"
+              className="h-full bg-[#48634E] transition-all duration-200"
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <div className="flex items-center justify-between text-xs text-[#575D59] tabular-nums">
+          <div className="flex items-center justify-between text-xs text-[#615B51] tabular-nums">
             <span>{progressPct}% concluído</span>
             <span>Salvamento automático ativo</span>
           </div>
@@ -332,26 +332,27 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
 
       {/* Instrução do passo atual + Quantidade de pontos + Áudio */}
       {activeStep && (
-        <section className="bg-white rounded-3xl border-2 border-[#1B5E4A]/35 p-5 sm:p-6 space-y-4 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFECE6] pb-3">
+        <section className="bg-white rounded-3xl border-2 border-[#48634E]/35 p-5 sm:p-6 space-y-4 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDE6D9] pb-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A] tabular-nums">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#48634E] tabular-nums">
                 Passo {activeStep.number} de {recipe.steps.length}
                 {activeStep.rowsRange ? ` · ${activeStep.rowsRange}` : ''}
               </p>
-              <h2 className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-[#1F2421]">
+              <h2 className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-[#35332D]">
                 {activeStep.title}
               </h2>
             </div>
 
             {activeStep.stitchCount && (
-              <span className="text-xs sm:text-sm font-mono font-bold text-[#1B5E4A] bg-[#F0F7F4] px-3 py-1.5 rounded-xl tabular-nums">
+              <span className="text-xs sm:text-sm font-mono font-bold text-[#48634E] bg-[#EEF2E8] px-3 py-1.5 rounded-xl tabular-nums">
                 {activeStep.stitchCount}
               </span>
             )}
           </div>
 
-          <p className="text-base sm:text-lg text-[#1F2421] leading-relaxed">
+          <button type="button" onClick={() => isSpeaking ? stop() : handleSpeakActiveStep()} className="min-h-[48px] rounded-full border border-[#D8CFC0] bg-[#F9F6EF] px-5 font-semibold inline-flex gap-2 items-center cursor-pointer" aria-label={isSpeaking ? 'Parar leitura do passo' : 'Ouvir passo atual'}><Volume2 className="w-5 h-5" aria-hidden="true" />{isSpeaking ? 'Parar áudio' : 'Ouvir passo'}</button>
+          <p className="text-lg sm:text-xl text-[#35332D] leading-relaxed">
             {activeStep.instruction}
           </p>
           <RecipeStepGuide key={recipe.id+':'+activeStep.number} recipe={recipe} step={activeStep} completedRows={rowCount} speak={speak}/>
@@ -362,7 +363,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               type="button"
               onClick={() => onChangeStep(activeStepNumber - 1)}
               disabled={activeStepNumber <= 1}
-              className="min-h-[48px] px-2.5 sm:px-4 py-2 rounded-2xl border border-[#D8D4CC] bg-[#FAFAF8] text-xs sm:text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
+              className="min-h-[48px] px-2.5 sm:px-4 py-2 rounded-2xl border border-[#D8CFC0] bg-[#F9F6EF] text-xs sm:text-sm font-semibold text-[#35332D] hover:bg-[#F1ECE1] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Passo anterior</span>
@@ -371,7 +372,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               type="button"
               onClick={() => onChangeStep(activeStepNumber + 1)}
               disabled={activeStepNumber >= recipe.steps.length}
-              className="min-h-[48px] px-2.5 sm:px-4 py-2 rounded-2xl border border-[#D8D4CC] bg-[#FAFAF8] text-xs sm:text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
+              className="min-h-[52px] px-2.5 sm:px-4 py-2 rounded-2xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
             >
               <span>Próximo passo</span>
               <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -386,7 +387,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           type="button"
           onClick={handleIncrementRow}
           data-testid="exec-next-row-btn"
-          className="w-full min-h-[96px] px-6 py-5 rounded-3xl bg-[#1B5E4A] text-white hover:bg-[#144838] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer"
+          className="w-full min-h-[96px] px-6 py-5 rounded-3xl bg-[#48634E] text-white hover:bg-[#354C3C] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer"
         >
           <span className="text-xl sm:text-2xl font-bold">+1 Próxima carreira</span>
           <span className="text-xs sm:text-sm text-white/90 tabular-nums">
@@ -398,7 +399,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           <button
             type="button"
             onClick={() => onChangeRowCount(Math.max(0, rowCount - 1))}
-            className="min-h-[56px] px-4 py-3 rounded-2xl bg-white border border-[#D8D4CC] text-sm sm:text-base font-semibold text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="min-h-[56px] px-4 py-3 rounded-2xl bg-white border border-[#D8CFC0] text-sm sm:text-base font-semibold text-[#35332D] hover:bg-[#F1ECE1] inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <Minus className="w-5 h-5" aria-hidden="true" />
             <span>Voltar 1 carreira</span>
@@ -416,7 +417,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
             className={`min-h-[56px] px-4 py-3 rounded-2xl text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2 cursor-pointer ${
               isSpeaking
                 ? 'bg-[#B45309] text-white'
-                : 'bg-white border border-[#D8D4CC] text-[#1F2421] hover:bg-[#F1EFEA]'
+                : 'bg-white border border-[#D8CFC0] text-[#35332D] hover:bg-[#F1ECE1]'
             }`}
           >
             {isSpeaking ? (
@@ -426,7 +427,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               </>
             ) : (
               <>
-                <Volume2 className="w-5 h-5 text-[#1B5E4A]" aria-hidden="true" />
+                <Volume2 className="w-5 h-5 text-[#48634E]" aria-hidden="true" />
                 <span>Ouvir instrução</span>
               </>
             )}
@@ -450,17 +451,17 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
       )}
 
       {/* Recursos opcionais: velocidade da leitura, tela acesa, voz e cronômetro */}
-      <section className="bg-white rounded-3xl border border-[#E5E2DC] p-5 space-y-4">
+      <section className="bg-white rounded-3xl border border-[#E4DDD0] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-bold text-[#1F2421]">Velocidade da leitura</span>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F1EFEA]">
+          <span className="text-sm font-bold text-[#35332D]">Velocidade da leitura</span>
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F1ECE1]">
             {[0.85, 1.0, 1.15].map((speed) => (
               <button
                 key={speed}
                 type="button"
                 onClick={() => setRate(speed)}
                 className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold tabular-nums cursor-pointer ${
-                  rate === speed ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59]'
+                  rate === speed ? 'bg-white text-[#48634E] shadow-xs' : 'text-[#615B51]'
                 }`}
               >
                 {speed}x
@@ -469,14 +470,14 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#EFECE6]">
+        <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#EDE6D9]">
           <button
             type="button"
             onClick={() => setShowTimerBox((v) => !v)}
             className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer ${
               showTimerBox
-                ? 'border-[#1B5E4A] bg-[#F0F7F4] text-[#1B5E4A]'
-                : 'border-[#E5E2DC] bg-[#FAFAF8] text-[#1F2421]'
+                ? 'border-[#48634E] bg-[#EEF2E8] text-[#48634E]'
+                : 'border-[#E4DDD0] bg-[#F9F6EF] text-[#35332D]'
             }`}
           >
             {showTimerBox ? 'Ocultar cronômetro' : 'Usar cronômetro opcional'}
@@ -489,8 +490,8 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               aria-pressed={keepScreenOn}
               className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 keepScreenOn
-                  ? 'border-[#1B5E4A] bg-[#1B5E4A] text-white'
-                  : 'border-[#E5E2DC] bg-[#FAFAF8] text-[#1F2421]'
+                  ? 'border-[#48634E] bg-[#48634E] text-white'
+                  : 'border-[#E4DDD0] bg-[#F9F6EF] text-[#35332D]'
               }`}
             >
               <Sun className="w-4 h-4" aria-hidden="true" />
@@ -506,7 +507,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               className={`min-h-[44px] px-4 py-2 rounded-xl border text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer ${
                 voiceCmdActive
                   ? 'border-[#B45309] bg-[#B45309] text-white'
-                  : 'border-[#E5E2DC] bg-[#FAFAF8] text-[#1F2421]'
+                  : 'border-[#E4DDD0] bg-[#F9F6EF] text-[#35332D]'
               }`}
             >
               {voiceCmdActive ? (
@@ -525,7 +526,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         </div>
 
         {voiceCmdActive && (
-          <p className="text-xs text-[#1B5E4A] bg-[#F0F7F4] rounded-xl px-3.5 py-2.5">
+          <p className="text-xs text-[#48634E] bg-[#EEF2E8] rounded-xl px-3.5 py-2.5">
             Fale claramente: <strong>“Próxima carreira”</strong>, <strong>“Voltar”</strong> ou{' '}
             <strong>“Repetir instrução”</strong>.
             {lastVoicePhrase ? ` (${lastVoicePhrase})` : ''}
@@ -537,10 +538,10 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         )}
 
         {showTimerBox && (
-          <div className="pt-3 border-t border-[#EFECE6] flex flex-wrap items-center justify-between gap-3">
+          <div className="pt-3 border-t border-[#EDE6D9] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="text-xs text-[#575D59] block">Tempo trabalhado na peça</span>
-              <span className="font-mono text-2xl font-bold text-[#1F2421] tabular-nums">
+              <span className="text-xs text-[#615B51] block">Tempo trabalhado na peça</span>
+              <span className="font-mono text-2xl font-bold text-[#35332D] tabular-nums">
                 {formatDuration(timerSeconds)}
               </span>
             </div>
@@ -550,7 +551,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
                 type="button"
                 onClick={() => setIsTimerRunning((r) => !r)}
                 className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 cursor-pointer ${
-                  isTimerRunning ? 'bg-[#B45309] text-white' : 'bg-[#1B5E4A] text-white'
+                  isTimerRunning ? 'bg-[#B45309] text-white' : 'bg-[#48634E] text-white'
                 }`}
               >
                 {isTimerRunning ? (
@@ -572,7 +573,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
                   onChangeTimerSeconds(0);
                 }}
                 aria-label="Zerar cronômetro"
-                className="min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] text-xs font-semibold text-[#1F2421] cursor-pointer"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-[#D8CFC0] text-xs font-semibold text-[#35332D] cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -589,13 +590,13 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           aria-label="Consultar pontos sem sair da receita"
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
-          <div className="bg-[#FAFAF8] w-full max-w-4xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl border border-[#E5E2DC] flex flex-col overflow-hidden shadow-xl">
-            <div className="px-5 py-4 bg-white border-b border-[#E5E2DC] flex items-center justify-between gap-3">
+          <div className="bg-[#F9F6EF] w-full max-w-4xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl border border-[#E4DDD0] flex flex-col overflow-hidden shadow-xl">
+            <div className="px-5 py-4 bg-white border-b border-[#E4DDD0] flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#1F2421]">
+                <h2 className="font-display text-xl font-bold text-[#35332D]">
                   Aprenda e consulte pontos
                 </h2>
-                <p className="text-xs text-[#575D59]">
+                <p className="text-xs text-[#615B51]">
                   Seu progresso em {recipe.title} continua salvo ao fechar esta janela.
                 </p>
               </div>
@@ -603,7 +604,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
                 type="button"
                 onClick={() => setShowInlineLearn(false)}
                 aria-label="Fechar guia de pontos"
-                className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E5E2DC] bg-white flex items-center justify-center text-[#1F2421] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E4DDD0] bg-white flex items-center justify-center text-[#35332D] cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>

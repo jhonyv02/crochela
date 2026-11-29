@@ -58,7 +58,7 @@ function AppContent() {
   const [routePath, setRoutePath] = useState<string>(() =>
     normalizeRoutePath(window.location.pathname)
   );
-  const [activeTab, setActiveTab] = useState<AppTab>('inicio');
+  const [activeTab, setActiveTab] = useState<AppTab>('receitas');
   const [activeToolsSubTab, setActiveToolsSubTab] = useState<ToolsSubTab>('contador');
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [isCrochetingMode, setIsCrochetingMode] = useState(false);
@@ -319,7 +319,7 @@ function AppContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#FAFAF8] text-[#1F2421]">
+    <div className="crochela-workspace min-h-screen flex flex-col lg:flex-row bg-[#FAFAF8] text-[#1F2421]">
       <Sidebar
         activeTab={activeTab}
         activeToolsSubTab={activeToolsSubTab}
@@ -335,13 +335,13 @@ function AppContent() {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <Header
+        {!isCrochetingMode && <Header
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
           onOpenSurprise={handleOpenSurprise}
           isSidebarOpen={isMobileSidebarOpen}
           onOpenSidebar={() => setIsMobileSidebarOpen(true)}
-        />
+        />}
 
         {!isOnline && (
           <div
@@ -356,7 +356,7 @@ function AppContent() {
           </div>
         )}
 
-        <main className="flex-1 pb-24 md:pb-12">
+        <main className="flex-1 pb-28 lg:pb-12">
           {selectedRecipe && isCrochetingMode ? (
             <CrochetingModeView
               recipe={selectedRecipe}
@@ -489,7 +489,7 @@ function AppContent() {
           )}
         </main>
 
-        <footer className="border-t border-[#E5E2DC] bg-white pb-20 md:pb-8 pt-8 px-4 sm:px-6 lg:px-8">
+        <footer className="hidden lg:block border-t border-[#E5E2DC] bg-white pb-8 pt-8 px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#575D59]">
             <div>
               <span className="font-display font-bold text-[#1B5E4A] text-base">Crochela</span>

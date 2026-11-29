@@ -172,19 +172,19 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
   if (isFullscreenCounter && activeUnified) {
     return (
       <div
-        className="fixed inset-0 z-50 bg-[#FAFAF8] flex flex-col justify-between p-4 sm:p-8"
+        className="fixed inset-0 z-50 bg-[#F9F6EF] flex flex-col justify-between p-4 sm:p-8"
         role="region"
         aria-label="Contador de carreiras em tela cheia"
       >
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#1B5E4A]">Contador em tela cheia</p>
-            <h2 className="font-display text-2xl font-bold text-[#1F2421]">{activeUnified.name}</h2>
+            <p className="text-xs font-semibold text-[#48634E]">Contador em tela cheia</p>
+            <h2 className="font-display text-2xl font-bold text-[#35332D]">{activeUnified.name}</h2>
           </div>
           <button
             type="button"
             onClick={() => setIsFullscreenCounter(false)}
-            className="min-h-[48px] px-4 py-2 rounded-xl bg-white border border-[#D8D4CC] text-sm font-semibold text-[#1F2421] inline-flex items-center gap-2 cursor-pointer"
+            className="min-h-[48px] px-4 py-2 rounded-xl bg-white border border-[#D8CFC0] text-sm font-semibold text-[#35332D] inline-flex items-center gap-2 cursor-pointer"
           >
             <Minimize2 className="w-4 h-4" aria-hidden="true" />
             <span>Sair da tela cheia</span>
@@ -192,10 +192,10 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         </div>
 
         <div className="text-center space-y-2 my-auto">
-          <span className="font-mono text-8xl sm:text-9xl font-bold text-[#1F2421] tabular-nums block">
+          <span className="font-mono text-8xl sm:text-9xl font-bold text-[#35332D] tabular-nums block">
             {activeUnified.rows}
           </span>
-          <p className="text-base text-[#575D59] tabular-nums">
+          <p className="text-base text-[#615B51] tabular-nums">
             Meta: {activeUnified.targetRows} carreiras
           </p>
         </div>
@@ -205,7 +205,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             type="button"
             onClick={handleTapIncrement}
             aria-label="Somar +1 carreira"
-            className="w-full min-h-[200px] rounded-3xl bg-[#1B5E4A] text-white hover:bg-[#144838] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 shadow-lg cursor-pointer"
+            className="w-full min-h-[200px] rounded-3xl bg-[#48634E] text-white hover:bg-[#354C3C] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 shadow-lg cursor-pointer"
           >
             <span className="font-mono text-5xl font-bold">+1</span>
             <span className="text-base font-medium text-white/90">
@@ -217,7 +217,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             <button
               type="button"
               onClick={() => updateUnifiedRows(activeUnified, activeUnified.rows - 1)}
-              className="min-h-[56px] rounded-2xl bg-white border border-[#D8D4CC] text-base font-semibold text-[#1F2421] inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="min-h-[56px] rounded-2xl bg-white border border-[#D8CFC0] text-base font-semibold text-[#35332D] inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Minus className="w-5 h-5" aria-hidden="true" />
               <span>Voltar 1</span>
@@ -225,7 +225,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             <button
               type="button"
               onClick={() => updateUnifiedRows(activeUnified, 0)}
-              className="min-h-[56px] rounded-2xl bg-white border border-[#D8D4CC] text-base font-semibold text-[#1F2421] inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="min-h-[56px] rounded-2xl bg-white border border-[#D8CFC0] text-base font-semibold text-[#35332D] inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <RotateCcw className="w-5 h-5" aria-hidden="true" />
               <span>Zerar</span>
@@ -238,11 +238,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-      <div className="space-y-2 border-b border-[#E5E2DC] pb-6">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">
+      <div className="space-y-2 border-b border-[#E4DDD0] pb-6">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#35332D]">
           Ferramentas de execução
         </h1>
-        <p className="text-base text-[#575D59]">
+        <p className="text-base text-[#615B51]">
           Conte carreiras sincronizadas com sua receita, calcule preços e estime a quantidade de
           novelos antes de comprar.
         </p>
@@ -252,7 +252,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       <div
         role="tablist"
         aria-label="Escolha uma ferramenta"
-        className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#EFECE6]"
+        className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#EDE6D9]"
       >
         <button
           type="button"
@@ -261,8 +261,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           onClick={() => onSelectSubTab('contador')}
           className={`min-h-[48px] px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
             activeSubTab === 'contador'
-              ? 'bg-white text-[#1B5E4A] shadow-sm'
-              : 'text-[#575D59] hover:text-[#1F2421]'
+              ? 'bg-white text-[#48634E] shadow-sm'
+              : 'text-[#615B51] hover:text-[#35332D]'
           }`}
         >
           <Sparkles className="w-4 h-4" aria-hidden="true" />
@@ -275,8 +275,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           onClick={() => onSelectSubTab('preco')}
           className={`min-h-[48px] px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
             activeSubTab === 'preco'
-              ? 'bg-white text-[#1B5E4A] shadow-sm'
-              : 'text-[#575D59] hover:text-[#1F2421]'
+              ? 'bg-white text-[#48634E] shadow-sm'
+              : 'text-[#615B51] hover:text-[#35332D]'
           }`}
         >
           <Calculator className="w-4 h-4" aria-hidden="true" />
@@ -289,8 +289,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           onClick={() => onSelectSubTab('materiais')}
           className={`min-h-[48px] px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
             activeSubTab === 'materiais'
-              ? 'bg-white text-[#1B5E4A] shadow-sm'
-              : 'text-[#575D59] hover:text-[#1F2421]'
+              ? 'bg-white text-[#48634E] shadow-sm'
+              : 'text-[#615B51] hover:text-[#35332D]'
           }`}
         >
           <Ruler className="w-4 h-4" aria-hidden="true" />
@@ -302,43 +302,43 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       {activeSubTab === 'contador' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {activeUnified ? (
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-6">
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+                  <h2 className="font-display text-2xl font-bold text-[#35332D]">
                     {activeUnified.name}
                   </h2>
-                  <p className="text-sm text-[#575D59] tabular-nums">
+                  <p className="text-sm text-[#615B51] tabular-nums">
                     Progresso: {activeUnified.rows} de {activeUnified.targetRows} carreiras
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsFullscreenCounter(true)}
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F1EFEA] text-sm font-semibold text-[#1F2421] hover:bg-[#E5E2DC] inline-flex items-center gap-2 cursor-pointer"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F1ECE1] text-sm font-semibold text-[#35332D] hover:bg-[#E4DDD0] inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Maximize2 className="w-4 h-4" aria-hidden="true" />
                   <span>Abrir em tela cheia</span>
                 </button>
               </div>
 
-              <div className="text-center py-4 bg-[#FAFAF8] rounded-2xl border border-[#EFECE6]">
+              <div className="text-center py-4 bg-[#F9F6EF] rounded-2xl border border-[#EDE6D9]">
                 <span
                   data-testid="tools-counter-value"
-                  className="font-mono text-7xl font-bold text-[#1F2421] tabular-nums"
+                  className="font-display text-8xl sm:text-9xl font-bold text-[#35332D] tabular-nums"
                 >
                   {activeUnified.rows}
                 </span>
-                <span className="mt-1 block text-sm text-[#575D59]">carreiras contadas</span>
+                <span className="mt-1 block text-sm text-[#615B51]">carreiras contadas</span>
               </div>
 
               <button
                 type="button"
                 onClick={handleTapIncrement}
                 aria-label="Somar +1 carreira"
-                className="w-full min-h-[168px] rounded-3xl bg-[#1B5E4A] text-white hover:bg-[#144838] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer"
+                className="w-full min-h-[200px] rounded-3xl bg-[#48634E] text-white hover:bg-[#354C3C] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer"
               >
-                <span className="font-mono text-4xl font-bold">+1 carreira</span>
+                <span className="font-display text-6xl font-bold">+1</span><span className="text-lg font-semibold">Toque para avançar</span>
                 <span className="text-sm text-white/90">
                   Sincronizado automaticamente com sua receita
                 </span>
@@ -348,7 +348,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => updateUnifiedRows(activeUnified, activeUnified.rows - 1)}
-                  className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D8D4CC] bg-white text-sm font-semibold text-[#1F2421] hover:bg-[#F7F6F3] inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D8CFC0] bg-white text-sm font-semibold text-[#35332D] hover:bg-[#F7F6F3] inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Minus className="w-4 h-4" aria-hidden="true" />
                   <span>Diminuir 1</span>
@@ -356,7 +356,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => updateUnifiedRows(activeUnified, 0)}
-                  className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D8D4CC] bg-white text-sm font-semibold text-[#1F2421] hover:bg-[#F7F6F3] inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D8CFC0] bg-white text-sm font-semibold text-[#35332D] hover:bg-[#F7F6F3] inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
                   <span>Zerar contador</span>
@@ -364,11 +364,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
             </div>
           ) : (
-            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 text-center space-y-3">
-              <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+            <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 text-center space-y-3">
+              <h2 className="font-display text-2xl font-bold text-[#35332D]">
                 Nenhum contador ativo no momento
               </h2>
-              <p className="text-sm sm:text-base text-[#575D59]">
+              <p className="text-sm sm:text-base text-[#615B51]">
                 Inicie qualquer receita da biblioteca ou crie um contador avulso abaixo para sua
                 peça livre.
               </p>
@@ -376,8 +376,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           )}
 
           {/* Lista unificada + Criação */}
-          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-6 space-y-5">
-            <h3 className="font-display text-xl font-bold text-[#1F2421]">
+          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E4DDD0] p-6 space-y-5">
+            <h3 className="font-display text-xl font-bold text-[#35332D]">
               Receitas e contadores
             </h3>
 
@@ -397,12 +397,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       }}
                       className={`w-full min-h-[56px] px-4 py-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition-colors cursor-pointer ${
                         isSelected
-                          ? 'border-[#1B5E4A] bg-[#F0F7F4]'
-                          : 'border-[#E5E2DC] bg-[#FAFAF8] hover:bg-[#F1EFEA]'
+                          ? 'border-[#48634E] bg-[#EEF2E8]'
+                          : 'border-[#E4DDD0] bg-[#F9F6EF] hover:bg-[#F1ECE1]'
                       }`}
                     >
-                      <span className="font-semibold text-[#1F2421] truncate">{item.name}</span>
-                      <span className="font-mono text-sm font-bold text-[#1B5E4A] tabular-nums shrink-0">
+                      <span className="font-semibold text-[#35332D] truncate">{item.name}</span>
+                      <span className="font-mono text-sm font-bold text-[#48634E] tabular-nums shrink-0">
                         {item.rows}/{item.targetRows}
                       </span>
                     </button>
@@ -412,8 +412,8 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             )}
 
             {activeUnified && activeUnified.kind === 'custom' && (
-              <div className="pt-3 border-t border-[#EFECE6] space-y-2">
-                <label htmlFor="target-rows-input" className="block text-sm font-semibold text-[#1F2421]">
+              <div className="pt-3 border-t border-[#EDE6D9] space-y-2">
+                <label htmlFor="target-rows-input" className="block text-sm font-semibold text-[#35332D]">
                   Meta de carreiras do contador
                 </label>
                 <input
@@ -426,7 +426,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                       targetRows: Math.max(1, Number(e.target.value) || 1),
                     })
                   }
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
             )}
@@ -439,9 +439,9 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 setNewProjectName('');
                 setSelectedUnifiedKey('');
               }}
-              className="pt-3 border-t border-[#EFECE6] space-y-2"
+              className="pt-3 border-t border-[#EDE6D9] space-y-2"
             >
-              <label htmlFor="new-project-name" className="block text-sm font-semibold text-[#1F2421]">
+              <label htmlFor="new-project-name" className="block text-sm font-semibold text-[#35332D]">
                 Criar novo contador avulso
               </label>
               <div className="flex gap-2">
@@ -451,11 +451,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   value={newProjectName}
                   onChange={(e) => setNewProjectName(e.target.value)}
                   placeholder="Ex: Sousplat verde"
-                  className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-sm"
                 />
                 <button
                   type="submit"
-                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#1B5E4A] text-white text-sm font-semibold hover:bg-[#144838] cursor-pointer whitespace-nowrap"
+                  className="min-h-[44px] px-4 py-2 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] cursor-pointer whitespace-nowrap"
                 >
                   Adicionar
                 </button>
@@ -468,12 +468,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       {/* 2. Calculadora de Preço */}
       {activeSubTab === 'preco' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-5">
+          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+              <h2 className="font-display text-2xl font-bold text-[#35332D]">
                 Calculadora de preço rápida
               </h2>
-              <p className="mt-1 text-sm text-[#575D59]">
+              <p className="mt-1 text-sm text-[#615B51]">
                 Valorize seu tempo e material. Para calcular com margem líquida real e enviar
                 orçamento no WhatsApp, use também a área Meu Negócio.
               </p>
@@ -481,7 +481,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="calc-material" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="calc-material" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Custo dos materiais (R$)
                 </label>
                 <input
@@ -491,12 +491,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   step="0.5"
                   value={materialCost}
                   onChange={(e) => setMaterialCost(Number(e.target.value) || 0)}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
 
               <div>
-                <label htmlFor="calc-extras" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="calc-extras" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Embalagem e extras (R$)
                 </label>
                 <input
@@ -506,12 +506,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   step="0.5"
                   value={extraCosts}
                   onChange={(e) => setExtraCosts(Number(e.target.value) || 0)}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
 
               <div>
-                <label htmlFor="calc-hours" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="calc-hours" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Horas trabalhadas
                 </label>
                 <input
@@ -521,12 +521,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   step="0.5"
                   value={hoursWorked}
                   onChange={(e) => setHoursWorked(Number(e.target.value) || 0)}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
 
               <div>
-                <label htmlFor="calc-rate" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="calc-rate" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Valor da sua hora (R$/h)
                 </label>
                 <input
@@ -536,12 +536,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   step="1"
                   value={hourlyRate}
                   onChange={(e) => setHourlyRate(Number(e.target.value) || 0)}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label htmlFor="calc-margin" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="calc-margin" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Acréscimo sobre o custo (%)
                 </label>
                 <input
@@ -551,7 +551,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   max={300}
                   value={profitMarginPercent}
                   onChange={(e) => setProfitMarginPercent(Number(e.target.value) || 0)}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
             </div>
@@ -560,48 +560,48 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               <button
                 type="button"
                 onClick={onOpenBusinessPricing}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#1B5E4A]/40 bg-[#F0F7F4] text-[#1B5E4A] text-sm font-bold cursor-pointer"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-[#48634E]/40 bg-[#EEF2E8] text-[#48634E] text-sm font-bold cursor-pointer"
               >
                 Abrir calculadora avançada com margem real em Meu Negócio
               </button>
             )}
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-5">
+          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
-              <span className="text-sm font-semibold text-[#1B5E4A]">Preço sugerido de venda</span>
+              <span className="text-sm font-semibold text-[#48634E]">Preço sugerido de venda</span>
               <p
                 data-testid="price-suggested-total"
-                className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#1F2421] tabular-nums"
+                className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#35332D] tabular-nums"
               >
                 {formatBRL(priceResult.suggestedPrice)}
               </p>
             </div>
 
-            <dl className="space-y-3 pt-4 border-t border-[#EFECE6] text-sm">
+            <dl className="space-y-3 pt-4 border-t border-[#EDE6D9] text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Materiais + extras</dt>
-                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                <dt className="text-[#615B51]">Materiais + extras</dt>
+                <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {formatBRL(priceResult.materialAndExtras)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Sua mão de obra ({hoursWorked}h)</dt>
-                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                <dt className="text-[#615B51]">Sua mão de obra ({hoursWorked}h)</dt>
+                <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {formatBRL(priceResult.laborCost)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Custo base total</dt>
-                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                <dt className="text-[#615B51]">Custo base total</dt>
+                <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {formatBRL(priceResult.baseCost)}
                 </dd>
               </div>
-              <div className="flex items-center justify-between pt-2 border-t border-[#EFECE6]">
-                <dt className="text-[#1B5E4A] font-semibold">
+              <div className="flex items-center justify-between pt-2 border-t border-[#EDE6D9]">
+                <dt className="text-[#48634E] font-semibold">
                   Acréscimo adicional ({profitMarginPercent}%)
                 </dt>
-                <dd className="font-mono font-bold text-[#1B5E4A] tabular-nums">
+                <dd className="font-mono font-bold text-[#48634E] tabular-nums">
                   {formatBRL(priceResult.profitAmount)}
                 </dd>
               </div>
@@ -613,12 +613,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       {/* 3. Calculadora de Materiais */}
       {activeSubTab === 'materiais' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-5">
+          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+              <h2 className="font-display text-2xl font-bold text-[#35332D]">
                 Calculadora de materiais
               </h2>
-              <p className="mt-1 text-sm text-[#575D59]">
+              <p className="mt-1 text-sm text-[#615B51]">
                 Estime quantos metros e novelos comprar para não faltar fio no meio da peça nem
                 desperdiçar material.
               </p>
@@ -626,14 +626,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="mat-shape" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="mat-shape" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Formato da peça
                 </label>
                 <select
                   id="mat-shape"
                   value={shape}
                   onChange={(e) => setShape(e.target.value as PieceShape)}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base cursor-pointer"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-base cursor-pointer"
                 >
                   <option value="retangular">Retangular (tapete, manta, trilho)</option>
                   <option value="redonda">Redonda (mandala, sousplat, cesto)</option>
@@ -642,14 +642,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="mat-stitch" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="mat-stitch" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Ponto principal
                 </label>
                 <select
                   id="mat-stitch"
                   value={stitch}
                   onChange={(e) => setStitch(e.target.value as StitchDensity)}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base cursor-pointer"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-base cursor-pointer"
                 >
                   <option value="alto">Ponto Alto (rende mais)</option>
                   <option value="meio_alto">Meio Ponto Alto</option>
@@ -659,7 +659,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="mat-width" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="mat-width" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   {shape === 'redonda' ? 'Diâmetro desejado (cm)' : 'Largura (cm)'}
                 </label>
                 <input
@@ -668,13 +668,13 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   min={5}
                   value={widthCm}
                   onChange={(e) => setWidthCm(Math.max(5, Number(e.target.value) || 5))}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
 
               {shape !== 'redonda' && (
                 <div>
-                  <label htmlFor="mat-length" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                  <label htmlFor="mat-length" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                     Comprimento / Altura (cm)
                   </label>
                   <input
@@ -683,13 +683,13 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                     min={5}
                     value={lengthCm}
                     onChange={(e) => setLengthCm(Math.max(5, Number(e.target.value) || 5))}
-                    className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                    className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                   />
                 </div>
               )}
 
               <div>
-                <label htmlFor="mat-skein-m" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="mat-skein-m" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Metragem do novelo (m)
                 </label>
                 <input
@@ -698,12 +698,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   min={20}
                   value={yarnMetersPerSkein}
                   onChange={(e) => setYarnMetersPerSkein(Math.max(20, Number(e.target.value) || 20))}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
 
               <div>
-                <label htmlFor="mat-skein-g" className="block text-sm font-semibold text-[#1F2421] mb-1.5">
+                <label htmlFor="mat-skein-g" className="block text-sm font-semibold text-[#35332D] mb-1.5">
                   Peso do novelo (g)
                 </label>
                 <input
@@ -712,7 +712,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   min={20}
                   value={yarnGramsPerSkein}
                   onChange={(e) => setYarnGramsPerSkein(Math.max(20, Number(e.target.value) || 20))}
-                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-base tabular-nums"
+                  className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] font-mono text-base tabular-nums"
                 />
               </div>
             </div>
@@ -722,20 +722,20 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 type="checkbox"
                 checked={includeSafetyMargin}
                 onChange={(e) => setIncludeSafetyMargin(e.target.checked)}
-                className="w-5 h-5 accent-[#1B5E4A] rounded cursor-pointer"
+                className="w-5 h-5 accent-[#48634E] rounded cursor-pointer"
               />
-              <span className="text-sm font-medium text-[#1F2421]">
+              <span className="text-sm font-medium text-[#35332D]">
                 Incluir margem de segurança de +10% para variações de tensão
               </span>
             </label>
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-5">
+          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
-              <span className="text-sm font-semibold text-[#1B5E4A]">Quantidade para comprar</span>
+              <span className="text-sm font-semibold text-[#48634E]">Quantidade para comprar</span>
               <p
                 data-testid="material-skeins-needed"
-                className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#1F2421] tabular-nums"
+                className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#35332D] tabular-nums"
               >
                 {materialResult.skeinsNeeded}{' '}
                 <span className="text-2xl font-sans font-semibold">
@@ -744,22 +744,22 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               </p>
             </div>
 
-            <dl className="space-y-3 pt-4 border-t border-[#EFECE6] text-sm">
+            <dl className="space-y-3 pt-4 border-t border-[#EDE6D9] text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Metragem estimada</dt>
-                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                <dt className="text-[#615B51]">Metragem estimada</dt>
+                <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {materialResult.estimatedMeters.toLocaleString('pt-BR')} m
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Peso total estimado</dt>
-                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                <dt className="text-[#615B51]">Peso total estimado</dt>
+                <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {materialResult.estimatedGrams.toLocaleString('pt-BR')} g
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Área aproximada da peça</dt>
-                <dd className="font-mono font-semibold text-[#1F2421] tabular-nums">
+                <dt className="text-[#615B51]">Área aproximada da peça</dt>
+                <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {materialResult.areaCm2.toLocaleString('pt-BR')} cm²
                 </dd>
               </div>
