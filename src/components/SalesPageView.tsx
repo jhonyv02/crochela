@@ -23,6 +23,7 @@ import {
 import { HERO_IMAGE, RECIPES } from '../data/recipes';
 import { SalesBenefitBand } from './SalesBenefitBand';
 import { SalesCatalogMarquee } from './SalesCatalogMarquee';
+import { SalesFashionMarquee } from './SalesFashionMarquee';
 import { RealCrochetGallery } from './RealCrochetGallery';
 import { SalesBonuses } from './SalesBonuses';
 import { useSpeechReader } from '../hooks/useSpeechReader';
@@ -41,6 +42,9 @@ interface SalesPageViewProps {
 }
 
 const INITIAL_PREVIEW_CENTS = 1490;
+
+const FASHION_SETS = RECIPES.filter(recipe => recipe.category === 'Conjuntos');
+const BEACH_PIECES = RECIPES.filter(recipe => recipe.category === 'Saias de praia');
 
 export const SalesPageView: React.FC<SalesPageViewProps> = ({
   onBackToApp,
@@ -281,6 +285,8 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
 
         <SalesBenefitBand />
         <SalesCatalogMarquee />
+        <SalesFashionMarquee id="conjuntos-croche" label="Conjuntos de verão" title={`${FASHION_SETS.length} conjuntos de crochê para criar`} description="Combine croppeds, blusas, saias, shorts e pantalonas. Explore os modelos e aprenda a confeccionar as duas peças com as receitas do aplicativo." recipes={FASHION_SETS} reverse />
+        <SalesFashionMarquee id="moda-praia-croche" label="Moda praia" title={`${BEACH_PIECES.length} saias de praia para o verão`} description="Pareôs, saias longas, modelos curtos, franjas e pontos rendados. Escolha seu próximo projeto de verão." recipes={BEACH_PIECES} />
         <SalesBenefitBand />
 
         <section id="conteudo" aria-labelledby="conteudo-title" className="bg-[#F5F3EE] py-10 sm:py-14">

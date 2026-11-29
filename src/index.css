@@ -65,3 +65,7 @@
   .crochela-catalog-track {animation:none!important;transform:none;}
   .crochela-catalog [data-copy="1"] {display:none;}
 }
+
+/* Vitrines de vestuário: cartões verticais, sem cortar a peça. */
+.crochela-fashion-card { flex: none; width: clamp(142px, 42vw, 210px); }
+.crochela-fashion-track { align-items: stretch; }
