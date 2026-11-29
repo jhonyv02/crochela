@@ -50,11 +50,28 @@ function normalizeRoutePath(pathname: string): string {
 
 export default function App() {
   const [trackingRoute, setTrackingRoute] = useState(()=>normalizeRoutePath(window.location.pathname));
-  useEffect(()=>{const update=()=>setTrackingRoute(normalizeRoutePath(window.location.pathname));window.addEventListener('popstate',update);window.addEventListener('crochela:navigate',update);return()=>{window.removeEventListener('popstate',update);window.removeEventListener('crochela:navigate',update);};},[]);
-  return <><AppContent/><MarketingTracking route={trackingRoute}/></>;
+  const [editingPrivacy, setEditingPrivacy] = useState(false);
+  useEffect(() => {
+    const update = () => {
+      setTrackingRoute(normalizeRoutePath(window.location.pathname));
+      setEditingPrivacy(false);
+    };
+    window.addEventListener('popstate', update);
+    window.addEventListener('crochela:navigate', update);
+    return () => {
+      window.removeEventListener('popstate', update);
+      window.removeEventListener('crochela:navigate', update);
+    };
+  }, []);
+  return (
+    <>
+      <AppContent onOpenPrivacy={() => setEditingPrivacy(true)} />
+      <MarketingTracking route={trackingRoute} editing={editingPrivacy} onClose={() => setEditingPrivacy(false)} />
+    </>
+  );
 }
 
-function AppContent() {
+function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   const [routePath, setRoutePath] = useState<string>(() =>
     normalizeRoutePath(window.location.pathname)
   );
@@ -256,7 +273,7 @@ function AppContent() {
   };
 
   if (routePath === '/checkout') {
-    return <CheckoutView onNavigate={navigateTo} isAuthenticated={session.authenticated} hasPaidAccess={session.hasPaidAccess}
+    return <CheckoutView onNavigate={navigateTo} onOpenPrivacy={onOpenPrivacy} isAuthenticated={session.authenticated} hasPaidAccess={session.hasPaidAccess}
       onClaimApprovedOrder={async (orderId, orderToken)=>{await claimOrder({orderId,orderToken});}}
       onRegisterWithOrder={async payload=>{const result=await register(payload);if(!result.hasPaidAccess)throw Error('Não foi possível vincular a compra. Recupere pelo código do pedido.');}}
       onLoginWithOrder={async payload=>{const result=await login(payload);if(!result.hasPaidAccess)throw Error('Não foi possível vincular a compra. Recupere pelo código do pedido.');}} />;
@@ -284,6 +301,7 @@ function AppContent() {
     return (
       <SalesPageView
         onBackToApp={() => navigateTo('/app')}
+        onOpenPrivacy={onOpenPrivacy}
         onNavigateToCheckout={() => {trackMeta('CheckoutClick',{content_ids:['crochela'],content_type:'product'},undefined,true);navigateTo('/checkout');}}
         isAuthenticated={session.authenticated}
         hasPaidAccess={session.hasPaidAccess}

@@ -4,13 +4,14 @@ import { RECIPES } from '../data/recipes';
 import { MercadoPagoBrick, type PublicCheckoutConfig } from './MercadoPagoBrick';
 interface CheckoutViewProps {
  onNavigate: (path:string)=>void;
+ onOpenPrivacy: () => void;
  isAuthenticated?: boolean;
  hasPaidAccess?: boolean;
  onClaimApprovedOrder?: (orderId:string, orderToken?:string|null)=>Promise<void>;
  onRegisterWithOrder?: (payload:{name:string;email:string;password:string;orderId:string;orderToken?:string})=>Promise<void>;
  onLoginWithOrder?: (payload:{email:string;password:string;orderId:string;orderToken?:string})=>Promise<void>;
 }
-export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,...auth})=>{
+export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPrivacy,...auth})=>{
  const [config,setConfig]=useState<PublicCheckoutConfig|null>(null),[loadingConfig,setLoadingConfig]=useState(true),[configError,setConfigError]=useState<string|null>(null);
  const loadConfig=useCallback(async()=>{setLoadingConfig(true);setConfigError(null);try{const res=await fetch('/api/checkout/config',{cache:'no-store'});if(!res.ok)throw Error('Falha ao carregar configuração do pagamento.');setConfig(await res.json());}catch(e){setConfigError(e instanceof Error?e.message:'Erro de conexão.');}finally{setLoadingConfig(false);}},[]);
  useEffect(()=>{void loadConfig();},[loadConfig]);
@@ -37,7 +38,14 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,...auth})=
           <button type="button" onClick={()=>onNavigate('/app')} className="min-h-11 text-[#1B5E4A] font-semibold underline underline-offset-2">Já comprei. Acessar minha conta</button>
         </div>
       </main>
-      <footer className="bg-[#1F2421] text-white px-4 py-6 text-center"><p className="font-bold">Crochela</p><p className="mt-2 text-xs text-white/80">Produto digital · Pagamento processado pelo Mercado Pago</p><p className="mt-2 text-xs text-white/80">Confira o e-mail informado antes de concluir seu pedido.</p></footer>
+      <footer className="bg-[#1F2421] text-white px-4 py-6 text-center">
+        <p className="font-bold">Crochela</p>
+        <p className="mt-2 text-xs text-white/80">Produto digital · Pagamento processado pelo Mercado Pago</p>
+        <p className="mt-2 text-xs text-white/80">Confira o e-mail informado antes de concluir seu pedido.</p>
+        <button type="button" onClick={onOpenPrivacy} className="mt-3 cursor-pointer text-sm text-white underline underline-offset-2">
+          Preferências de privacidade
+        </button>
+      </footer>
     </div>
   );
 };

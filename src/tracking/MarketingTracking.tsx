@@ -4,9 +4,8 @@ import { MAIN_PRODUCT_ID } from './shared';
 
 const product = { content_ids: [MAIN_PRODUCT_ID], content_type: 'product' };
 
-export function MarketingTracking({ route }: { route: string }) {
+export function MarketingTracking({ route, editing, onClose }: { route: string; editing: boolean; onClose: () => void }) {
   const [consent, setChoice] = useState(getConsent);
-  const [editing, setEditing] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const lastRoute = useRef('');
   const publicPage = route === '/' || route === '/checkout';
@@ -28,7 +27,7 @@ export function MarketingTracking({ route }: { route: string }) {
   function choose(value: 'yes' | 'no') {
     setConsent(value);
     setChoice(value);
-    setEditing(false);
+    onClose();
   }
 
   if (!publicPage) return null;
@@ -47,7 +46,7 @@ export function MarketingTracking({ route }: { route: string }) {
             type="button"
             onClick={() => {
               setDismissed(true);
-              setEditing(false);
+              onClose();
             }}
             className="px-2 py-2 text-[#575D59] underline"
           >
@@ -58,14 +57,5 @@ export function MarketingTracking({ route }: { route: string }) {
     );
   }
 
-  return (
-    <button
-      type="button"
-      onClick={() => setEditing(true)}
-      aria-label="Gerenciar preferências de privacidade"
-      className="fixed bottom-2 left-2 z-40 rounded-full border bg-white px-3 py-2 text-xs text-[#575D59] shadow-sm"
-    >
-      Privacidade
-    </button>
-  );
+  return null;
 }

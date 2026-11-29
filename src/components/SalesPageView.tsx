@@ -37,6 +37,7 @@ import {
 interface SalesPageViewProps {
   onBackToApp: () => void;
   onNavigateToCheckout: () => void;
+  onOpenPrivacy: () => void;
   isAuthenticated?: boolean;
   hasPaidAccess?: boolean;
 }
@@ -49,6 +50,7 @@ const BEACH_PIECES = RECIPES.filter(recipe => recipe.category === 'Saias de prai
 export const SalesPageView: React.FC<SalesPageViewProps> = ({
   onBackToApp,
   onNavigateToCheckout,
+  onOpenPrivacy,
   isAuthenticated = false,
   hasPaidAccess = false,
 }) => {
@@ -477,6 +479,9 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
           <span>
             <strong className="font-display text-[#1B5E4A]">Crochela</strong>
           </span>
+          <button type="button" onClick={onOpenPrivacy} className="cursor-pointer underline underline-offset-2">
+            Preferências de privacidade
+          </button>
           <button
             type="button"
             onClick={onBackToApp}
