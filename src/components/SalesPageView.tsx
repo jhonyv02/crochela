@@ -55,7 +55,6 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   const [config, setConfig] = useState<PublicCheckoutConfig | null>(null);
   const [configLoading, setConfigLoading] = useState(true);
   const [configError, setConfigError] = useState<string | null>(null);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   // Estado 100% isolado da demonstração interativa na página de vendas (não altera localStorage do app)
   const [demoStepIndex, setDemoStepIndex] = useState<number>(0);
@@ -155,33 +154,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
     setDemoRows(0);
   };
 
-  const faqs = [
-    {
-      question: 'Tem mensalidade escondida depois que eu pagar?',
-      answer:
-        'Não. É pagamento único em reais (BRL), sem renovação automática e sem cobrança surpresa no cartão.',
-    },
-    {
-      question: 'Quais formas de pagamento estão abertas no formulário?',
-      answer:
-        'Você escolhe direto no formulário oficial do Mercado Pago nesta página: Pix (QR Code e Copia e Cola), cartão de crédito ou cartão de débito virtual CAIXA.',
-    },
-    {
-      question: 'Meus dados do cartão ficam guardados neste site?',
-      answer:
-        'Não. Os campos do cartão rodam direto nos cofres do Mercado Pago (tokenização oficial). Nenhum número de cartão ou código de segurança passa ou fica salvo neste servidor.',
-    },
-    {
-      question: 'Preciso baixar aplicativo pesado ou esperar entrega?',
-      answer:
-        'Não. Tudo roda direto no navegador do celular, tablet ou computador — sem instalar nada da loja e sem frete.',
-    },
-    {
-      question: 'A leitura em voz alta funciona em qualquer celular?',
-      answer:
-        'Ela usa a voz em português instalada no próprio navegador/aparelho. Se o seu aparelho não tiver voz configurada, o sistema avisa na hora e todo o passo a passo segue normal na tela.',
-    },
-  ];
+
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#1F2421]">
@@ -287,6 +260,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         <SalesCatalogMarquee />
         <SalesFashionMarquee id="conjuntos-croche" label="Conjuntos de verão" title={`${FASHION_SETS.length} conjuntos de crochê para criar`} description="Combine croppeds, blusas, saias, shorts e pantalonas. Explore os modelos e aprenda a confeccionar as duas peças com as receitas do aplicativo." recipes={FASHION_SETS} reverse />
         <SalesFashionMarquee id="moda-praia-croche" label="Moda praia" title={`${BEACH_PIECES.length} saias de praia para o verão`} description="Pareôs, saias longas, modelos curtos, franjas e pontos rendados. Escolha seu próximo projeto de verão." recipes={BEACH_PIECES} />
+        <p className="px-4 py-2 text-center text-xs text-[#575D59] bg-[#FAFAF8]">Catálogo ilustrado com IA · Receitas em revisão técnica.</p>
         <SalesBenefitBand />
 
         <section id="conteudo" aria-labelledby="conteudo-title" className="bg-[#F5F3EE] py-10 sm:py-14">
@@ -497,90 +471,12 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         <SalesBenefitBand />
         <RealCrochetGallery />
         <SalesBenefitBand />
-        <section id="compra-segura" className="bg-[#F5F3EE] py-10 sm:py-14 px-4">
-          <div className="mx-auto max-w-2xl text-center rounded-3xl bg-white border border-[#E5E2DC] p-6 sm:p-9 shadow-sm">
-            <Lock className="w-12 h-12 text-[#1B5E4A] mx-auto mb-3" aria-hidden="true"/>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#1B5E4A]">Compra e acesso</p>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold">Pagamento único, sem mensalidade</h2>
-            <p className="mt-3 text-sm sm:text-base text-[#575D59]">O pagamento é processado pelo Mercado Pago. Após a confirmação, você pode acessar o aplicativo pelo navegador do celular, tablet ou computador.</p>
-          </div>
-        </section>
-        <SalesBenefitBand />
-        <section id="sobre-crochela" className="bg-white py-10 sm:py-14 px-4">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#1B5E4A]">Conheça a Crochela</p>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-bold">Seu espaço para criar, aprender e organizar o crochê</h2>
-            <p className="mt-3 text-sm sm:text-base text-[#575D59] leading-relaxed">A Crochela nasceu para reunir receitas e ferramentas de apoio à confecção de peças em uma experiência prática. Não é preciso alternar entre vários aplicativos para consultar materiais, contar carreiras ou calcular custos.</p>
-          </div>
-        </section>
-        <SalesBenefitBand />
-        {/* 5. FAQ direto ao ponto */}
-        <section className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-5">
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421]">
-            Perguntas frequentes
-          </h2>
-
-          <div className="space-y-3">
-            {faqs.map((faq, index) => {
-              const isOpen = openFaqIndex === index;
-              return (
-                <div
-                  key={faq.question}
-                  className="bg-white rounded-2xl border border-[#E5E2DC] overflow-hidden"
-                >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer"
-                  >
-                    <span className="text-sm sm:text-base font-bold text-[#1F2421]">
-                      {faq.question}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#575D59] shrink-0 transition-transform ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="px-5 pb-4 text-sm text-[#575D59] leading-relaxed border-t border-[#EFECE6] pt-3">
-                      {faq.answer}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="pt-2 text-center">
-            <button
-              type="button"
-              onClick={onNavigateToCheckout}
-              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Ir para o checkout seguro ({displayPriceOrFallback})</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </section>
-        <section className="bg-[#1B5E4A] text-white py-12 sm:py-16 px-4 text-center">
-          <div className="mx-auto max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#D8E7DE]">Agora é a sua vez</p>
-            <h2 className="mt-2 font-display text-2xl sm:text-4xl font-bold">Seu próximo projeto começa aqui</h2>
-            <p className="mt-3 text-sm sm:text-base text-white/90">Tenha as receitas e ferramentas da Crochela sempre à mão.</p>
-            <button type="button" onClick={onNavigateToCheckout} disabled={effectiveDisplayCents === null} className="mt-6 mx-auto w-full sm:w-auto min-h-12 rounded-xl bg-white text-[#1B5E4A] font-bold px-7 py-3 inline-flex justify-center items-center gap-2 disabled:opacity-50">Quero acessar por {displayPriceOrFallback}<ArrowRight className="w-5 h-5" aria-hidden="true"/></button>
-            <p className="mt-3 text-xs text-white/80">Pagamento único · Sem renovação automática</p>
-          </div>
-        </section>
       </main>
 
       <footer className="border-t border-[#E5E2DC] bg-white py-6 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs sm:text-sm text-[#575D59]">
           <span>
-            <strong className="font-display text-[#1B5E4A]">Crochela</strong> · {totalRecipes}{' '}
-            receitas em passo a passo no navegador
+            <strong className="font-display text-[#1B5E4A]">Crochela</strong>
           </span>
           <button
             type="button"

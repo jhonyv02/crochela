@@ -1,12 +1,9 @@
-import { useState } from 'react';
-import { Pause, Play } from 'lucide-react';
 import BAGS from '../data/bagCatalog.json';
 
 const midpoint = Math.ceil(BAGS.length / 2);
 const rows = [BAGS.slice(0, midpoint), BAGS.slice(midpoint)];
 
 export function SalesCatalogMarquee() {
-  const [paused, setPaused] = useState(false);
   return (
     <section id="pecas-criadas" aria-labelledby="catalog-title" className="bg-[#FAFAF8] border-b border-[#E5E2DC] py-10 sm:py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -17,11 +14,11 @@ export function SalesCatalogMarquee() {
           </h2>
           <p className="text-sm sm:text-base text-[#575D59]">Cada modelo tem uma receita autoral de referência com materiais, pontos, montagem e acabamento.</p>
         </div>
-        <div data-testid="piece-showcase-marquee" className="crochela-catalog space-y-3" data-paused={paused}>
+        <div data-testid="piece-showcase-marquee" className="crochela-catalog space-y-3">
           {rows.filter(row => row.length > 0).map((row, rowIndex) => {
             const groups = Array.from({ length: Math.max(4, Math.ceil(row.length / 4)) }, (_, groupIndex) => Array.from({length:4}, (_, index) => row[(groupIndex*4+index)%row.length]));
             return (
-              <div key={rowIndex} className="crochela-catalog-window" tabIndex={0} aria-label={`Fileira ${rowIndex + 1} do catálogo. Pause para explorar manualmente.`}>
+              <div key={rowIndex} className="crochela-catalog-window" tabIndex={0} aria-label={`Fileira ${rowIndex + 1} do catálogo.`}>
                 <div className={`crochela-catalog-track ${rowIndex === 1 ? 'crochela-catalog-reverse' : ''}`}>
                   {[0, 1].map(copy => (
                     <div className="crochela-catalog-set" key={copy} aria-hidden={copy === 1 ? true : undefined} data-copy={copy}>
@@ -41,13 +38,7 @@ export function SalesCatalogMarquee() {
             );
           })}
         </div>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          <p className="text-xs text-[#575D59] text-center">Imagens ilustrativas geradas por IA. As receitas são versões autorais inspiradas nas fotos, ainda sem teste físico; o resultado pode variar.</p>
-          <button type="button" onClick={()=>setPaused(v=>!v)} aria-pressed={paused} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#1B5E4A] border border-[#D8D4CC] bg-white">
-            {paused ? <Play className="w-3.5 h-3.5" aria-hidden="true"/> : <Pause className="w-3.5 h-3.5" aria-hidden="true"/>}
-            {paused ? 'Retomar rolagem' : 'Pausar rolagem'}
-          </button>
-        </div>
+
       </div>
     </section>
   );
