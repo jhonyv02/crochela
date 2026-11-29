@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {existsSync} from 'node:fs';
 import {SUMMER_RECIPES} from './summerRecipes';
-test('103 modelos de verão com imagens existentes, etapas e revisão explícita',()=>{
- assert.equal(SUMMER_RECIPES.length,103);
+test('110 modelos de verão com imagens existentes, etapas e revisão explícita',()=>{
+ assert.equal(SUMMER_RECIPES.length,110);
  assert.equal(SUMMER_RECIPES.filter(r=>r.category==='Vestidos').length,50);
- assert.equal(SUMMER_RECIPES.filter(r=>r.category==='Croppeds').length,24);
- assert.equal(SUMMER_RECIPES.filter(r=>r.category==='Blusas e regatas').length,29);
- assert.equal(new Set(SUMMER_RECIPES.map(r=>r.id)).size,103);
+ assert.equal(SUMMER_RECIPES.filter(r=>r.category==='Croppeds').length,30);
+ assert.equal(SUMMER_RECIPES.filter(r=>r.category==='Blusas e regatas').length,30);
+ assert.equal(new Set(SUMMER_RECIPES.map(r=>r.id)).size,110);
  for(const r of SUMMER_RECIPES){
   assert.ok(existsSync('public'+r.imageUrl),r.imageUrl);
   assert.ok(r.needsTechnicalReview && r.reviewNote && r.steps.length>=5 && r.materials.length>=4);
