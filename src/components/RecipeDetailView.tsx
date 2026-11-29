@@ -59,7 +59,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
   onChangeTimerSeconds,
   onOpenFullscreenCounter,
 }) => {
-  const { speakingId, rate, setRate, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
+  const { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
     useSpeechReader();
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [showQuickRef, setShowQuickRef] = useState(false);
@@ -545,6 +545,14 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
               </p>
             </div>
 
+            <div className="w-full sm:w-auto space-y-1">
+            <label htmlFor="recipe-voice-choice" className="block text-sm font-semibold">Voz da leitura</label>
+            <select id="recipe-voice-choice" value={voices.some(v => v.voiceURI === voiceId) ? voiceId : ''} onChange={e => chooseVoice(e.target.value)} className="w-full min-h-[44px] rounded-xl border border-[#D8D4CC] bg-white px-3 text-sm">
+              <option value="">Automática (prioriza português do Brasil)</option>
+              {voices.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}
+            </select>
+            <p className="text-xs text-[#575D59]">Vozes gratuitas disponíveis no seu aparelho.</p>
+          </div>
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F1EFEA]">
                 {[0.85, 1.0, 1.15].map((speed) => (

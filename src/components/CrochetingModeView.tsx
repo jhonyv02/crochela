@@ -66,7 +66,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
   onChangeRowCount,
   onChangeTimerSeconds,
 }) => {
-  const { speakingId, rate, setRate, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
+  const { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
     useSpeechReader();
 
   const [isTimerRunning, setIsTimerRunning] = useState(false);
@@ -470,6 +470,14 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           </div>
         </div>
 
+        <div className="w-full sm:w-auto space-y-1">
+            <label htmlFor="recipe-voice-choice" className="block text-sm font-semibold">Voz da leitura</label>
+            <select id="recipe-voice-choice" value={voices.some(v => v.voiceURI === voiceId) ? voiceId : ''} onChange={e => chooseVoice(e.target.value)} className="w-full min-h-[44px] rounded-xl border border-[#D8D4CC] bg-white px-3 text-sm">
+              <option value="">Automática (prioriza português do Brasil)</option>
+              {voices.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}
+            </select>
+            <p className="text-xs text-[#575D59]">Vozes gratuitas disponíveis no seu aparelho.</p>
+          </div>
         <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#EDE6D9]">
           <button
             type="button"
