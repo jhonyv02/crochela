@@ -12,7 +12,9 @@ export function getConsent(): 'yes'|'no'|null {try {const v=localStorage.getItem
 let memoryConsent: 'yes'|'no'|null = null;
 export const marketingAllowed = () => (memoryConsent ?? getConsent()) === 'yes';
 // Browser-only measurement; never treat silence as consent for attribution or CAPI.
-export const automaticPixel = import.meta.env.VITE_META_AUTO_PIXEL !== 'false';
+// Public-page browser Pixel starts automatically unless the visitor explicitly opts out.
+// No hosting environment variable or affirmative click is required.
+export const automaticPixel = true;
 const browserPixelAllowed = () => {
   const choice = memoryConsent ?? getConsent();
   return choice === 'yes' || (choice === null && automaticPixel);

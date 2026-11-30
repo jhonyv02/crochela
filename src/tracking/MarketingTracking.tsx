@@ -11,7 +11,7 @@ export function MarketingTracking({ route, editing, onClose }: { route: string; 
 
   useEffect(() => {
     retryRevocation();
-    if (!publicPage || consent === 'no' || (consent === null && !automaticPixel)) {
+    if (!publicPage || consent === 'no') {
       lastRoute.current = '';
       return;
     }
