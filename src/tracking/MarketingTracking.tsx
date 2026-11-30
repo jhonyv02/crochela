@@ -7,7 +7,7 @@ const product = { content_ids: [MAIN_PRODUCT_ID], content_type: 'product' };
 export function MarketingTracking({ route, editing, onClose }: { route: string; editing: boolean; onClose: () => void }) {
   const [consent, setChoice] = useState(getConsent);
   const lastRoute = useRef('');
-  const publicPage = route === '/' || route === '/checkout';
+  const publicPage = route === '/' || route === '/checkout' || route === '/quiz';
 
   useEffect(() => {
     retryRevocation();
@@ -19,7 +19,7 @@ export function MarketingTracking({ route, editing, onClose }: { route: string; 
     if (lastRoute.current === route) return;
     lastRoute.current = route;
     trackMeta('PageView');
-    trackMeta(route === '/' ? 'ViewContent' : 'InitiateCheckout', product);
+    if (route !== '/quiz') trackMeta(route === '/' ? 'ViewContent' : 'InitiateCheckout', product);
   }, [route, consent, publicPage]);
 
   function choose(value: 'yes' | 'no') {

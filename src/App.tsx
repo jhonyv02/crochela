@@ -12,6 +12,7 @@ import { AssistantView } from './components/AssistantView';
 import { AuthGateView } from './components/AuthGateView';
 import { BusinessView } from './components/BusinessView';
 import { CrochetingModeView } from './components/CrochetingModeView';
+import { CrochelaQuizView } from './components/CrochelaQuizView';
 import { Header, type AppTab } from './components/Header';
 import { HomeView } from './components/HomeView';
 import { ExtrasView } from './components/ExtrasView';
@@ -271,6 +272,10 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
       setActiveTab('inicio');
     }
   };
+
+  if (routePath === '/quiz') {
+    return <CrochelaQuizView onOpenPrivacy={onOpenPrivacy} />;
+  }
 
   if (routePath === '/checkout') {
     return <CheckoutView onNavigate={navigateTo} onOpenPrivacy={onOpenPrivacy} isAuthenticated={session.authenticated} hasPaidAccess={session.hasPaidAccess}
