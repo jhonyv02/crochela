@@ -1,55 +1,174 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+
 const screens = [
   {
-    image: 'biblioteca',
-    title: 'Encontre sua próxima peça',
-    description: 'Explore a biblioteca, busque por receita ou fio e salve suas favoritas.',
-    alt: 'Biblioteca da Crochela no celular, com busca e cartões de receitas.',
-  },
-  {
-    image: 'passo-a-passo',
-    title: 'Acompanhe o passo a passo',
-    description: 'Leia a receita ou ouça a etapa enquanto trabalha na peça.',
-    alt: 'Etapa de preparação da receita de uma bolsa, com instruções e opção de áudio.',
+    image: 'receitas-moda',
+    title: 'Escolha sua próxima peça',
+    description: 'Passeie pelas receitas de bolsas, vestidos e peças de verão até encontrar a que você quer fazer.',
+    alt: 'Categorias da biblioteca da Crochela, incluindo vestidos, croppeds, saias de praia e bolsas.',
   },
   {
     image: 'contador',
-    title: 'Conte suas carreiras',
-    description: 'Marque cada carreira concluída e acompanhe o tempo de trabalho na peça.',
-    alt: 'Contador da receita com três carreiras marcadas e cronômetro logo abaixo.',
+    title: 'Terminou uma carreira? Toque no +1',
+    description: 'O contador acompanha o progresso da receita para você retomar a peça sem ter que recontar.',
+    alt: 'Contador de carreiras sincronizado com a receita, com um botão grande para avançar.',
   },
   {
-    image: 'calculadora',
-    title: 'Calcule quanto cobrar',
-    description: 'Estime o preço de venda a partir dos gastos e do seu tempo de trabalho.',
-    alt: 'Resultado de exemplo da calculadora de preço, com materiais e mão de obra discriminados.',
+    image: 'aprenda-croche',
+    title: 'Aprenda os pontos no seu ritmo',
+    description: 'Comece com guias para iniciantes e consulte videoaulas, abreviações, agulhas e medidas quando precisar.',
+    alt: 'Área Aprenda Crochê com guias por nível, pontos, abreviações, agulhas, medidas e videoaulas.',
+  },
+  {
+    image: 'retomar-projeto',
+    title: 'Volte de onde você parou',
+    description: 'Abra o aplicativo e veja qual peça estava fazendo, em que etapa parou e quanto já avançou.',
+    alt: 'Tela inicial do aplicativo com uma receita em andamento e o botão Continuar de onde parei.',
+  },
+  {
+    image: 'receitas-casa',
+    title: 'Encontre ideias para cada projeto',
+    description: 'Explore decoração, peças infantis e amigurumis, além das receitas para vestir.',
+    alt: 'Categorias da biblioteca de acessórios, decoração, cama, mesa e banho, infantil, moda praia e amigurumis.',
+  },
+  {
+    image: 'atalhos',
+    title: 'Tenha tudo à mão',
+    description: 'Vá direto às receitas, ao contador, à calculadora ou aos guias de pontos pela tela inicial.',
+    alt: 'Atalhos rápidos para encontrar receitas, calcular preço, contar carreiras e aprender pontos.',
+  },
+  {
+    image: 'ferramentas',
+    title: 'Planeje a peça antes de começar',
+    description: 'Estime a quantidade de novelos, calcule o preço e acompanhe a execução no mesmo lugar.',
+    alt: 'Área de ferramentas com contador de carreiras, calculadora de preço e calculadora de materiais.',
+  },
+  {
+    image: 'contadores-avulsos',
+    title: 'Conte as carreiras da sua própria criação',
+    description: 'Crie um contador com o nome da peça, inclusive para projetos que você começou fora da Crochela.',
+    alt: 'Controle de carreiras e campo para dar um nome a um contador avulso.',
+  },
+  {
+    image: 'minhas-pecas',
+    title: 'Guarde o fio, a cor e suas anotações',
+    description: 'Cadastre suas peças com foto e acompanhe o que está em andamento, pausado ou concluído.',
+    alt: 'Tela Minhas peças com botão para criar um projeto e abas de andamento, conclusão, pausa e favoritos.',
+  },
+  {
+    image: 'meu-negocio',
+    title: 'Saiba quanto cobrar por uma peça',
+    description: 'Some material, tempo e extras, defina a margem e acompanhe encomendas e estoque de fios.',
+    alt: 'Área Meu Negócio com calculadora de preço, encomendas, clientes, estoque de fios e catálogo.',
+  },
+  {
+    image: 'orcamento-whatsapp',
+    title: 'Mande o orçamento pelo WhatsApp',
+    description: 'Use o preço sugerido pela calculadora para preparar um orçamento com o nome da peça e o prazo de entrega.',
+    alt: 'Calculadora com exemplo de preço sugerido e opção de abrir o orçamento no WhatsApp.',
   },
 ];
 
 export function SalesAppGallery() {
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const updateEdges = () => {
+      const start = track.scrollLeft <= 1;
+      const end = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
+      setEdges(previous => previous.start === start && previous.end === end ? previous : { start, end });
+    };
+
+    updateEdges();
+    track.addEventListener('scroll', updateEdges, { passive: true });
+    const resizeObserver = new ResizeObserver(updateEdges);
+    resizeObserver.observe(track);
+
+    return () => {
+      track.removeEventListener('scroll', updateEdges);
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  function move(direction: -1 | 1) {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const [first, second] = Array.from(track.children);
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const position = track.scrollLeft / step;
+    const next = direction === 1 ? Math.floor(position + 0.01) + 1 : Math.ceil(position - 0.01) - 1;
+    const left = Math.max(0, Math.min(next * step, track.scrollWidth - track.clientWidth));
+
+    track.scrollTo({ left });
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLUListElement>) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+
   return (
     <section id="por-dentro" aria-labelledby="app-gallery-title" className="scroll-mt-14 bg-[#fff8fa] py-10 sm:py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-5 max-w-2xl sm:mx-auto sm:mb-8 sm:text-center">
-          <h2 id="app-gallery-title" className="font-display text-3xl font-bold leading-tight text-[#35152e] sm:text-4xl">
-            Veja a Crochela por dentro
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#604858] sm:text-base">
-            Telas reais do aplicativo, da escolha da receita ao cálculo do preço da peça.
-          </p>
-          <p className="mt-3 text-xs font-semibold text-[#8e194b] sm:hidden">Deslize para ver mais telas →</p>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="max-w-2xl">
+            <h2 id="app-gallery-title" className="font-display text-3xl font-bold leading-tight text-[#35152e] sm:text-4xl">
+              Veja a Crochela por dentro
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#604858] sm:text-base">
+              Da escolha da receita ao preço da peça pronta, veja nas telas reais como você pode usar a Crochela pelo celular.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-[#8e194b]">
+            <p id="app-gallery-hint" className="mr-1 text-sm font-semibold">
+              <span className="sm:hidden">Deslize para o lado</span>
+              <span className="hidden sm:inline">Use as setas para ver mais telas</span>
+            </p>
+            <button
+              type="button"
+              aria-label="Voltar uma tela"
+              aria-controls="app-gallery-track"
+              disabled={edges.start}
+              onClick={() => move(-1)}
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#d9a9be] bg-white hover:bg-[#fce0eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a71951] disabled:cursor-default disabled:opacity-40"
+            >
+              <ArrowLeft className="size-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Avançar uma tela"
+              aria-controls="app-gallery-track"
+              disabled={edges.end}
+              onClick={() => move(1)}
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#d9a9be] bg-white hover:bg-[#fce0eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a71951] disabled:cursor-default disabled:opacity-40"
+            >
+              <ArrowRight className="size-5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
         <ul
+          id="app-gallery-track"
+          ref={trackRef}
           aria-label="Telas do aplicativo Crochela"
+          aria-describedby="app-gallery-hint"
           tabIndex={0}
-          className="mx-auto flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 focus-visible:outline-[#a71951] sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4"
+          onKeyDown={handleKeyDown}
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a71951]"
         >
           {screens.map(({ image, title, description, alt }) => (
-            <li key={image} className="w-[78%] max-w-[300px] shrink-0 snap-start rounded-2xl border border-[#edd0dc] bg-white p-3 sm:w-auto sm:max-w-none">
+            <li key={image} className="w-[78%] max-w-[292px] shrink-0 snap-start rounded-2xl border border-[#edd0dc] bg-white p-3 sm:w-[42%] lg:w-[calc((100%-3rem)/4)]">
               <figure>
                 <img
-                  src={`/telas-app/${image}.webp`}
-                  width={480}
-                  height={888}
+                  src={`/telas-app/visita/${image}.webp`}
+                  width={385}
+                  height={835}
                   alt={alt}
                   loading="lazy"
                   decoding="async"
