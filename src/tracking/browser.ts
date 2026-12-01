@@ -6,6 +6,8 @@ const REVOKE_PENDING = 'crochela_revoke_pending_v1';
 function receipt(){try{let id=localStorage.getItem(CONSENT_ID);if(!id){id=crypto.randomUUID();localStorage.setItem(CONSENT_ID,id);}return id;}catch{return undefined;}}
 export function retryRevocation(){try{const id=localStorage.getItem(REVOKE_PENDING);if(!id)return;void fetch('/api/marketing/revoke',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consentId:id}),keepalive:true}).then(r=>{if(r.ok&&localStorage.getItem(REVOKE_PENDING)===id)localStorage.removeItem(REVOKE_PENDING);}).catch(()=>{});}catch{}}
 const sent = new Set<string>();
+// Meta tracks pushState/replaceState navigation itself. Send only the initial manual PageView per document.
+let initialPageViewSent = false;
 type Fbq = ((...args: unknown[])=>void) & {callMethod?: (...args:unknown[])=>void; queue?: unknown[][]; push?: Fbq; loaded?:boolean; version?:string};
 const win = () => window as Window & {fbq?:Fbq; _fbq?:Fbq};
 export function getConsent(): 'yes'|'no'|null {try {const v=localStorage.getItem(CONSENT);return v==='yes'||v==='no'?v:null;}catch{return null;}}
@@ -63,8 +65,10 @@ export function checkoutAttribution(){
 export function trackMeta(name:string, data:Record<string,unknown>={}, id?:string, custom=false){
   try {
     if(!browserPixelAllowed() || (id&&sent.has(id)))return;
+    if(name==='PageView' && initialPageViewSent)return;
     if(!initPixel())return;
     win().fbq?.(custom?'trackSingleCustom':'trackSingle',META_PIXEL_ID,name,data,...(id?[{eventID:id}]:[]));
+    if(name==='PageView')initialPageViewSent=true;
     if(id)sent.add(id);
   }catch{/* analytics never blocks checkout */}
 }
