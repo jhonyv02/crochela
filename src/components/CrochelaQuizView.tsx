@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
-import { HERO_IMAGE, RECIPES } from '../data/recipes';
+import HERO_IMAGE from '../assets/images/hero_crochela_atelier_1795482932587.webp';
 import { trackMeta } from '../tracking/browser';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
 import { UTM_KEYS } from '../tracking/shared';
-import type { RecipeCategory } from '../types/crochet';
-import { formatBRLFromCents, type PublicCheckoutConfig } from './MercadoPagoBrick';
+import type { Recipe, RecipeCategory } from '../types/crochet';
+import type { PublicCheckoutConfig } from './MercadoPagoBrick';
+
+// Keep checkout implementation and recipe catalogue out of the initial quiz bundle.
+const formatBRLFromCents = (amount: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount / 100);
 
 type Profile = 'aprender' | 'organizar' | 'vender';
 type Choice = {
@@ -113,19 +116,38 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [price, setPrice] = useState<number | null>(null);
+  const [recipes, setRecipes] = useState<Recipe[] | null>(null);
+  const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const started = useRef(false);
   const completed = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const question = questions[step];
   const result = profiles[getProfile(answers)];
   const categories = answers[1]?.categories;
-  const matchingRecipes = categories ? RECIPES.filter(recipe =>
+  const matchingRecipes = !question && categories && recipes ? recipes.filter(recipe =>
     categories.includes(recipe.category) ||
     (categories.includes('Bolsas') && recipe.title.startsWith('Bolsa '))
   ) : [];
   const featuredRecipe = matchingRecipes.find(recipe => recipe.difficulty === 'Iniciante') ?? matchingRecipes[0];
+  const demoRecipe = featuredRecipe ?? recipes?.[0];
+  const shouldLoadRecipes = step >= 2;
+  const showResult = !question;
+  const shouldLoadPrice = step > 0;
+
+  // Load result-only content after the visitor has started answering, never on arrival.
+  useEffect(() => {
+    if (!shouldLoadRecipes || recipes) return;
+    let active = true;
+    setRecipeLoadFailed(false);
+    void import('../data/recipes').then(module => {
+      if (active) setRecipes(module.RECIPES);
+    }).catch(() => { if (active) setRecipeLoadFailed(true); });
+    return () => { active = false; };
+  }, [shouldLoadRecipes, showResult, recipes, retryCount]);
 
   useEffect(() => {
+    if (!shouldLoadPrice || price !== null) return;
     const request = new AbortController();
     void fetch('/api/checkout/config', { cache: 'no-store', signal: request.signal }).then(async response => {
       if (!response.ok) return;
@@ -134,7 +156,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
       if (config.priceSource !== 'invalid' && typeof amount === 'number' && amount > 0) setPrice(amount);
     }).catch(() => {});
     return () => request.abort();
-  }, []);
+  }, [shouldLoadPrice, showResult, price]);
 
   useEffect(() => {
     if (started.current) {
@@ -206,7 +228,10 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               </button>
             )}
           </section>
-          <img src={HERO_IMAGE} alt="Fios, agulhas e peças de crochê em um ateliê" className="hidden h-full max-h-[620px] min-h-0 w-full rounded-3xl object-cover lg:block" />
+          <picture className="hidden h-full max-h-[620px] min-h-0 w-full lg:block">
+            <source media="(min-width: 1024px)" srcSet={HERO_IMAGE} />
+            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Fios, agulhas e peças de crochê em um ateliê" loading="lazy" decoding="async" className="h-full max-h-[620px] min-h-0 w-full rounded-3xl object-cover" />
+          </picture>
         </main>
       ) : (
         <main className="mx-auto max-w-5xl px-4 py-7 sm:px-8 sm:py-11">
@@ -217,7 +242,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
 
               {featuredRecipe && (
                 <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-3">
-                  <img src={featuredRecipe.imageUrl} alt="" width={64} height={64} className="size-16 shrink-0 rounded-xl object-cover" />
+                  <img src={featuredRecipe.imageUrl} alt="" width={64} height={64} decoding="async" className="size-16 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#8e194b]">Receita sugerida no app</p>
                     <p className="mt-1 text-sm font-bold leading-snug">{featuredRecipe.title}</p>
@@ -236,10 +261,12 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               </ul>
 
               <div className="mt-5 lg:hidden">
-                <img src={`/telas-app/${result.image}.webp`} alt="Tela da Crochela mostrando o recurso recomendado" width={480} height={888} loading="lazy" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
+                <img src={`/telas-app/${result.image}.webp`} alt="Tela da Crochela mostrando o recurso recomendado" width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
               </div>
               <div className="mt-5">
-                <SalesRecipeDemo key={(featuredRecipe ?? RECIPES[0]).id} recipe={featuredRecipe ?? RECIPES[0]} />
+                {demoRecipe ? <SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /> : recipeLoadFailed ? (
+                  <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">Tentar carregar a demonstração novamente</button>
+                ) : <p className="text-sm text-[#604858]" role="status">Preparando a receita de demonstração…</p>}
               </div>
               <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
                 <summary className="cursor-pointer font-semibold text-[#8e194b]">Ver o aplicativo funcionando em vídeo</summary>
@@ -250,7 +277,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               </details>
               <div className="mt-5 rounded-xl border border-[#edd0dc] bg-[#fff8fa] p-4">
                 <h2 className="font-bold">O que você recebe ao comprar</h2>
-                <p className="mt-1 text-sm leading-relaxed text-[#604858]">Acesso à Crochela com {RECIPES.length} receitas e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#604858]">Acesso à Crochela com {recipes ? `${recipes.length} receitas` : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.</p>
                 <p className="mt-2 text-sm font-semibold text-[#8e194b]">Pagamento único · Sem mensalidade</p>
               </div>
               <a
@@ -276,6 +303,8 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               alt="Tela da Crochela no celular mostrando o recurso recomendado"
               width={480}
               height={888}
+              loading="lazy"
+              decoding="async"
               className="mx-auto hidden w-full max-w-[270px] rounded-2xl border border-[#edd0dc] lg:block"
             />
           </div>
