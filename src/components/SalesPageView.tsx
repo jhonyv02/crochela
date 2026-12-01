@@ -16,6 +16,7 @@ import {
 import { HERO_IMAGE, RECIPES } from '../data/recipes';
 import { SalesBenefitBand } from './SalesBenefitBand';
 import { SalesAppGallery } from './SalesAppGallery';
+import { SalesRecipeDemo } from './SalesRecipeDemo';
 import { SalesCatalogMarquee } from './SalesCatalogMarquee';
 import { SalesFashionMarquee } from './SalesFashionMarquee';
 import { RealCrochetGallery } from './RealCrochetGallery';
@@ -135,7 +136,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         <section id="inicio" className="overflow-hidden bg-gradient-to-br from-[#fff1f6] via-[#fff9f8] to-[#f3dce8]">
           <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 py-7 text-center sm:gap-5 sm:px-6 sm:py-10 lg:py-12">
             <h1 className="max-w-[850px] font-display text-[32px] sm:text-[44px] lg:text-[49px] font-bold leading-[1.1] tracking-tight text-[#35152e]">
-              Organize, aprenda e crie suas peças de <span className="text-[#c52262]">crochê com facilidade.</span>
+              Chega de procurar receitas espalhadas. <span className="text-[#c52262]">Seu crochê em um só aplicativo.</span>
             </h1>
             <div className="relative w-full max-w-[470px] aspect-[5/4] rounded-[28px] overflow-hidden shadow-xl shadow-pink-950/10" role="img" aria-label="Ilustração de dois celulares mostrando a biblioteca de receitas e as ferramentas da Crochela">
               <img src={HERO_IMAGE} alt="" className="absolute inset-0 w-full h-full object-cover" fetchPriority="high"/>
@@ -172,14 +173,14 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
               <span className="absolute bottom-[3%] right-[3%] rounded-full bg-white/90 px-2 py-1 text-[9px] text-[#604858] font-semibold">Prévia ilustrativa do app</span>
             </div>
             <div className="flex w-full max-w-2xl flex-col items-center gap-3">
-              <p className="text-base sm:text-lg leading-relaxed text-[#604858]">Tenha {totalRecipes} receitas, instruções em áudio, contador de carreiras e ferramentas para seus projetos em um só aplicativo.</p>
+              <p className="text-base sm:text-lg leading-relaxed text-[#604858]">Escolha entre {totalRecipes} receitas, siga o passo a passo, conte suas carreiras e calcule quanto cobrar pelas suas peças. Tudo no celular, sem mensalidade.</p>
               <div className="flex flex-col gap-2 w-full max-w-md">
                 <button type="button" onClick={onNavigateToCheckout} className="min-h-[54px] px-4 py-3 rounded-xl bg-[#b91d59] hover:bg-[#a2174c] shadow-lg shadow-pink-900/10 text-white font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer">
                   <span>Quero liberar agora por {displayPriceOrFallback}</span><ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true"/>
                 </button>
-                <a href="#por-dentro" onClick={(event) => { event.preventDefault(); scrollToSection('por-dentro'); }} className="min-h-[44px] px-4 py-2 rounded-xl border border-[#d9a9be] bg-white/70 text-[#8e194b] text-sm font-bold inline-flex items-center justify-center gap-2">
+                <a href="#experimentar" onClick={(event) => { event.preventDefault(); scrollToSection('experimentar'); }} className="min-h-[44px] px-4 py-2 rounded-xl border border-[#d9a9be] bg-white/70 text-[#8e194b] text-sm font-bold inline-flex items-center justify-center gap-2">
                   <Images className="w-4 h-4" aria-hidden="true" />
-                  Ver o app por dentro
+                  Experimentar grátis antes de pagar
                 </a>
                 <p className="text-xs text-[#604858] font-medium flex flex-wrap items-center justify-center gap-x-3 gap-y-1"><span className="inline-flex items-center gap-1"><Lock className="w-3.5 h-3.5" aria-hidden="true"/>Compra segura</span><span>✓ Pagamento único</span><span>✓ Sem mensalidade</span></p>
               </div>
@@ -195,12 +196,16 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
           </div>
         </section>
 
+        <div id="experimentar" className="mx-auto max-w-3xl scroll-mt-16 px-4 py-8 sm:px-6">
+          <SalesRecipeDemo recipe={RECIPES[0]} />
+          <button type="button" onClick={onNavigateToCheckout} className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">Quero acesso completo por {displayPriceOrFallback}<ArrowRight className="size-5" aria-hidden="true" /></button>
+          <p className="mt-2 text-center text-sm text-[#604858]">Pagamento único pelo Mercado Pago · Sem mensalidade</p>
+        </div>
         <SalesAppGallery />
         <SalesBenefitBand />
         <SalesCatalogMarquee />
         <SalesFashionMarquee id="conjuntos-croche" label="Conjuntos de verão" title={`${FASHION_SETS.length} conjuntos de crochê para criar`} description="Combine croppeds, blusas, saias, shorts e pantalonas. Explore os modelos e aprenda a confeccionar as duas peças com as receitas do aplicativo." recipes={FASHION_SETS} reverse />
         <SalesFashionMarquee id="moda-praia-croche" label="Moda praia" title={`${BEACH_PIECES.length} saias de praia para o verão`} description="Pareôs, saias longas, modelos curtos, franjas e pontos rendados. Escolha seu próximo projeto de verão." recipes={BEACH_PIECES} />
-        <SalesBenefitBand />
 
         <section id="conteudo" aria-labelledby="conteudo-title" className="bg-[#F5F3EE] py-10 sm:py-14">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
@@ -230,11 +235,18 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
           </div>
         </section>
         <SalesBonuses phase="bonuses" accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
-        <SalesBenefitBand />
         <SalesBonuses phase="offer" accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
-        <SalesBenefitBand />
         <RealCrochetGallery />
-        <SalesBenefitBand />
+        <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6" aria-label="Perguntas frequentes">
+          <h2 className="font-display text-2xl font-bold text-[#35152e]">Antes de comprar, tire suas dúvidas</h2>
+          {[
+            ['O que vou receber?', 'Acesso ao aplicativo web Crochela, com receitas e ferramentas para aprender, organizar e precificar suas peças. Não é uma compra de peças prontas ou materiais físicos.'],
+            ['Preciso pagar todo mês?', 'Não. O acesso anunciado é de pagamento único, sem cobrança recorrente.'],
+            ['Posso usar no celular?', 'Sim. Você pode abrir o aplicativo pelo navegador do celular, tablet ou computador.'],
+            ['Como recebo o acesso?', 'Após a confirmação do pagamento, siga as instruções de acesso e entre com os dados da sua compra.'],
+            ['Posso experimentar antes de comprar?', 'Sim. A demonstração desta página mostra uma receita do catálogo e um contador de teste, sem cadastro.'],
+          ].map(([question, answer]) => <details key={question} className="mt-3 rounded-xl border border-[#edd0dc] bg-white p-4"><summary className="cursor-pointer font-semibold text-[#35152e]">{question}</summary><p className="mt-2 text-sm leading-relaxed text-[#604858]">{answer}</p></details>)}
+        </section>
       </main>
 
       <footer className="border-t border-[#E5E2DC] bg-white py-6 px-4 sm:px-6">

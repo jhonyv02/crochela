@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
 import { HERO_IMAGE, RECIPES } from '../data/recipes';
 import { trackMeta } from '../tracking/browser';
+import { SalesRecipeDemo } from './SalesRecipeDemo';
 import { UTM_KEYS } from '../tracking/shared';
 import type { RecipeCategory } from '../types/crochet';
 import { formatBRLFromCents, type PublicCheckoutConfig } from './MercadoPagoBrick';
@@ -176,7 +177,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
         <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 sm:px-8 sm:py-11 lg:grid-cols-[1.2fr_0.8fr]">
           <section className="min-w-0 rounded-3xl border border-[#edd0dc] bg-white px-5 py-6 shadow-sm sm:p-8" aria-labelledby="quiz-intro">
             <h1 id="quiz-intro" className="font-display text-[28px] font-bold leading-tight sm:text-4xl">Seu próximo passo no crochê</h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#604858] sm:text-base">Responda 5 perguntas e receba uma sugestão para a sua próxima peça.</p>
+            <p className="mt-2 text-sm leading-relaxed text-[#604858] sm:text-base">Responda 5 perguntas rápidas e descubra como a Crochela pode ajudar na sua próxima peça. Sem cadastro.</p>
             <div className="mb-5 mt-6">
               <p className="mb-2 text-sm font-semibold text-[#8e194b]">Pergunta {step + 1} de {questions.length}</p>
               <progress
@@ -234,6 +235,24 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 ))}
               </ul>
 
+              <div className="mt-5 lg:hidden">
+                <img src={`/telas-app/${result.image}.webp`} alt="Tela da Crochela mostrando o recurso recomendado" width={480} height={888} loading="lazy" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
+              </div>
+              <div className="mt-5">
+                <SalesRecipeDemo key={(featuredRecipe ?? RECIPES[0]).id} recipe={featuredRecipe ?? RECIPES[0]} />
+              </div>
+              <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
+                <summary className="cursor-pointer font-semibold text-[#8e194b]">Ver o aplicativo funcionando em vídeo</summary>
+                <video controls playsInline preload="none" poster="/demonstracao/crochela.webp" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-[#35152e]" aria-label="Demonstração da Crochela">
+                  <source src="/demonstracao/crochela.mp4" type="video/mp4" />
+                  <a href="/demonstracao/crochela.mp4">Abrir demonstração</a>
+                </video>
+              </details>
+              <div className="mt-5 rounded-xl border border-[#edd0dc] bg-[#fff8fa] p-4">
+                <h2 className="font-bold">O que você recebe ao comprar</h2>
+                <p className="mt-1 text-sm leading-relaxed text-[#604858]">Acesso à Crochela com {RECIPES.length} receitas e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.</p>
+                <p className="mt-2 text-sm font-semibold text-[#8e194b]">Pagamento único · Sem mensalidade</p>
+              </div>
               <a
                 href={funnelHref('/checkout')}
                 onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)}
@@ -257,7 +276,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               alt="Tela da Crochela no celular mostrando o recurso recomendado"
               width={480}
               height={888}
-              className="mx-auto w-full max-w-[270px] rounded-2xl border border-[#edd0dc]"
+              className="mx-auto hidden w-full max-w-[270px] rounded-2xl border border-[#edd0dc] lg:block"
             />
           </div>
         </main>
