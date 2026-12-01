@@ -177,7 +177,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
                 <button type="button" onClick={onNavigateToCheckout} className="min-h-[54px] px-4 py-3 rounded-xl bg-[#b91d59] hover:bg-[#a2174c] shadow-lg shadow-pink-900/10 text-white font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer">
                   <span>Quero liberar agora por {displayPriceOrFallback}</span><ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true"/>
                 </button>
-                <a href="#por-dentro" className="min-h-[44px] px-4 py-2 rounded-xl border border-[#d9a9be] bg-white/70 text-[#8e194b] text-sm font-bold inline-flex items-center justify-center gap-2">
+                <a href="#por-dentro" onClick={(event) => { event.preventDefault(); scrollToSection('por-dentro'); }} className="min-h-[44px] px-4 py-2 rounded-xl border border-[#d9a9be] bg-white/70 text-[#8e194b] text-sm font-bold inline-flex items-center justify-center gap-2">
                   <Images className="w-4 h-4" aria-hidden="true" />
                   Ver o app por dentro
                 </a>
