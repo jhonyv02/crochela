@@ -168,6 +168,45 @@ export class SqliteAppStore {
         PRIMARY KEY (user_id, usage_date)
       );
     `);
+    // The order store is initialized first in the server. Repair interrupted
+    // payment callbacks without touching existing grants, users or progress.
+    this.reconcileApprovedOrders();
+  }
+
+  private reconcileApprovedOrders(): void {
+    const ordersTable = this.db.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'orders'"
+    ).get();
+    if (!ordersTable) return;
+
+    const missing = this.db.prepare(`
+      SELECT o.id, o.external_reference, o.mp_payment_id
+      FROM orders o
+      LEFT JOIN entitlements e ON e.order_id = o.id
+      WHERE o.environment = 'production'
+        AND o.access_granted = 1
+        AND o.mp_payment_id IS NOT NULL
+        AND e.order_id IS NULL
+    `).all() as { id: string; external_reference: string; mp_payment_id: string }[];
+
+    for (const order of missing) {
+      this.recordApprovedEntitlement({
+        orderId: order.id,
+        externalReference: order.external_reference,
+        mpPaymentId: order.mp_payment_id,
+        environment: 'production',
+      });
+    }
+
+    // An already-created account may predate a recovered payment. Never
+    // overwrite an existing ownership link or reactivate a revoked grant.
+    this.db.exec(`
+      UPDATE entitlements
+      SET user_id = (SELECT u.id FROM users u WHERE u.email = entitlements.payer_email_norm)
+      WHERE user_id IS NULL AND status = 'active' AND environment = 'production'
+        AND EXISTS (SELECT 1 FROM users u WHERE u.email = entitlements.payer_email_norm)
+    `);
+    if (missing.length) console.info('[Access] Reconciled approved production orders:', missing.length);
   }
 
   // Only a deployment operator with access to server secrets can provision the administrator.
