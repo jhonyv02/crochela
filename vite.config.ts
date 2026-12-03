@@ -51,7 +51,7 @@ export default defineConfig(() => {
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2}'],
           // Marketing quiz must use the latest server HTML, even in an installed PWA.
-          navigateFallbackDenylist: [/^\/api\//, /^\/quiz\/?(?:\?|$)/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/quiz(?:-novo)?\/?(?:\?|$)/],
         },
         devOptions: {
           enabled: true,
