@@ -47,8 +47,11 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,webp,woff,woff2}'],
-          navigateFallbackDenylist: [/^\/api\//],
+          // Marketing quiz must use the latest server HTML, even in an installed PWA.
+          navigateFallbackDenylist: [/^\/api\//, /^\/quiz\/?(?:\?|$)/],
         },
         devOptions: {
           enabled: true,
