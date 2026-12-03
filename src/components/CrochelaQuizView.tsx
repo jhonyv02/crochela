@@ -91,19 +91,22 @@ function funnelHref(path: string) {
 export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
+  const [loadingProgress, setLoadingProgress] = useState(0);
   const [price, setPrice] = useState<number | null>(null);
   const started = useRef(false);
   const completed = useRef(false);
   const focusTarget = useRef<HTMLElement>(null);
   const intro = step === 0;
-  const resultStep = questions.length * 2 + 1;
+  const loadingStep = questions.length * 2 + 1;
+  const resultStep = loadingStep + 1;
+  const loading = step === loadingStep;
   const result = step === resultStep;
   const questionIndex = Math.floor((step - 1) / 2);
   const question = questions[questionIndex];
   const showingReply = step % 2 === 0 && !!question;
   const answer = question?.choices[answers[questionIndex]];
-  const photo = intro || result ? photos.atelier : showingReply ? question.replyPhoto : question.photo;
-  const nextPhoto = intro ? questions[0].photo : !result && (showingReply ? questions[questionIndex + 1]?.photo ?? photos.atelier : question.replyPhoto);
+  const photo = intro || result || loading ? photos.atelier : showingReply ? question.replyPhoto : question.photo;
+  const nextPhoto = question && (showingReply ? questions[questionIndex + 1]?.photo ?? photos.atelier : question.replyPhoto);
   const hasStarted = !intro;
 
   useEffect(() => {
@@ -132,15 +135,30 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
     return () => request.abort();
   }, [hasStarted]);
 
+  useEffect(() => {
+    if (!loading) return;
+    const duration = 1100;
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      const progress = Math.min(100, Math.round((performance.now() - start) / duration * 100));
+      setLoadingProgress(progress);
+      if (progress < 100) return;
+      window.clearInterval(timer);
+      if (!completed.current) {
+        completed.current = true;
+        trackMeta('QuizComplete', {}, undefined, true);
+      }
+      setStep(resultStep);
+    }, 75);
+    return () => window.clearInterval(timer);
+  }, [loading, resultStep]);
+
   function advance() {
     if (intro && !started.current) {
       started.current = true;
       trackMeta('QuizStart', {}, undefined, true);
     }
-    if (step === resultStep - 1 && !completed.current) {
-      completed.current = true;
-      trackMeta('QuizComplete', {}, undefined, true);
-    }
+    if (step === loadingStep - 1) setLoadingProgress(0);
     setStep(step + 1);
   }
 
@@ -158,19 +176,28 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
       <main className="mx-auto w-full max-w-[480px] px-4 pb-6 pt-5 sm:pt-8">
         <div className="relative mb-5 flex items-center gap-3 sm:mb-6">
           {!intro && (
-            <button type="button" aria-label="Voltar" onClick={() => setStep(step - 1)} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#4b6c17] hover:bg-[#eef2e6]">
+            <button type="button" aria-label="Voltar" onClick={() => setStep(result ? loadingStep - 1 : step - 1)} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#4b6c17] hover:bg-[#eef2e6]">
               <ArrowLeft aria-hidden="true" className="size-5" />
             </button>
           )}
           <progress aria-label="Progresso do quiz" max={resultStep + 1} value={step + 1} className="h-2 w-full appearance-none overflow-hidden rounded-full bg-[#eaf0e2] [&::-moz-progress-bar]:bg-[#4b6c17] [&::-webkit-progress-bar]:bg-[#eaf0e2] [&::-webkit-progress-value]:bg-[#4b6c17]" />
         </div>
-        <img src={photo.src} alt={photo.alt} width={448} height={336} decoding="async" fetchPriority={intro ? 'high' : 'auto'} className="aspect-[4/3] w-full rounded-2xl bg-[#f5f0e8] object-cover max-sm:max-h-[280px]" />
+        {!loading && <img src={photo.src} alt={photo.alt} width={448} height={336} decoding="async" fetchPriority={intro ? 'high' : 'auto'} className="aspect-[4/3] w-full rounded-2xl bg-[#f5f0e8] object-cover max-sm:max-h-[280px]" />}
 
         {intro ? (
           <section className="mt-5 text-center">
             <h1 className="font-display text-2xl font-bold leading-tight sm:text-[28px]">Qual é o seu próximo passo no crochê?</h1>
             <p className="my-5 leading-relaxed text-[#43483c]">Responda quatro perguntas e descubra como a Crochela pode ajudar você a fazer sua próxima peça.</p>
             <button type="button" onClick={advance} className={actionClass}>Quero descobrir meu caminho</button>
+          </section>
+        ) : loading ? (
+          <section className="flex min-h-[48svh] flex-col justify-center" aria-labelledby="quiz-loading">
+            <div className="mb-2 flex items-center justify-between text-sm font-bold">
+              <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} id="quiz-loading" className="focus:outline-none">Carregando...</h1>
+              <span aria-hidden="true">{loadingProgress}%</span>
+            </div>
+            <progress aria-label="Preparando sua recomendação" max={100} value={loadingProgress} className="h-3 w-full appearance-none overflow-hidden rounded-full bg-[#ececec] [&::-moz-progress-bar]:bg-[#4b6c17] [&::-webkit-progress-bar]:bg-[#ececec] [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#4b6c17]" />
+            <p className="mt-3 text-center text-[#43483c]">Aguarde um instante enquanto preparamos sua recomendação.</p>
           </section>
         ) : result ? (
           <section className="mt-5 text-center">
@@ -185,7 +212,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
         ) : showingReply ? (
           <section className="mt-5 text-center">
             <p ref={node => { focusTarget.current = node; }} tabIndex={-1} className="mb-5 leading-relaxed focus:outline-none">{answer?.reply}</p>
-            <button type="button" onClick={advance} className={actionClass}>{step === resultStep - 1 ? 'Ver minha recomendação' : 'Continuar'}</button>
+            <button type="button" onClick={advance} className={actionClass}>Continuar</button>
           </section>
         ) : (
           <section className="mt-5" aria-labelledby="quiz-question">
