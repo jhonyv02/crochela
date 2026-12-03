@@ -7,7 +7,8 @@ const product = { content_ids: [MAIN_PRODUCT_ID], content_type: 'product' };
 export function MarketingTracking({ route, editing, onClose }: { route: string; editing: boolean; onClose: () => void }) {
   const [consent, setChoice] = useState(getConsent);
   const lastRoute = useRef('');
-  const publicPage = route === '/' || route === '/checkout' || route === '/quiz';
+  const isQuiz = route === '/quiz' || route === '/quiz-novo';
+  const publicPage = route === '/' || route === '/checkout' || isQuiz;
 
   useEffect(() => {
     retryRevocation();
@@ -19,8 +20,8 @@ export function MarketingTracking({ route, editing, onClose }: { route: string; 
     if (lastRoute.current === route) return;
     lastRoute.current = route;
     trackMeta('PageView');
-    if (route !== '/quiz') trackMeta(route === '/' ? 'ViewContent' : 'InitiateCheckout', product);
-  }, [route, consent, publicPage]);
+    if (!isQuiz) trackMeta(route === '/' ? 'ViewContent' : 'InitiateCheckout', product);
+  }, [route, consent, publicPage, isQuiz]);
 
   function choose(value: 'yes' | 'no') {
     setConsent(value);
