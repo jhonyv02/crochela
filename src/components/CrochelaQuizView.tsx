@@ -1,82 +1,106 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check } from 'lucide-react';
-import atelier from '../assets/images/hero_crochela_atelier_1795482932587.webp';
-import booties from '../assets/images/crochet_baby_booties_1795484518430.webp';
-import bag from '../assets/images/crochet_bag_tote_1795482934827.webp';
-import blanket from '../assets/images/crochet_baby_blanket_1795482935238.webp';
-import basket from '../assets/images/crochet_plant_basket_1795484519795.webp';
-import coasters from '../assets/images/crochet_coaster_set_1795484518546.webp';
-import beanie from '../assets/images/crochet_baby_beanie_1795559474678.webp';
-import bunny from '../assets/images/crochet_amigurumi_bunny_1795559473646.webp';
+import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
+import HERO_IMAGE from '../assets/images/hero_crochela_atelier_1795482932587.webp';
 import { trackMeta } from '../tracking/browser';
+import { SalesRecipeDemo } from './SalesRecipeDemo';
 import { UTM_KEYS } from '../tracking/shared';
+import type { Recipe, RecipeCategory } from '../types/crochet';
 import type { PublicCheckoutConfig } from './MercadoPagoBrick';
 
-const photos = {
-  atelier: { src: atelier, alt: 'Fios e peças de crochê em um ateliê' },
-  booties: { src: booties, alt: 'Par de sapatinhos de crochê' },
-  bag: { src: bag, alt: 'Bolsa feita em crochê' },
-  blanket: { src: blanket, alt: 'Manta de crochê' },
-  basket: { src: basket, alt: 'Cesto de crochê para vaso' },
-  coasters: { src: coasters, alt: 'Conjunto de porta-copos de crochê' },
-  beanie: { src: beanie, alt: 'Gorro infantil de crochê' },
-  bunny: { src: bunny, alt: 'Coelho feito em crochê' },
+// Keep checkout implementation and recipe catalogue out of the initial quiz bundle.
+const formatBRLFromCents = (amount: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount / 100);
+
+type Profile = 'aprender' | 'organizar' | 'vender';
+type Choice = {
+  label: string;
+  points?: Partial<Record<Profile, number>>;
+  categories?: RecipeCategory[];
 };
 
-const questions = [
+const questions: { title: string; choices: Choice[] }[] = [
   {
-    title: 'Você já sabe fazer crochê?',
-    photo: photos.atelier,
-    replyPhoto: photos.booties,
+    title: 'Em que fase você está no crochê?',
     choices: [
-      { label: 'Já faço há bastante tempo', reply: 'Então você já pode explorar modelos diferentes e usar o contador de carreiras para acompanhar as receitas mais longas.' },
-      { label: 'Sei o básico', reply: 'Comece por uma receita do seu nível, com a lista de materiais e o passo a passo juntos. Assim você pratica os pontos que já conhece.' },
-      { label: 'Nunca peguei na agulha', reply: 'Comece com um projeto iniciante. Escolha uma peça pequena e confira o fio e a agulha indicados antes de fazer os primeiros pontos.' },
+      { label: 'Quero fazer minha primeira peça', points: { aprender: 3 } },
+      { label: 'Já sei alguns pontos e quero praticar mais', points: { aprender: 2, organizar: 1 } },
+      { label: 'Já faço peças e quero render mais', points: { organizar: 2 } },
+      { label: 'Já faço ou aceito encomendas', points: { vender: 2 } },
     ],
   },
   {
-    title: 'O que você mais quer fazer com o crochê?',
-    photo: photos.bunny,
-    replyPhoto: photos.bag,
+    title: 'Qual peça você faria agora?',
     choices: [
-      { label: 'Fazer peças para vender', reply: 'Escolha um modelo que você consegue repetir e anote material e tempo. A calculadora da Crochela ajuda a incluir os dois no preço da peça.' },
-      { label: 'Organizar as encomendas que já faço', reply: 'Salve as receitas que você usa com frequência e acompanhe o tempo de cada peça. Esses dados ajudam a planejar a próxima encomenda.' },
-      { label: 'Fazer peças bonitas para usar ou presentear', reply: 'Escolha o tipo de peça primeiro. Na biblioteca da Crochela você pode buscar receitas por categoria e salvar suas favoritas.' },
-      { label: 'Ter um hobby para relaxar', reply: 'Vale escolher uma peça pequena e ir no seu ritmo. Você pode marcar o progresso e retomar quando tiver vontade.' },
+      { label: 'Uma bolsa', categories: ['Bolsas'] },
+      { label: 'Um tapete ou peça para a casa', categories: ['Tapetes', 'Decoração', 'Cama, Mesa e Banho'] },
+      { label: 'Uma roupa de crochê', categories: ['Vestuário', 'Vestidos', 'Croppeds', 'Blusas e regatas', 'Conjuntos'] },
+      { label: 'Um amigurumi', categories: ['Amigurumis'] },
     ],
   },
   {
-    title: 'Qual é o seu maior desafio com o crochê hoje?',
-    photo: photos.blanket,
-    replyPhoto: photos.basket,
+    title: 'O que mais atrasa suas peças?',
     choices: [
-      { label: 'Minhas peças não ficam como eu quero', reply: 'Antes de começar, confira os materiais e as medidas da receita. Ter essas informações junto do passo a passo facilita seguir a peça.' },
-      { label: 'Eu até faço, mas tenho dúvida de quanto cobrar', reply: 'Some o material e a mão de obra antes de passar o orçamento. A calculadora do app ajuda a colocar esses valores na mesma conta.' },
-      { label: 'Salvo várias receitas e não sei por onde começar', reply: 'Filtre por nível e escolha uma única receita para começar. Salve as outras nos favoritos para revisar depois.' },
-      { label: 'Sempre esqueço em qual carreira parei', reply: 'Use o contador a cada carreira concluída. Na próxima vez, você consegue consultar onde parou pelo celular.' },
+      { label: 'Escolher o fio e entender a receita', points: { aprender: 3 } },
+      { label: 'Perder a carreira ou esquecer onde parei', points: { organizar: 3 } },
+      { label: 'Ficar procurando as receitas que salvei', points: { organizar: 2 } },
+      { label: 'Fazer as contas para cobrar pela peça', points: { vender: 3 } },
     ],
   },
   {
-    title: 'Quanto tempo você consegue separar para fazer crochê?',
-    photo: photos.coasters,
-    replyPhoto: photos.beanie,
+    title: 'O que mais ajudaria na sua próxima peça?',
     choices: [
-      { label: 'Tenho um tempo livre durante a semana', reply: 'Dá para escolher uma receita, separar os materiais e avançar por etapas ao longo da semana.' },
-      { label: 'Só um pouquinho por dia', reply: 'Faça algumas carreiras de cada vez. O contador ajuda a retomar o projeto no dia seguinte.' },
-      { label: 'Minha rotina é corrida', reply: 'Reserve as peças maiores para depois. Uma receita pequena, com o progresso marcado, cabe melhor nos intervalos.' },
+      { label: 'Uma lista de materiais e o passo a passo por escrito', points: { aprender: 2 } },
+      { label: 'Ouvir a etapa enquanto minhas mãos trabalham', points: { organizar: 2 } },
+      { label: 'Um contador para retomar do ponto em que parei', points: { organizar: 2 } },
+      { label: 'Uma conta que considere material e mão de obra', points: { vender: 2 } },
+    ],
+  },
+  {
+    title: 'Qual é sua prioridade agora?',
+    choices: [
+      { label: 'Começar uma peça que eu consiga terminar', points: { aprender: 5 } },
+      { label: 'Manter minhas receitas e meu progresso em ordem', points: { organizar: 5 } },
+      { label: 'Definir um preço para minhas peças com mais segurança', points: { vender: 5 } },
     ],
   },
 ];
 
-const recommendations = [
-  'Comece por uma peça que você pode repetir e calcule quanto ela custa antes de colocar à venda.',
-  'Escolha uma receita que já funciona para suas encomendas e registre o tempo que leva para terminar cada peça.',
-  'Escolha uma receita adequada ao seu nível e confira os materiais antes de começar sua peça.',
-  'Escolha uma peça pequena para fazer no seu ritmo e marque as carreiras para retomar quando quiser.',
-];
+const profiles = {
+  aprender: {
+    title: 'Faça sua próxima peça com um passo a passo',
+    tip: 'Comece por um modelo iniciante. Separe os materiais e leia a primeira etapa antes de pegar a agulha.',
+    image: 'passo-a-passo',
+    features: ['Receitas por nível e tipo de peça', 'Lista de materiais e orientação por etapas', 'Leitura em áudio, conforme a voz disponível no aparelho'],
+  },
+  organizar: {
+    title: 'Retome suas peças de onde parou',
+    tip: 'Escolha uma receita para seguir nesta semana. Ao fazer uma pausa, registre a última carreira que concluiu.',
+    image: 'contador',
+    features: ['Contador de carreiras na receita', 'Progresso e cronômetro da peça', 'Biblioteca com busca e receitas favoritas'],
+  },
+  vender: {
+    title: 'Calcule o valor da sua próxima peça',
+    tip: 'Antes de passar um orçamento, some fio, ferragens e embalagem. Registre as horas trabalhadas para incluir sua mão de obra.',
+    image: 'calculadora',
+    features: ['Calculadora com custos e horas trabalhadas', 'Estimativa de materiais antes de começar', 'Cronômetro para acompanhar o tempo da peça'],
+  },
+};
 
-const formatBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const actionClass = 'flex min-h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#4b6c17] px-4 py-3 text-center font-bold text-white hover:bg-[#3b5711] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4b6c17]';
+function getProfile(answers: Choice[]): Profile {
+  const scores = { aprender: 0, organizar: 0, vender: 0 };
+  for (const answer of answers) {
+    scores.aprender += answer.points?.aprender ?? 0;
+    scores.organizar += answer.points?.organizar ?? 0;
+    scores.vender += answer.points?.vender ?? 0;
+  }
+  const priority = answers.at(-1)?.points;
+  const options: Profile[] = ['aprender', 'organizar', 'vender'];
+  return options.reduce((best, current) =>
+    scores[current] > scores[best] ||
+    (scores[current] === scores[best] && (priority?.[current] ?? 0) > (priority?.[best] ?? 0))
+      ? current
+      : best
+  );
+}
 
 function funnelHref(path: string) {
   const source = new URLSearchParams(window.location.search);
@@ -85,46 +109,45 @@ function funnelHref(path: string) {
     const value = source.get(key);
     if (value && value.length <= (key === 'fbclid' ? 500 : 200)) target.searchParams.set(key, value);
   }
-  return target.pathname + target.search;
+  return target.pathname + target.search + target.hash;
 }
 
 export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<number[]>([]);
-  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [answers, setAnswers] = useState<Choice[]>([]);
   const [price, setPrice] = useState<number | null>(null);
+  const [recipes, setRecipes] = useState<Recipe[] | null>(null);
+  const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const started = useRef(false);
   const completed = useRef(false);
-  const focusTarget = useRef<HTMLElement>(null);
-  const intro = step === 0;
-  const loadingStep = questions.length * 2 + 1;
-  const resultStep = loadingStep + 1;
-  const loading = step === loadingStep;
-  const result = step === resultStep;
-  const questionIndex = Math.floor((step - 1) / 2);
-  const question = questions[questionIndex];
-  const showingReply = step % 2 === 0 && !!question;
-  const answer = question?.choices[answers[questionIndex]];
-  const photo = intro || result || loading ? photos.atelier : showingReply ? question.replyPhoto : question.photo;
-  const nextPhoto = question && (showingReply ? questions[questionIndex + 1]?.photo ?? photos.atelier : question.replyPhoto);
-  const hasStarted = !intro;
+  const heading = useRef<HTMLHeadingElement>(null);
+  const question = questions[step];
+  const result = profiles[getProfile(answers)];
+  const categories = answers[1]?.categories;
+  const matchingRecipes = !question && categories && recipes ? recipes.filter(recipe =>
+    categories.includes(recipe.category) ||
+    (categories.includes('Bolsas') && recipe.title.startsWith('Bolsa '))
+  ) : [];
+  const featuredRecipe = matchingRecipes.find(recipe => recipe.difficulty === 'Iniciante') ?? matchingRecipes[0];
+  const demoRecipe = featuredRecipe ?? recipes?.[0];
+  const shouldLoadRecipes = step >= 2;
+  const showResult = !question;
+  const shouldLoadPrice = step > 0;
+
+  // Load result-only content after the visitor has started answering, never on arrival.
+  useEffect(() => {
+    if (!shouldLoadRecipes || recipes) return;
+    let active = true;
+    setRecipeLoadFailed(false);
+    void import('../data/recipes').then(module => {
+      if (active) setRecipes(module.RECIPES);
+    }).catch(() => { if (active) setRecipeLoadFailed(true); });
+    return () => { active = false; };
+  }, [shouldLoadRecipes, showResult, recipes, retryCount]);
 
   useEffect(() => {
-    if (started.current) {
-      window.scrollTo(0, 0);
-      focusTarget.current?.focus({ preventScroll: true });
-    }
-  }, [step]);
-
-  useEffect(() => {
-    if (!hasStarted || !nextPhoto) return;
-    const image = new Image();
-    image.fetchPriority = 'low';
-    image.src = nextPhoto.src;
-  }, [hasStarted, nextPhoto]);
-
-  useEffect(() => {
-    if (!hasStarted) return;
+    if (!shouldLoadPrice || price !== null) return;
     const request = new AbortController();
     void fetch('/api/checkout/config', { cache: 'no-store', signal: request.signal }).then(async response => {
       if (!response.ok) return;
@@ -133,106 +156,165 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
       if (config.priceSource !== 'invalid' && typeof amount === 'number' && amount > 0) setPrice(amount);
     }).catch(() => {});
     return () => request.abort();
-  }, [hasStarted]);
+  }, [shouldLoadPrice, showResult, price]);
 
   useEffect(() => {
-    if (!loading) return;
-    const duration = 1100;
-    const start = performance.now();
-    const timer = window.setInterval(() => {
-      const progress = Math.min(100, Math.round((performance.now() - start) / duration * 100));
-      setLoadingProgress(progress);
-      if (progress < 100) return;
-      window.clearInterval(timer);
-      if (!completed.current) {
-        completed.current = true;
-        trackMeta('QuizComplete', {}, undefined, true);
-      }
-      setStep(resultStep);
-    }, 75);
-    return () => window.clearInterval(timer);
-  }, [loading, resultStep]);
+    if (started.current) {
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }, [step]);
 
-  function advance() {
-    if (intro && !started.current) {
+  function select(choice: Choice) {
+    if (!started.current) {
       started.current = true;
       trackMeta('QuizStart', {}, undefined, true);
     }
-    if (step === loadingStep - 1) setLoadingProgress(0);
+    setAnswers(previous => {
+      const updated = [...previous];
+      updated[step] = choice;
+      return updated;
+    });
+    if (step === questions.length - 1 && !completed.current) {
+      completed.current = true;
+      trackMeta('QuizComplete', {}, undefined, true);
+    }
     setStep(step + 1);
   }
 
-  function select(index: number) {
-    setAnswers(previous => {
-      const updated = [...previous];
-      updated[questionIndex] = index;
-      return updated;
-    });
-    advance();
+  function restart() {
+    setAnswers([]);
+    setStep(0);
   }
 
   return (
-    <div className="min-h-screen bg-white text-[#20241a]">
-      <main className="mx-auto w-full max-w-[480px] px-4 pb-6 pt-5 sm:pt-8">
-        <div className="relative mb-5 flex items-center gap-3 sm:mb-6">
-          {!intro && (
-            <button type="button" aria-label="Voltar" onClick={() => setStep(result ? loadingStep - 1 : step - 1)} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#4b6c17] hover:bg-[#eef2e6]">
-              <ArrowLeft aria-hidden="true" className="size-5" />
-            </button>
-          )}
-          <progress aria-label="Progresso do quiz" max={resultStep + 1} value={step + 1} className="h-2 w-full appearance-none overflow-hidden rounded-full bg-[#eaf0e2] [&::-moz-progress-bar]:bg-[#4b6c17] [&::-webkit-progress-bar]:bg-[#eaf0e2] [&::-webkit-progress-value]:bg-[#4b6c17]" />
+    <div className="min-h-screen bg-[#fff8fa] text-[#35152e]">
+      <header className="border-b border-[#edd0dc] bg-white">
+        <div className="mx-auto flex h-14 max-w-5xl items-center px-4 sm:px-8">
+          <a href={funnelHref('/')} className="font-display text-xl font-bold text-[#a71951]">Crochela</a>
         </div>
-        {!loading && <img src={photo.src} alt={photo.alt} width={448} height={336} decoding="async" fetchPriority={intro ? 'high' : 'auto'} className="aspect-[4/3] w-full rounded-2xl bg-[#f5f0e8] object-cover max-sm:max-h-[280px]" />}
+      </header>
 
-        {intro ? (
-          <section className="mt-5 text-center">
-            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[28px]">Qual é o seu próximo passo no crochê?</h1>
-            <p className="my-5 leading-relaxed text-[#43483c]">Responda quatro perguntas e descubra como a Crochela pode ajudar você a fazer sua próxima peça.</p>
-            <button type="button" onClick={advance} className={actionClass}>Quero descobrir meu caminho</button>
-          </section>
-        ) : loading ? (
-          <section className="flex min-h-[48svh] flex-col justify-center" aria-labelledby="quiz-loading">
-            <div className="mb-2 flex items-center justify-between text-sm font-bold">
-              <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} id="quiz-loading" className="focus:outline-none">Carregando...</h1>
-              <span aria-hidden="true">{loadingProgress}%</span>
+      {question ? (
+        <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 sm:px-8 sm:py-11 lg:grid-cols-[1.2fr_0.8fr]">
+          <section className="min-w-0 rounded-3xl border border-[#edd0dc] bg-white px-5 py-6 shadow-sm sm:p-8" aria-labelledby="quiz-intro">
+            <h1 id="quiz-intro" className="font-display text-[28px] font-bold leading-tight sm:text-4xl">Seu próximo passo no crochê</h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#604858] sm:text-base">Responda 5 perguntas rápidas e descubra como a Crochela pode ajudar na sua próxima peça. Sem cadastro.</p>
+            <div className="mb-5 mt-6">
+              <p className="mb-2 text-sm font-semibold text-[#8e194b]">Pergunta {step + 1} de {questions.length}</p>
+              <progress
+                aria-label="Progresso do quiz"
+                value={step + 1}
+                max={questions.length}
+                className="block h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-[#b91d59] [&::-webkit-progress-bar]:bg-[#f8e4ed] [&::-webkit-progress-value]:bg-[#b91d59]"
+              />
             </div>
-            <progress aria-label="Preparando sua recomendação" max={100} value={loadingProgress} className="h-3 w-full appearance-none overflow-hidden rounded-full bg-[#ececec] [&::-moz-progress-bar]:bg-[#4b6c17] [&::-webkit-progress-bar]:bg-[#ececec] [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#4b6c17]" />
-            <p className="mt-3 text-center text-[#43483c]">Aguarde um instante enquanto preparamos sua recomendação.</p>
-          </section>
-        ) : result ? (
-          <section className="mt-5 text-center">
-            <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} className="font-display text-2xl font-bold leading-tight focus:outline-none sm:text-[28px]">Sua recomendação está pronta</h1>
-            <p className="mt-4 leading-relaxed">{recommendations[answers[1]]}</p>
-            <p className="mb-5 mt-3 leading-relaxed">A Crochela é o aplicativo para encontrar receitas, acompanhar suas carreiras e calcular o preço das suas peças pelo celular.</p>
-            <a href={funnelHref('/checkout')} onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)} className={actionClass}>
-              {price === null ? 'Quero acessar a Crochela' : `Quero acessar a Crochela por ${formatBRL.format(price / 100)}`}
-            </a>
-            <p className="mt-3 text-sm text-[#555c4a]">Pagamento único pelo Mercado Pago</p>
-          </section>
-        ) : showingReply ? (
-          <section className="mt-5 text-center">
-            <p ref={node => { focusTarget.current = node; }} tabIndex={-1} className="mb-5 leading-relaxed focus:outline-none">{answer?.reply}</p>
-            <button type="button" onClick={advance} className={actionClass}>Continuar</button>
-          </section>
-        ) : (
-          <section className="mt-5" aria-labelledby="quiz-question">
-            <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} id="quiz-question" className="text-center font-display text-2xl font-bold leading-tight focus:outline-none sm:text-[28px]">{question.title}</h1>
-            <div className="mt-5 grid gap-2.5">
-              {question.choices.map((choice, index) => {
-                const selected = answers[questionIndex] === index;
-                return (
-                  <button key={choice.label} type="button" aria-pressed={selected} onClick={() => select(index)} className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-2xl border border-[#d9ddd3] bg-white px-3 py-3 text-left shadow-sm hover:border-[#4b6c17] hover:bg-[#f5f7f0] aria-pressed:border-[#4b6c17] aria-pressed:bg-[#eef2e6]">
-                    <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full border border-[#cdd3c5] text-[#4b6c17]">{selected && <Check className="size-4" />}</span>
-                    {choice.label}
-                  </button>
-                );
-              })}
+            <h2 ref={heading} tabIndex={-1} id="quiz-question" className="font-display text-xl font-bold leading-snug focus:outline-none sm:text-2xl">{question.title}</h2>
+            <div className="mt-4 grid gap-2.5" role="group" aria-labelledby="quiz-question">
+              {question.choices.map(choice => (
+                <button
+                  key={choice.label}
+                  type="button"
+                  onClick={() => select(choice)}
+                  className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#e8ccd9] bg-[#fffafd] px-4 py-3 text-left text-sm font-semibold text-[#51354a] hover:border-[#b91d59] hover:bg-[#fce9f0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b91d59] sm:text-base"
+                >
+                  {choice.label}<ArrowRight aria-hidden="true" className="size-4 shrink-0 text-[#a71951]" />
+                </button>
+              ))}
             </div>
+            {step > 0 && (
+              <button type="button" onClick={() => setStep(step - 1)} className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-[#8e194b]">
+                <ArrowLeft aria-hidden="true" className="size-4" />Voltar
+              </button>
+            )}
           </section>
-        )}
-      </main>
-      <footer className="pb-4 text-center">
-        <button type="button" onClick={onOpenPrivacy} className="min-h-11 cursor-pointer text-xs text-[#555c4a] underline underline-offset-2">Preferências de privacidade</button>
+          <picture className="hidden h-full max-h-[620px] min-h-0 w-full lg:block">
+            <source media="(min-width: 1024px)" srcSet={HERO_IMAGE} />
+            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Fios, agulhas e peças de crochê em um ateliê" loading="lazy" decoding="async" className="h-full max-h-[620px] min-h-0 w-full rounded-3xl object-cover" />
+          </picture>
+        </main>
+      ) : (
+        <main className="mx-auto max-w-5xl px-4 py-7 sm:px-8 sm:py-11">
+          <div className="grid items-start gap-6 rounded-3xl border border-[#edd0dc] bg-white p-5 shadow-sm sm:p-8 lg:grid-cols-[1fr_300px]">
+            <section aria-labelledby="quiz-result">
+              <h1 ref={heading} tabIndex={-1} id="quiz-result" className="font-display text-[30px] font-bold leading-tight focus:outline-none sm:text-4xl">{result.title}</h1>
+              <p className="mt-3 text-base leading-relaxed text-[#604858]">{result.tip}</p>
+
+              {featuredRecipe && (
+                <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-3">
+                  <img src={featuredRecipe.imageUrl} alt="" width={64} height={64} decoding="async" className="size-16 shrink-0 rounded-xl object-cover" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#8e194b]">Receita sugerida no app</p>
+                    <p className="mt-1 text-sm font-bold leading-snug">{featuredRecipe.title}</p>
+                    <p className="mt-1 text-xs text-[#604858]">{featuredRecipe.difficulty}</p>
+                  </div>
+                </div>
+              )}
+
+              <h2 className="mt-6 font-display text-xl font-bold">O que ajuda nesse caminho</h2>
+              <ul className="mt-3 space-y-2.5 text-sm text-[#604858] sm:text-base">
+                {result.features.map(feature => (
+                  <li key={feature} className="flex gap-2">
+                    <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#48634E]" />{feature}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-5 lg:hidden">
+                <img src={`/telas-app/${result.image}.webp`} alt="Tela da Crochela mostrando o recurso recomendado" width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
+              </div>
+              <div className="mt-5">
+                {demoRecipe ? <SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /> : recipeLoadFailed ? (
+                  <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">Tentar carregar a demonstração novamente</button>
+                ) : <p className="text-sm text-[#604858]" role="status">Preparando a receita de demonstração…</p>}
+              </div>
+              <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
+                <summary className="cursor-pointer font-semibold text-[#8e194b]">Ver o aplicativo funcionando em vídeo</summary>
+                <video controls playsInline preload="none" poster="/demonstracao/crochela.webp" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-[#35152e]" aria-label="Demonstração da Crochela">
+                  <source src="/demonstracao/crochela.mp4" type="video/mp4" />
+                  <a href="/demonstracao/crochela.mp4">Abrir demonstração</a>
+                </video>
+              </details>
+              <div className="mt-5 rounded-xl border border-[#edd0dc] bg-[#fff8fa] p-4">
+                <h2 className="font-bold">O que você recebe ao comprar</h2>
+                <p className="mt-1 text-sm leading-relaxed text-[#604858]">Acesso à Crochela com {recipes ? `${recipes.length} receitas` : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.</p>
+                <p className="mt-2 text-sm font-semibold text-[#8e194b]">Pagamento único · Sem mensalidade</p>
+              </div>
+              <a
+                href={funnelHref('/checkout')}
+                onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)}
+                className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
+              >
+                {price === null ? 'Comprar acesso à Crochela' : `Quero acesso por ${formatBRLFromCents(price)}`}
+                <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
+              </a>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
+                <LockKeyhole aria-hidden="true" className="size-4" />Pagamento único pelo Mercado Pago
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#8e194b]">
+                <a href={funnelHref('/#por-dentro')} className="py-2 underline">Ver o aplicativo por dentro</a>
+                <button type="button" onClick={restart} className="inline-flex cursor-pointer items-center gap-1 py-2">
+                  <RotateCcw aria-hidden="true" className="size-4" />Refazer o quiz
+                </button>
+              </div>
+            </section>
+            <img
+              src={`/telas-app/${result.image}.webp`}
+              alt="Tela da Crochela no celular mostrando o recurso recomendado"
+              width={480}
+              height={888}
+              loading="lazy"
+              decoding="async"
+              className="mx-auto hidden w-full max-w-[270px] rounded-2xl border border-[#edd0dc] lg:block"
+            />
+          </div>
+        </main>
+      )}
+
+      <footer className="mx-auto max-w-5xl px-4 pb-6 text-center sm:px-8">
+        <button type="button" onClick={onOpenPrivacy} className="min-h-11 cursor-pointer text-xs text-[#604858] underline underline-offset-2">
+          Preferências de privacidade
+        </button>
       </footer>
     </div>
   );
