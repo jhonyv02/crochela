@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowRight, Check, Gift, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Gift, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/hero_crochela_atelier_1795482932587.webp';
 import bagImage from '../assets/images/crochet_bag_tote_1795482934827.webp';
 import yarnImage from '../assets/images/crochet_baby_blanket_1795482935238.webp';
@@ -480,9 +480,19 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                   </div>
                 </div>
                 <div className="mt-4 grid gap-2">
-                  {quizGifts.map(({ title, tips }) => (
-                    <details key={title} className="rounded-xl border border-[#edd0dc] bg-white px-3 py-3">
-                      <summary className="cursor-pointer text-sm font-semibold text-[#8e194b]">Abrir presente · {title}</summary>
+                  {quizGifts.map(({ title, cover, tips }) => (
+                    <details key={title} className="group rounded-xl border border-[#edd0dc] bg-white px-3 py-2">
+                      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-[#b91d59] [&::-webkit-details-marker]:hidden">
+                        <img src={cover} alt="" width={84} height={84} loading="lazy" decoding="async" className="size-[68px] shrink-0 object-contain sm:size-[84px]" />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm font-bold leading-snug">{title}</span>
+                          <span className="mt-1 block text-xs font-semibold text-[#8e194b]">
+                            <span className="group-open:hidden">Abrir presente</span>
+                            <span className="hidden group-open:inline">Fechar presente</span>
+                          </span>
+                        </span>
+                        <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-[#8e194b] group-open:rotate-180" />
+                      </summary>
                       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#604858]">
                         {tips.map(tip => <li key={tip}>{tip}</li>)}
                       </ul>
