@@ -1,3 +1,4 @@
+import { STUDIO_ID, calculateStudio } from './studio.ts';
 import { EXTRAS } from './extras.ts';
 import { extraContent } from './extraContent.ts';
 import crypto from 'node:crypto';
@@ -238,6 +239,18 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
       bonuses: BONUS_PDFS.map(({ title, file, cover }) => ({ title, cover, downloadUrl: `/api/extras/bonus/${file}` })),
       extras: EXTRAS.filter(x=>req.authSession!.isAdmin || ids.has(x.id)).map(x=>({...x, entries: extraContent(x.id)})),
     });
+  });
+
+  router.post('/api/studio/calculate', requirePaidUser, (req: AuthenticatedRequest, res: Response) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const auth = req.authSession!;
+    const ownsStudio = auth.isAdmin || appStore.getActiveOrderIdsForUser(auth.user.id).some(id => {
+      const order = orderStore.getById(id);
+      return order?.accessGranted && order.extras.some(x => x.id === STUDIO_ID);
+    });
+    if (!ownsStudio) { res.status(403).json({error:'Crochela Studio não adquirido.'}); return; }
+    try { res.json(calculateStudio(req.body)); }
+    catch (error) { res.status(400).json({error: error instanceof Error ? error.message : 'Medidas inválidas.'}); }
   });
 
   router.get('/api/extras/bonus/:file', requirePaidUser, (req, res) => {
