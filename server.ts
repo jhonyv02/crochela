@@ -75,7 +75,24 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distDir, { index: false }));
+    // Versioned Vite files can stay cached; never cache HTML, API responses or service workers.
+    const assetsDir = path.join(distDir, 'assets');
+    const quizHero = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir).find(name =>
+      /^hero_crochela_atelier_1795482932587-[A-Za-z0-9_-]+\.webp$/.test(name)) : undefined;
+    app.use(express.static(distDir, {
+      index: false,
+      setHeaders(res, file) {
+        const relative = path.relative(distDir, file).split(path.sep).join('/');
+        if (/^assets\/.+-[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/.test(relative)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else if (/^(quiz-presentes|telas-app|demonstracao)\//.test(relative) &&
+                   /\.(webp|avif|png|jpe?g|svg)$/i.test(relative)) {
+          res.setHeader('Cache-Control', 'public, max-age=604800');
+        } else {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      },
+    }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api/')) {
         next();
@@ -83,6 +100,15 @@ async function startServer() {
       }
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {
+        res.setHeader('Cache-Control', 'no-cache');
+        if (/^\/quiz(?:-novo)?\/?$/.test(req.path) && quizHero) {
+          // Let the browser discover the LCP image directly in the HTML,
+          // before React and the rest of the quiz JavaScript execute.
+          const html = fs.readFileSync(indexFile, 'utf8');
+          const preload = '<link rel="preload" as="image" fetchpriority="high" href="/assets/' + encodeURIComponent(quizHero) + '">';
+          res.type('html').send(html.replace('</head>', preload + '\n</head>'));
+          return;
+        }
         res.sendFile(indexFile);
         return;
       }
