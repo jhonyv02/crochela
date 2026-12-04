@@ -78,8 +78,11 @@ async function startServer() {
     const distDir = path.resolve(process.cwd(), 'dist');
     // Versioned Vite files can stay cached; never cache HTML, API responses or service workers.
     const assetsDir = path.join(distDir, 'assets');
-    const quizHero = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir).find(name =>
-      /^hero_crochela_atelier_1795482932587-[A-Za-z0-9_-]+\.webp$/.test(name)) : undefined;
+    const assetFiles = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : [];
+    const originalHero = assetFiles.find(name =>
+      /^hero_crochela_atelier_1795482932587-[A-Za-z0-9_-]+\.webp$/.test(name));
+    const optimizedQuizHero = assetFiles.find(name =>
+      /^quiz-hero-640-[A-Za-z0-9_-]+\.webp$/.test(name));
     app.use(express.static(distDir, {
       index: false,
       setHeaders(res, file) {
@@ -103,6 +106,7 @@ async function startServer() {
       if (fs.existsSync(indexFile)) {
         res.setHeader('Cache-Control', 'no-cache');
         if (/^\/quiz(?:-novo)?\/?$/.test(req.path)) {
+          const quizHero = /^\/quiz\/?$/.test(req.path) ? (optimizedQuizHero ?? originalHero) : originalHero;
           // Let the browser discover the LCP image directly in the HTML,
           // before React and the rest of the quiz JavaScript execute.
           const html = fs.readFileSync(indexFile, 'utf8')
