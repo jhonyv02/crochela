@@ -178,12 +178,12 @@ function ButtonShine({ lightSurface = false, delay = 0 }: { lightSurface?: boole
   );
 }
 
-export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
-  const [step, setStep] = useState(-1);
+export function CrochelaQuizView({ onOpenPrivacy, initialStarted = false, initialSound = true }: { onOpenPrivacy: () => void; initialStarted?: boolean; initialSound?: boolean }) {
+  const [step, setStep] = useState(initialStarted ? 0 : -1);
   const [progress, setProgress] = useState(0);
   const [giftIndex, setGiftIndex] = useState<number | null>(null);
   const openedGifts = useRef(new Set<number>());
-  const [sound, setSound] = useState(true);
+  const [sound, setSound] = useState(initialSound);
   const audio = useRef<AudioContext | null>(null);
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [price, setPrice] = useState<number | null>(null);
@@ -191,7 +191,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [videoOpen, setVideoOpen] = useState(false);
-  const started = useRef(false);
+  const started = useRef(initialStarted);
   const completed = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const intro = step === -1;

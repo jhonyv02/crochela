@@ -1,3 +1,4 @@
+import { renderQuizShell } from './src/server/quizShell.ts';
 import crypto from 'node:crypto';
 import dotenv from 'dotenv';
 import fs from 'node:fs';
@@ -108,7 +109,15 @@ async function startServer() {
             .replaceAll('&family=JetBrains+Mono:wght@500;600;700', '')
             .replaceAll('Plus+Jakarta+Sans:wght@400;500;600;700', 'Plus+Jakarta+Sans:wght@400..700');
           const preload = '<link rel="preload" as="image" fetchpriority="high" href="/assets/' + encodeURIComponent(quizHero ?? '') + '">';
-          res.type('html').send(quizHero ? html.replace('</head>', preload + '\n</head>') : html);
+          let page = quizHero ? html.replace('</head>', preload + '\n</head>') : html;
+          if (/^\/quiz\/?$/.test(req.path) && quizHero) {
+            // No external font requests are needed for the first screen.
+            // The bootstrap restores the original typography when the quiz starts.
+            page = page.replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\s*/gi, '');
+            page = page.replace('<div id="root"></div>', '<div id="root">' +
+              renderQuizShell('/assets/' + encodeURIComponent(quizHero)) + '</div>');
+          }
+          res.type('html').send(page);
           return;
         }
         res.sendFile(indexFile);
