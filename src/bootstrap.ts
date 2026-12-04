@@ -69,6 +69,17 @@ if (route === '/quiz' && shell) {
     } catch {}
   }
 
+  function loadQuizFonts() {
+    if (document.getElementById('quiz-deferred-fonts')) return;
+    const link = document.createElement('link');
+    link.id = 'quiz-deferred-fonts';
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400..700&display=swap';
+    link.media = 'print';
+    link.onload = () => { link.media = 'all'; };
+    document.head.appendChild(link);
+  }
+
   async function launch(started: boolean) {
     if (launching) return;
     launching = true;
@@ -76,6 +87,7 @@ if (route === '/quiz' && shell) {
     status.hidden = false;
     status.textContent = 'Carregando…';
     if (started) playIntroSound();
+    loadQuizFonts();
     try {
       const app = await getApp();
       app.mount({ started, sound, privacy: !started });
