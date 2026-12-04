@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Gift, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/hero_crochela_atelier_1795482932587.webp';
 import bagImage from '../assets/images/crochet_bag_tote_1795482934827.webp';
 import yarnImage from '../assets/images/crochet_baby_blanket_1795482935238.webp';
@@ -20,6 +20,33 @@ type Choice = {
   points?: Partial<Record<Profile, number>>;
   categories?: RecipeCategory[];
 };
+
+const quizGifts = [
+  {
+    title: 'Paletas para sua próxima peça',
+    tips: [
+      'Bolsa natural: use cru na base, caramelo na alça e verde-oliva nos detalhes.',
+      'Peça de verão: use areia na base, coral em uma faixa e off-white no acabamento.',
+      'Decoração neutra: combine bege, terracota e creme. Coloque os fios lado a lado sob luz natural antes de começar.',
+    ],
+  },
+  {
+    title: 'Guia rápido de fios e agulhas',
+    tips: [
+      'Confira na receita o fio e a numeração da agulha. Ao trocar de marca, compare a espessura e a metragem por peso na etiqueta.',
+      'Para uma bolsa mais firme, experimente um fio de algodão encorpado. Para uma roupa com caimento, teste um fio mais leve e flexível.',
+      'Faça uma amostra com o ponto da receita. Se ela ficar menor que a medida indicada, teste uma agulha maior. Se ficar maior, teste uma menor.',
+    ],
+  },
+  {
+    title: 'SOS Crochê',
+    tips: [
+      'A peça está afinando? Conte os pontos no fim de cada carreira e use marcadores no primeiro e no último ponto para conferir as bordas.',
+      'A primeira carreira ficou apertada? Faça a correntinha inicial com uma agulha um pouco maior e volte para a agulha da receita na carreira seguinte.',
+      'Um círculo plano está formando ondas ou virando uma cuia? Confira a distribuição dos aumentos na receita. Ondas podem indicar pontos demais e uma cuia pode indicar aumentos insuficientes.',
+    ],
+  },
+];
 
 const questionImages = [
   { src: HERO_IMAGE, alt: 'Fios e agulhas em um ateliê de crochê' },
@@ -321,6 +348,28 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               <p className="mb-2 text-sm font-bold text-[#8e194b]">Nossa indicação para você é o aplicativo Crochela</p>
               <h1 ref={heading} tabIndex={-1} id="quiz-result" className="font-display text-[30px] font-bold leading-tight focus:outline-none sm:text-4xl">{result.title}</h1>
               <p className="mt-3 text-base leading-relaxed text-[#604858]">{result.tip}</p>
+
+              <section aria-labelledby="quiz-gifts" className="mt-5 rounded-2xl border border-[#edc8d8] bg-[#fff3f8] p-4">
+                <div className="flex items-center gap-3">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#f6dae7] text-[#8e194b]">
+                    <Gift aria-hidden="true" className="size-6" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-[#8e194b]">Conquista desbloqueada</p>
+                    <h2 id="quiz-gifts" className="font-display text-xl font-bold">Você ganhou 3 presentes!</h2>
+                  </div>
+                </div>
+                <div className="mt-4 grid gap-2">
+                  {quizGifts.map(({ title, tips }) => (
+                    <details key={title} className="rounded-xl border border-[#edd0dc] bg-white px-3 py-3">
+                      <summary className="cursor-pointer text-sm font-semibold text-[#8e194b]">Abrir presente · {title}</summary>
+                      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-[#604858]">
+                        {tips.map(tip => <li key={tip}>{tip}</li>)}
+                      </ul>
+                    </details>
+                  ))}
+                </div>
+              </section>
 
               <a
                 href={funnelHref('/checkout')}
