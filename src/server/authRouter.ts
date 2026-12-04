@@ -1,12 +1,19 @@
 import { EXTRAS } from './extras.ts';
 import { extraContent } from './extraContent.ts';
 import crypto from 'node:crypto';
+import path from 'node:path';
 import express, { type NextFunction, type Request, type Response, type Router } from 'express';
 import { normalizeEmail, type SessionLookupResult, type SqliteAppStore } from './appStore.ts';
 import type { OrderStore } from './orderStore.ts';
 
 export const USER_SESSION_COOKIE_NAME = 'crocheteca_user_sid';
 const BUYER_COOKIE_NAME = 'crocheteca_buyer_sid';
+const BONUS_PDFS = [
+  { title: 'Paletas para sua próxima peça', file: 'bonus-paletas-de-cores.pdf', cover: '/quiz-presentes/paletas.webp' },
+  { title: 'Guia rápido de fios e agulhas', file: 'bonus-guia-fios-e-agulhas.pdf', cover: '/quiz-presentes/fios-e-agulhas.webp' },
+  { title: 'SOS Crochê', file: 'bonus-sos-croche.pdf', cover: '/quiz-presentes/sos-croche.webp' },
+];
+const bonusDirectory = path.resolve(process.cwd(), 'private/bonus-pdfs');
 
 export interface AuthenticatedRequest extends Request {
   authSession?: SessionLookupResult;
@@ -227,7 +234,20 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
       const order = orderStore.getById(id);
       return order?.accessGranted ? order.extras.map(x=>x.id) : [];
     }));
-    res.json({ extras: EXTRAS.filter(x=>req.authSession!.isAdmin || ids.has(x.id)).map(x=>({...x, entries: extraContent(x.id)})) });
+    res.json({
+      bonuses: BONUS_PDFS.map(({ title, file, cover }) => ({ title, cover, downloadUrl: `/api/extras/bonus/${file}` })),
+      extras: EXTRAS.filter(x=>req.authSession!.isAdmin || ids.has(x.id)).map(x=>({...x, entries: extraContent(x.id)})),
+    });
+  });
+
+  router.get('/api/extras/bonus/:file', requirePaidUser, (req, res) => {
+    const bonus = BONUS_PDFS.find(item => item.file === req.params.file);
+    if (!bonus) {
+      res.sendStatus(404);
+      return;
+    }
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.download(path.join(bonusDirectory, bonus.file), bonus.file);
   });
 
   router.get('/api/auth/session', (req: Request, res: Response) => {

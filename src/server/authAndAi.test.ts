@@ -108,6 +108,8 @@ test('Auth & Sync bloqueia não autenticados (401) e usuários sem pagamento apr
   await withFullServer({}, async ({ baseUrl }) => {
     const unauthSync = await fetch(`${baseUrl}/api/app/sync`);
     assert.equal(unauthSync.status, 401);
+    const unauthBonus = await fetch(`${baseUrl}/api/extras/bonus/bonus-sos-croche.pdf`);
+    assert.equal(unauthBonus.status, 401);
 
     const unauthAi = await fetch(`${baseUrl}/api/ai/crochet-assistant`, {
       method: 'POST',
@@ -137,6 +139,8 @@ test('Auth & Sync bloqueia não autenticados (401) e usuários sem pagamento apr
       headers: { Cookie: cookie },
     });
     assert.equal(unpaidSync.status, 403);
+    const unpaidBonus = await fetch(`${baseUrl}/api/extras/bonus/bonus-sos-croche.pdf`, { headers: { Cookie: cookie } });
+    assert.equal(unpaidBonus.status, 403);
 
     const unpaidAi = await fetch(`${baseUrl}/api/ai/crochet-assistant`, {
       method: 'POST',
@@ -193,6 +197,20 @@ test('Compra aprovada libera cadastro, vínculo de pedido, recuperação por ema
     const regJson = (await regRes.json()) as { hasPaidAccess: boolean; entitlement: { externalReference: string } | null };
     assert.equal(regJson.hasPaidAccess, true);
     assert.equal(regJson.entitlement?.externalReference, orderData.order.externalReference);
+
+    const extras = await fetch(`${baseUrl}/api/extras`, { headers: { Cookie: cookie } });
+    assert.equal(extras.status, 200);
+    const { bonuses } = await extras.json() as { bonuses: { downloadUrl: string }[] };
+    assert.equal(bonuses.length, 3);
+    for (const { downloadUrl } of bonuses) {
+      const pdf = await fetch(baseUrl + downloadUrl, { headers: { Cookie: cookie } });
+      assert.equal(pdf.status, 200);
+      assert.equal(pdf.headers.get('content-type'), 'application/pdf');
+      assert.match(pdf.headers.get('content-disposition') ?? '', /^attachment;/);
+      assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString(), '%PDF-');
+    }
+    const missingBonus = await fetch(`${baseUrl}/api/extras/bonus/nao-existe.pdf`, { headers: { Cookie: cookie } });
+    assert.equal(missingBonus.status, 404);
 
     // 3. Round-trip em /api/app/sync
     const putRes = await fetch(`${baseUrl}/api/app/sync`, {
