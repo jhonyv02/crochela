@@ -101,12 +101,14 @@ async function startServer() {
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {
         res.setHeader('Cache-Control', 'no-cache');
-        if (/^\/quiz(?:-novo)?\/?$/.test(req.path) && quizHero) {
+        if (/^\/quiz(?:-novo)?\/?$/.test(req.path)) {
           // Let the browser discover the LCP image directly in the HTML,
           // before React and the rest of the quiz JavaScript execute.
-          const html = fs.readFileSync(indexFile, 'utf8');
-          const preload = '<link rel="preload" as="image" fetchpriority="high" href="/assets/' + encodeURIComponent(quizHero) + '">';
-          res.type('html').send(html.replace('</head>', preload + '\n</head>'));
+          const html = fs.readFileSync(indexFile, 'utf8')
+            .replaceAll('&family=JetBrains+Mono:wght@500;600;700', '')
+            .replaceAll('Plus+Jakarta+Sans:wght@400;500;600;700', 'Plus+Jakarta+Sans:wght@400..700');
+          const preload = '<link rel="preload" as="image" fetchpriority="high" href="/assets/' + encodeURIComponent(quizHero ?? '') + '">';
+          res.type('html').send(quizHero ? html.replace('</head>', preload + '\n</head>') : html);
           return;
         }
         res.sendFile(indexFile);
