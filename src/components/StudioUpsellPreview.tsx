@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Calculator, Ruler, Layers, ClipboardList, Scissors, Download, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Calculator, Ruler, Layers, ClipboardList, Download, Sparkles } from 'lucide-react';
 
 const tools = [
   { icon: Ruler, title: 'Receitas sob medida', detail: 'Estime a quantidade de pontos e carreiras para outras medidas.' },
@@ -65,13 +65,7 @@ export function StudioUpsellPreview({ onContinue }: { onContinue: () => void }) 
       <p className="text-xs uppercase tracking-widest font-bold text-[#8e4e43]">Prévia de teste · oferta opcional</p>
       <h2 className="text-2xl sm:text-4xl font-display font-bold leading-tight">Seu crochê, do seu jeito.<br/>Agora com medidas que fazem sentido.</h2>
       <p className="text-sm sm:text-base">Conheça o Crochela Studio: ferramentas para planejar suas peças antes de começar e organizar cada projeto.</p>
-      <div className="mx-auto max-w-sm rounded-3xl bg-[#efd6ca] p-5 shadow-sm">
-        <div className="rounded-2xl border-2 border-[#ab7766] bg-[#fff8ee] p-5 shadow-md">
-          <div className="flex justify-center"><Scissors size={32} className="text-[#9a6155]"/></div>
-          <p className="mt-2 text-xs uppercase tracking-widest font-bold">Crochela</p><h3 className="text-3xl font-display font-bold">Studio</h3><p className="text-sm">Crochê sob medida</p>
-          <div className="mt-4 grid grid-cols-2 gap-2 text-xs">{tools.map(t=><div key={t.title} className="rounded-lg bg-[#f4e6dd] p-2"><t.icon size={20} className="mx-auto mb-1 text-[#9a6155]"/>{t.title}</div>)}</div>
-        </div>
-      </div>
+      <img src="/studio/banner.png" alt="Mockup ilustrativo do Crochela Studio — Crochê Sob Medida" width={1920} height={700} className="w-full h-auto rounded-xl" />
       <div className="space-y-3 text-left">{tools.map(t=><div key={t.title} className="flex gap-3 items-start rounded-xl border border-[#ead9ce] bg-white p-3"><t.icon className="shrink-0 text-[#1B5E4A]" size={22}/><div><p className="font-bold">{t.title}</p><p className="text-sm text-[#62554b]">{t.detail}</p></div></div>)}</div>
       <p className="text-sm">Pagamento único · sem mensalidade</p>
       <p className="text-4xl font-bold text-[#1B5E4A]">R$ 19,90</p>
