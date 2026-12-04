@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Gift, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-import HERO_IMAGE from '../assets/images/hero_crochela_atelier_1795482932587.webp';
+import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
 import bagImage from '../assets/images/crochet_bag_tote_1795482934827.webp';
 import yarnImage from '../assets/images/crochet_baby_blanket_1795482935238.webp';
 import basketImage from '../assets/images/crochet_plant_basket_1795484519795.webp';
