@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
+import './index.css';
 import { MarketingTracking } from './tracking/MarketingTracking';
 import { trackMeta } from './tracking/browser';
 import { WifiOff } from 'lucide-react';
