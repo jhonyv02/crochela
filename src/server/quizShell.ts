@@ -3,6 +3,7 @@
 export function renderQuizShell(heroUrl: string): string {
   return `<div id="quiz-first-paint">
 <style>
+html,body{margin:0;padding:0}
 #quiz-first-paint{min-height:100vh;background:#fff8fa;color:#35152e;font-family:"Plus Jakarta Sans",system-ui,sans-serif;box-sizing:border-box}
 #quiz-first-paint *{box-sizing:border-box}
 #quiz-first-paint header{background:white;border-bottom:1px solid #edd0dc}
