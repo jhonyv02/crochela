@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Gift, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/hero_crochela_atelier_1795482932587.webp';
 import bagImage from '../assets/images/crochet_bag_tote_1795482934827.webp';
@@ -6,7 +6,7 @@ import yarnImage from '../assets/images/crochet_baby_blanket_1795482935238.webp'
 import basketImage from '../assets/images/crochet_plant_basket_1795484519795.webp';
 import coastersImage from '../assets/images/crochet_coaster_set_1795484518546.webp';
 import { trackMeta } from '../tracking/browser';
-import { SalesRecipeDemo } from './SalesRecipeDemo';
+const SalesRecipeDemo = lazy(() => import('./SalesRecipeDemo').then(m => ({ default: m.SalesRecipeDemo })));
 import { UTM_KEYS } from '../tracking/shared';
 import type { Recipe, RecipeCategory } from '../types/crochet';
 import type { PublicCheckoutConfig } from './MercadoPagoBrick';
@@ -190,6 +190,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
   const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [videoOpen, setVideoOpen] = useState(false);
   const started = useRef(false);
   const completed = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -207,10 +208,10 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   ) : [];
   const featuredRecipe = matchingRecipes.find(recipe => recipe.difficulty === 'Iniciante') ?? matchingRecipes[0];
   const demoRecipe = featuredRecipe ?? recipes?.[0];
-  const shouldLoadRecipes = step >= 2;
+  const shouldLoadRecipes = loading || showResult;
   const shouldLoadPrice = step >= 0;
 
-  // Load result-only content after the visitor has started answering, never on arrival.
+  // Fetch the large catalogue only when the result is imminent, never during early questions.
   useEffect(() => {
     if (!shouldLoadRecipes || recipes) return;
     let active = true;
@@ -246,6 +247,20 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
     const cover = new Image();
     cover.fetchPriority = 'low';
     cover.src = upcomingGift.cover;
+  }, [step]);
+
+  useEffect(() => {
+    if (step < 0 || step >= questions.length - 1) return;
+    const connection = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
+    if (connection?.saveData || /^(slow-)?2g$/.test(connection?.effectiveType ?? '')) return;
+    const next = questionImages[step + 1];
+    if (!next) return;
+    const timer = window.setTimeout(() => {
+      const image = new Image();
+      image.fetchPriority = 'low';
+      image.src = next.src;
+    }, 350);
+    return () => window.clearTimeout(timer);
   }, [step]);
 
   useEffect(() => () => { void audio.current?.close().catch(() => {}); }, []);
@@ -338,6 +353,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   function restart() {
     openedGifts.current.clear();
     setAnswers([]);
+    setVideoOpen(false);
     setStep(-1);
   }
 
@@ -459,7 +475,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               <ArrowLeft aria-hidden="true" className="size-4" />Voltar
             </button>
           </section>
-          <img src={photo.src} alt={photo.alt} width={448} height={540} decoding="async" className="order-first h-40 w-full rounded-3xl object-cover lg:order-last lg:h-full lg:max-h-[620px]" />
+          <img src={photo.src} alt={photo.alt} width={448} height={540} decoding="async" fetchPriority="auto" className="order-first h-40 w-full rounded-3xl object-cover lg:order-last lg:h-full lg:max-h-[620px]" />
         </main>
       ) : (
         <main className="mx-auto max-w-5xl px-4 py-7 sm:px-8 sm:py-11">
@@ -540,16 +556,16 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 <img src={`/telas-app/${result.image}.webp`} alt="Tela da Crochela mostrando o recurso recomendado" width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
               </div>
               <div className="mt-5">
-                {demoRecipe ? <SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /> : recipeLoadFailed ? (
+                {demoRecipe ? <Suspense fallback={<p className="text-sm text-[#604858]" role="status">Preparando a demonstração…</p>}><SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /></Suspense> : recipeLoadFailed ? (
                   <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">Tentar carregar a demonstração novamente</button>
                 ) : <p className="text-sm text-[#604858]" role="status">Preparando a receita de demonstração…</p>}
               </div>
-              <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
+              <details onToggle={e => setVideoOpen(e.currentTarget.open)} className="mt-4 rounded-xl border border-[#edd0dc] p-3">
                 <summary className="cursor-pointer font-semibold text-[#8e194b]">Ver o aplicativo funcionando em vídeo</summary>
-                <video controls playsInline preload="none" poster="/demonstracao/crochela.webp" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-[#35152e]" aria-label="Demonstração da Crochela">
+                {videoOpen && <video controls playsInline preload="none" poster="/demonstracao/crochela.webp" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-[#35152e]" aria-label="Demonstração da Crochela">
                   <source src="/demonstracao/crochela.mp4" type="video/mp4" />
                   <a href="/demonstracao/crochela.mp4">Abrir demonstração</a>
-                </video>
+                </video>}
               </details>
               <div className="mt-5 rounded-xl border border-[#edd0dc] bg-[#fff8fa] p-4">
                 <h2 className="font-bold">O que você recebe ao comprar</h2>
