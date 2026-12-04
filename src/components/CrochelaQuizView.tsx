@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Check, Gift, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/hero_crochela_atelier_1795482932587.webp';
 import bagImage from '../assets/images/crochet_bag_tote_1795482934827.webp';
@@ -47,6 +47,19 @@ const quizGifts = [
     ],
   },
 ];
+
+const giftSteps = [0, 2, 4];
+const confettiColors = ['#b91d59', '#eab308', '#338757', '#7b56bd', '#ec749f'];
+const confettiPieces = Array.from({ length: 28 }, (_, index) => {
+  const angle = index * 2.4;
+  const distance = 66 + (index % 6) * 19;
+  return {
+    backgroundColor: confettiColors[index % confettiColors.length],
+    '--confetti-x': `${Math.round(Math.cos(angle) * distance)}px`,
+    '--confetti-y': `${Math.round(Math.sin(angle) * distance)}px`,
+    '--confetti-spin': `${180 + index * 31}deg`,
+  } as CSSProperties;
+});
 
 const questionImages = [
   { src: HERO_IMAGE, alt: 'Fios e agulhas em um ateliê de crochê' },
@@ -154,6 +167,8 @@ function funnelHref(path: string) {
 export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   const [step, setStep] = useState(-1);
   const [progress, setProgress] = useState(0);
+  const [giftIndex, setGiftIndex] = useState<number | null>(null);
+  const openedGifts = useRef(new Set<number>());
   const [sound, setSound] = useState(true);
   const audio = useRef<AudioContext | null>(null);
   const [answers, setAnswers] = useState<Choice[]>([]);
@@ -169,6 +184,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   const showResult = step > questions.length;
   const question = questions[step];
   const photo = questionImages[step];
+  const activeGift = giftIndex === null ? null : quizGifts[giftIndex];
   const result = profiles[getProfile(answers)];
   const categories = answers[1]?.categories;
   const matchingRecipes = showResult && categories && recipes ? recipes.filter(recipe =>
@@ -208,7 +224,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
       heading.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [step]);
+  }, [step, giftIndex]);
 
   useEffect(() => () => { void audio.current?.close().catch(() => {}); }, []);
 
@@ -229,11 +245,25 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
     return () => window.clearInterval(timer);
   }, [loading]);
 
-  function playStepSound() {
+  function playStepSound(pop = false) {
     if (!sound || !window.AudioContext) return;
     try {
       const context = audio.current ??= new AudioContext();
       void context.resume().then(() => {
+        if (pop) {
+          const buffer = context.createBuffer(1, Math.round(context.sampleRate * 0.18), context.sampleRate);
+          const samples = buffer.getChannelData(0);
+          for (let i = 0; i < samples.length; i++) {
+            samples[i] = (Math.random() * 2 - 1) * Math.exp(-i / (samples.length * 0.14));
+          }
+          const burst = context.createBufferSource();
+          const gain = context.createGain();
+          burst.buffer = buffer;
+          gain.gain.value = 0.23;
+          burst.connect(gain).connect(context.destination);
+          burst.start();
+          return;
+        }
         const tone = context.createOscillator();
         const volume = context.createGain();
         const now = context.currentTime;
@@ -261,17 +291,30 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   }
 
   function select(choice: Choice) {
-    playStepSound();
+    const unlocked = giftSteps.indexOf(step);
+    const revealGift = unlocked !== -1 && !openedGifts.current.has(unlocked);
+    playStepSound(revealGift);
     setAnswers(previous => {
       const updated = [...previous];
       updated[step] = choice;
       return updated;
     });
+    if (revealGift) {
+      openedGifts.current.add(unlocked);
+      setGiftIndex(unlocked);
+      return;
+    }
+    nextQuestion();
+  }
+
+  function nextQuestion() {
+    setGiftIndex(null);
     if (step === questions.length - 1) setProgress(0);
     setStep(step + 1);
   }
 
   function restart() {
+    openedGifts.current.clear();
     setAnswers([]);
     setStep(-1);
   }
@@ -296,6 +339,41 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             <p className="mt-3 leading-relaxed text-[#604858]">Responda 5 perguntas rápidas e veja como a Crochela pode ajudar você na sua próxima peça.</p>
             <button type="button" onClick={start} className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">
               Começar o quiz <ArrowRight aria-hidden="true" className="size-5" />
+            </button>
+          </section>
+        </main>
+      ) : activeGift ? (
+        <main className="mx-auto max-w-lg px-4 py-7 sm:py-11">
+          <style>{`
+            @keyframes crochela-gift-pop {
+              0% { transform: scale(.55) rotate(-13deg); opacity: .4; }
+              55% { transform: scale(1.23) rotate(7deg); opacity: 1; }
+              100% { transform: scale(1) rotate(0); }
+            }
+            @keyframes crochela-confetti-burst {
+              0% { transform: translate(0, 0) scale(.4); opacity: 0; }
+              12% { opacity: 1; }
+              78% { opacity: .85; }
+              100% { transform: translate(var(--confetti-x), var(--confetti-y)) rotate(var(--confetti-spin)); opacity: 0; }
+            }
+          `}</style>
+          <section aria-labelledby="unlocked-gift-title" className="relative isolate overflow-hidden rounded-3xl border border-[#edc8d8] bg-white px-5 py-7 text-center shadow-sm sm:p-8">
+            <div className="relative mx-auto mb-5 grid size-20 place-items-center">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">
+                {confettiPieces.map((style, index) => (
+                  <span key={index} style={style} className="absolute left-1/2 top-1/2 h-2.5 w-1.5 rounded-[2px] opacity-0 animate-[crochela-confetti-burst_950ms_ease-out_both]" />
+                ))}
+              </div>
+              <span className="relative grid size-20 place-items-center rounded-3xl bg-[#f6dae7] text-[#a71951] motion-safe:animate-[crochela-gift-pop_520ms_ease-out_both]">
+                <Gift aria-hidden="true" className="size-11" />
+              </span>
+            </div>
+            <p className="text-sm font-bold text-[#8e194b]">Conquista desbloqueada · Presente {(giftIndex ?? 0) + 1} de {quizGifts.length}</p>
+            <h1 ref={heading} tabIndex={-1} id="unlocked-gift-title" className="mt-2 font-display text-2xl font-bold focus:outline-none">{activeGift.title}</h1>
+            <p className="mt-3 text-sm text-[#604858]">Este presente fica disponível no seu resultado.</p>
+            <button type="button" onClick={nextQuestion} className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">
+              {step === questions.length - 1 ? 'Ver minha indicação' : 'Continuar o quiz'}
+              <ArrowRight aria-hidden="true" className="size-5" />
             </button>
           </section>
         </main>
