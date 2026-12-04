@@ -43,7 +43,47 @@ if (route === '/quiz' && shell) {
   home.href = target.pathname + target.search;
   retryRevocation();
   captureAttribution();
-  trackMeta('PageView');
+  // Let the critical image finish and allow the first paint before starting
+  // the heavy third-party SDK. Bound the delay and never wait for quiz answers.
+  let pageViewQueued = false;
+  let idleHandle: number | undefined;
+  const idleWindow = window as Window & {
+    requestIdleCallback?: (callback: () => void, options: { timeout: number }) => number;
+    cancelIdleCallback?: (handle: number) => void;
+  };
+  const hero = shell.querySelector<HTMLImageElement>('main img');
+  const deadline = window.setTimeout(sendInitialPageView, 1400);
+  function sendInitialPageView() {
+    if (pageViewQueued) return;
+    pageViewQueued = true;
+    window.clearTimeout(deadline);
+    if (idleHandle !== undefined) idleWindow.cancelIdleCallback?.(idleHandle);
+    trackMeta('PageView');
+  }
+  function afterHero() {
+    if (pageViewQueued) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (pageViewQueued) return;
+        if (idleWindow.requestIdleCallback) {
+          idleHandle = idleWindow.requestIdleCallback(sendInitialPageView, { timeout: 600 });
+        } else {
+          window.setTimeout(sendInitialPageView, 0);
+        }
+      });
+    });
+  }
+  if (!hero || hero.complete) afterHero();
+  else {
+    hero.addEventListener('load', afterHero, { once: true });
+    hero.addEventListener('error', afterHero, { once: true });
+  }
+  // A quick visitor who starts or navigates should not wait for the timer.
+  start.addEventListener('pointerdown', sendInitialPageView, { once: true });
+  home.addEventListener('click', sendInitialPageView, { once: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') sendInitialPageView();
+  });
 
   soundButton.onclick = () => {
     sound = !sound;
@@ -86,7 +126,7 @@ if (route === '/quiz' && shell) {
     start.disabled = privacy.disabled = true;
     status.hidden = false;
     status.textContent = 'Carregando…';
-    if (started) playIntroSound();
+    if (started) { sendInitialPageView(); playIntroSound(); }
     loadQuizFonts();
     try {
       const app = await getApp();
