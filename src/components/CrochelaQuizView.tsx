@@ -449,14 +449,23 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 </div>
               </section>
 
+              <style>{`
+                @keyframes crochela-checkout-shine {
+                  0%, 12% { transform: translateX(-150%) skewX(-20deg); }
+                  62%, 100% { transform: translateX(460%) skewX(-20deg); }
+                }
+              `}</style>
               <a
                 href={funnelHref('/checkout')}
                 onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)}
                 className="relative mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
               >
                 <span aria-hidden="true" className="pointer-events-none absolute -inset-1 rounded-[14px] shadow-[0_0_16px_rgba(185,29,89,0.55)] motion-safe:animate-pulse" />
-                {price === null ? 'Comprar acesso à Crochela' : `Quero acesso por ${formatBRLFromCents(price)}`}
-                <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden rounded-xl motion-safe:block">
+                  <span className="absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/40 to-transparent animate-[crochela-checkout-shine_2.8s_ease-in-out_infinite]" />
+                </span>
+                <span className="relative">{price === null ? 'Comprar acesso à Crochela' : `Quero acesso por ${formatBRLFromCents(price)}`}</span>
+                <ArrowRight aria-hidden="true" className="relative size-5 shrink-0" />
               </a>
 
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
