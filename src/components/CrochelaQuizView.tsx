@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/hero_crochela_atelier_1795482932587.webp';
+import bagImage from '../assets/images/crochet_bag_tote_1795482934827.webp';
+import yarnImage from '../assets/images/crochet_baby_blanket_1795482935238.webp';
+import basketImage from '../assets/images/crochet_plant_basket_1795484519795.webp';
+import coastersImage from '../assets/images/crochet_coaster_set_1795484518546.webp';
 import { trackMeta } from '../tracking/browser';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
 import { UTM_KEYS } from '../tracking/shared';
@@ -16,6 +20,14 @@ type Choice = {
   points?: Partial<Record<Profile, number>>;
   categories?: RecipeCategory[];
 };
+
+const questionImages = [
+  { src: HERO_IMAGE, alt: 'Fios e agulhas em um ateliê de crochê' },
+  { src: bagImage, alt: 'Bolsa confeccionada em crochê' },
+  { src: yarnImage, alt: 'Manta confeccionada em crochê' },
+  { src: basketImage, alt: 'Cesto feito em crochê' },
+  { src: coastersImage, alt: 'Porta-copos feitos em crochê' },
+];
 
 const questions: { title: string; choices: Choice[] }[] = [
   {
@@ -113,7 +125,10 @@ function funnelHref(path: string) {
 }
 
 export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(-1);
+  const [progress, setProgress] = useState(0);
+  const [sound, setSound] = useState(true);
+  const audio = useRef<AudioContext | null>(null);
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [price, setPrice] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
@@ -122,18 +137,21 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   const started = useRef(false);
   const completed = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const intro = step === -1;
+  const loading = step === questions.length;
+  const showResult = step > questions.length;
   const question = questions[step];
+  const photo = questionImages[step];
   const result = profiles[getProfile(answers)];
   const categories = answers[1]?.categories;
-  const matchingRecipes = !question && categories && recipes ? recipes.filter(recipe =>
+  const matchingRecipes = showResult && categories && recipes ? recipes.filter(recipe =>
     categories.includes(recipe.category) ||
     (categories.includes('Bolsas') && recipe.title.startsWith('Bolsa '))
   ) : [];
   const featuredRecipe = matchingRecipes.find(recipe => recipe.difficulty === 'Iniciante') ?? matchingRecipes[0];
   const demoRecipe = featuredRecipe ?? recipes?.[0];
   const shouldLoadRecipes = step >= 2;
-  const showResult = !question;
-  const shouldLoadPrice = step > 0;
+  const shouldLoadPrice = step >= 0;
 
   // Load result-only content after the visitor has started answering, never on arrival.
   useEffect(() => {
@@ -165,37 +183,105 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
     }
   }, [step]);
 
-  function select(choice: Choice) {
+  useEffect(() => () => { void audio.current?.close().catch(() => {}); }, []);
+
+  useEffect(() => {
+    if (!loading) return;
+    const start = performance.now();
+    const timer = window.setInterval(() => {
+      const value = Math.min(100, Math.round((performance.now() - start) / 1100 * 100));
+      setProgress(value);
+      if (value < 100) return;
+      window.clearInterval(timer);
+      if (!completed.current) {
+        completed.current = true;
+        trackMeta('QuizComplete', {}, undefined, true);
+      }
+      setStep(questions.length + 1);
+    }, 75);
+    return () => window.clearInterval(timer);
+  }, [loading]);
+
+  function playStepSound() {
+    if (!sound || !window.AudioContext) return;
+    try {
+      const context = audio.current ??= new AudioContext();
+      void context.resume().then(() => {
+        const tone = context.createOscillator();
+        const volume = context.createGain();
+        const now = context.currentTime;
+        tone.frequency.setValueAtTime(550, now);
+        tone.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+        volume.gain.setValueAtTime(0.0001, now);
+        volume.gain.exponentialRampToValueAtTime(0.08, now + 0.015);
+        volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        tone.connect(volume).connect(context.destination);
+        tone.start(now);
+        tone.stop(now + 0.15);
+      }).catch(() => {});
+    } catch {
+      // The quiz also works on browsers without audio playback.
+    }
+  }
+
+  function start() {
+    playStepSound();
     if (!started.current) {
       started.current = true;
       trackMeta('QuizStart', {}, undefined, true);
     }
+    setStep(0);
+  }
+
+  function select(choice: Choice) {
+    playStepSound();
     setAnswers(previous => {
       const updated = [...previous];
       updated[step] = choice;
       return updated;
     });
-    if (step === questions.length - 1 && !completed.current) {
-      completed.current = true;
-      trackMeta('QuizComplete', {}, undefined, true);
-    }
+    if (step === questions.length - 1) setProgress(0);
     setStep(step + 1);
   }
 
   function restart() {
     setAnswers([]);
-    setStep(0);
+    setStep(-1);
   }
 
   return (
     <div className="min-h-screen bg-[#fff8fa] text-[#35152e]">
       <header className="border-b border-[#edd0dc] bg-white">
-        <div className="mx-auto flex h-14 max-w-5xl items-center px-4 sm:px-8">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-8">
           <a href={funnelHref('/')} className="font-display text-xl font-bold text-[#a71951]">Crochela</a>
+          <button type="button" aria-pressed={sound} onClick={() => setSound(value => !value)} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#8e194b] hover:bg-[#fff0f5]">
+            {sound ? <Volume2 aria-hidden="true" className="size-4" /> : <VolumeX aria-hidden="true" className="size-4" />}
+            Som do quiz
+          </button>
         </div>
       </header>
 
-      {question ? (
+      {intro ? (
+        <main className="mx-auto max-w-lg px-4 py-7 sm:py-11">
+          <section className="rounded-3xl border border-[#edd0dc] bg-white p-5 text-center shadow-sm sm:p-7">
+            <img src={HERO_IMAGE} alt="Fios e peças de crochê em um ateliê" width={448} height={240} fetchPriority="high" decoding="async" className="aspect-[2/1] w-full rounded-2xl object-cover" />
+            <h1 ref={heading} tabIndex={-1} className="mt-5 font-display text-3xl font-bold leading-tight focus:outline-none">Descubra seu próximo passo no crochê</h1>
+            <p className="mt-3 leading-relaxed text-[#604858]">Responda 5 perguntas rápidas e veja como a Crochela pode ajudar você na sua próxima peça.</p>
+            <button type="button" onClick={start} className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">
+              Começar o quiz <ArrowRight aria-hidden="true" className="size-5" />
+            </button>
+          </section>
+        </main>
+      ) : loading ? (
+        <main className="mx-auto flex min-h-[60svh] max-w-lg flex-col justify-center px-4 py-7">
+          <div className="mb-2 flex items-center justify-between text-sm font-bold text-[#8e194b]">
+            <h1 ref={heading} tabIndex={-1} className="focus:outline-none">Carregando...</h1>
+            <span aria-hidden="true">{progress}%</span>
+          </div>
+          <progress aria-label="Preparando sua indicação" max={100} value={progress} className="h-3 w-full overflow-hidden rounded-full bg-[#f8e4ed] [&::-moz-progress-bar]:bg-[#b91d59] [&::-webkit-progress-bar]:bg-[#f8e4ed] [&::-webkit-progress-value]:bg-[#b91d59]" />
+          <p className="mt-3 text-center text-[#604858]">Estamos preparando sua indicação.</p>
+        </main>
+      ) : question ? (
         <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 sm:px-8 sm:py-11 lg:grid-cols-[1.2fr_0.8fr]">
           <section className="min-w-0 rounded-3xl border border-[#edd0dc] bg-white px-5 py-6 shadow-sm sm:p-8" aria-labelledby="quiz-intro">
             <h1 id="quiz-intro" className="font-display text-[28px] font-bold leading-tight sm:text-4xl">Seu próximo passo no crochê</h1>
@@ -222,23 +308,33 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 </button>
               ))}
             </div>
-            {step > 0 && (
-              <button type="button" onClick={() => setStep(step - 1)} className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-[#8e194b]">
-                <ArrowLeft aria-hidden="true" className="size-4" />Voltar
-              </button>
-            )}
+            <button type="button" onClick={() => setStep(step - 1)} className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-[#8e194b]">
+              <ArrowLeft aria-hidden="true" className="size-4" />Voltar
+            </button>
           </section>
-          <picture className="hidden h-full max-h-[620px] min-h-0 w-full lg:block">
-            <source media="(min-width: 1024px)" srcSet={HERO_IMAGE} />
-            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Fios, agulhas e peças de crochê em um ateliê" loading="lazy" decoding="async" className="h-full max-h-[620px] min-h-0 w-full rounded-3xl object-cover" />
-          </picture>
+          <img src={photo.src} alt={photo.alt} width={448} height={540} decoding="async" className="order-first h-40 w-full rounded-3xl object-cover lg:order-last lg:h-full lg:max-h-[620px]" />
         </main>
       ) : (
         <main className="mx-auto max-w-5xl px-4 py-7 sm:px-8 sm:py-11">
           <div className="grid items-start gap-6 rounded-3xl border border-[#edd0dc] bg-white p-5 shadow-sm sm:p-8 lg:grid-cols-[1fr_300px]">
             <section aria-labelledby="quiz-result">
+              <p className="mb-2 text-sm font-bold text-[#8e194b]">Nossa indicação para você é o aplicativo Crochela</p>
               <h1 ref={heading} tabIndex={-1} id="quiz-result" className="font-display text-[30px] font-bold leading-tight focus:outline-none sm:text-4xl">{result.title}</h1>
               <p className="mt-3 text-base leading-relaxed text-[#604858]">{result.tip}</p>
+
+              <a
+                href={funnelHref('/checkout')}
+                onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)}
+                className="relative mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
+              >
+                <span aria-hidden="true" className="pointer-events-none absolute -inset-1 rounded-[14px] shadow-[0_0_16px_rgba(185,29,89,0.55)] motion-safe:animate-pulse" />
+                {price === null ? 'Comprar acesso à Crochela' : `Quero acesso por ${formatBRLFromCents(price)}`}
+                <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
+              </a>
+
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
+                <LockKeyhole aria-hidden="true" className="size-4" />Pagamento único pelo Mercado Pago
+              </p>
 
               {featuredRecipe && (
                 <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-3">
@@ -280,17 +376,6 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 <p className="mt-1 text-sm leading-relaxed text-[#604858]">Acesso à Crochela com {recipes ? `${recipes.length} receitas` : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.</p>
                 <p className="mt-2 text-sm font-semibold text-[#8e194b]">Pagamento único · Sem mensalidade</p>
               </div>
-              <a
-                href={funnelHref('/checkout')}
-                onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)}
-                className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
-              >
-                {price === null ? 'Comprar acesso à Crochela' : `Quero acesso por ${formatBRLFromCents(price)}`}
-                <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-              </a>
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
-                <LockKeyhole aria-hidden="true" className="size-4" />Pagamento único pelo Mercado Pago
-              </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#8e194b]">
                 <a href={funnelHref('/#por-dentro')} className="py-2 underline">Ver o aplicativo por dentro</a>
                 <button type="button" onClick={restart} className="inline-flex cursor-pointer items-center gap-1 py-2">
