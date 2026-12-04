@@ -164,6 +164,17 @@ function funnelHref(path: string) {
   return target.pathname + target.search + target.hash;
 }
 
+function ButtonShine({ lightSurface = false, delay = 0 }: { lightSurface?: boolean; delay?: number }) {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden rounded-xl motion-safe:block">
+      <span
+        style={{ animationDelay: `${delay}ms` }}
+        className={`absolute inset-y-0 left-0 w-1/3 -translate-x-[150%] bg-linear-to-r from-transparent to-transparent animate-[crochela-checkout-shine_2.8s_ease-in-out_infinite] ${lightSurface ? 'via-[#eaa3c0]/45' : 'via-white/40'}`}
+      />
+    </span>
+  );
+}
+
 export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   const [step, setStep] = useState(-1);
   const [progress, setProgress] = useState(0);
@@ -321,6 +332,12 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
 
   return (
     <div className="min-h-screen bg-[#fff8fa] text-[#35152e]">
+      <style>{`
+        @keyframes crochela-checkout-shine {
+          0%, 12% { transform: translateX(-150%) skewX(-20deg); }
+          62%, 100% { transform: translateX(460%) skewX(-20deg); }
+        }
+      `}</style>
       <header className="border-b border-[#edd0dc] bg-white">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-8">
           <a href={funnelHref('/')} className="font-display text-xl font-bold text-[#a71951]">Crochela</a>
@@ -337,8 +354,9 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             <img src={HERO_IMAGE} alt="Fios e peças de crochê em um ateliê" width={448} height={240} fetchPriority="high" decoding="async" className="aspect-[2/1] w-full rounded-2xl object-cover" />
             <h1 ref={heading} tabIndex={-1} className="mt-5 font-display text-3xl font-bold leading-tight focus:outline-none">Descubra seu próximo passo no crochê</h1>
             <p className="mt-3 leading-relaxed text-[#604858]">Responda 5 perguntas rápidas e veja como a Crochela pode ajudar você na sua próxima peça.</p>
-            <button type="button" onClick={start} className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">
-              Começar o quiz <ArrowRight aria-hidden="true" className="size-5" />
+            <button type="button" onClick={start} className="relative mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">
+              <ButtonShine />
+              <span className="relative">Começar o quiz</span><ArrowRight aria-hidden="true" className="relative size-5" />
             </button>
           </section>
         </main>
@@ -371,9 +389,10 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             <p className="text-sm font-bold text-[#8e194b]">Conquista desbloqueada · Presente {(giftIndex ?? 0) + 1} de {quizGifts.length}</p>
             <h1 ref={heading} tabIndex={-1} id="unlocked-gift-title" className="mt-2 font-display text-2xl font-bold focus:outline-none">{activeGift.title}</h1>
             <p className="mt-3 text-sm text-[#604858]">Este presente fica disponível no seu resultado.</p>
-            <button type="button" onClick={nextQuestion} className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">
-              {step === questions.length - 1 ? 'Ver minha indicação' : 'Continuar o quiz'}
-              <ArrowRight aria-hidden="true" className="size-5" />
+            <button type="button" onClick={nextQuestion} className="relative mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">
+              <ButtonShine />
+              <span className="relative">{step === questions.length - 1 ? 'Ver minha indicação' : 'Continuar o quiz'}</span>
+              <ArrowRight aria-hidden="true" className="relative size-5" />
             </button>
           </section>
         </main>
@@ -402,14 +421,15 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             </div>
             <h2 ref={heading} tabIndex={-1} id="quiz-question" className="font-display text-xl font-bold leading-snug focus:outline-none sm:text-2xl">{question.title}</h2>
             <div className="mt-4 grid gap-2.5" role="group" aria-labelledby="quiz-question">
-              {question.choices.map(choice => (
+              {question.choices.map((choice, index) => (
                 <button
                   key={choice.label}
                   type="button"
                   onClick={() => select(choice)}
-                  className="flex min-h-[52px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#e8ccd9] bg-[#fffafd] px-4 py-3 text-left text-sm font-semibold text-[#51354a] hover:border-[#b91d59] hover:bg-[#fce9f0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b91d59] sm:text-base"
+                  className="relative flex min-h-[52px] cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#e8ccd9] bg-[#fffafd] px-4 py-3 text-left text-sm font-semibold text-[#51354a] hover:border-[#b91d59] hover:bg-[#fce9f0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b91d59] sm:text-base"
                 >
-                  {choice.label}<ArrowRight aria-hidden="true" className="size-4 shrink-0 text-[#a71951]" />
+                  <ButtonShine lightSurface delay={index * 180} />
+                  <span className="relative">{choice.label}</span><ArrowRight aria-hidden="true" className="relative size-4 shrink-0 text-[#a71951]" />
                 </button>
               ))}
             </div>
@@ -449,21 +469,13 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 </div>
               </section>
 
-              <style>{`
-                @keyframes crochela-checkout-shine {
-                  0%, 12% { transform: translateX(-150%) skewX(-20deg); }
-                  62%, 100% { transform: translateX(460%) skewX(-20deg); }
-                }
-              `}</style>
               <a
                 href={funnelHref('/checkout')}
                 onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)}
                 className="relative mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
               >
                 <span aria-hidden="true" className="pointer-events-none absolute -inset-1 rounded-[14px] shadow-[0_0_16px_rgba(185,29,89,0.55)] motion-safe:animate-pulse" />
-                <span aria-hidden="true" className="pointer-events-none absolute inset-0 hidden overflow-hidden rounded-xl motion-safe:block">
-                  <span className="absolute inset-y-0 left-0 w-1/3 bg-linear-to-r from-transparent via-white/40 to-transparent animate-[crochela-checkout-shine_2.8s_ease-in-out_infinite]" />
-                </span>
+                <ButtonShine />
                 <span className="relative">{price === null ? 'Comprar acesso à Crochela' : `Quero acesso por ${formatBRLFromCents(price)}`}</span>
                 <ArrowRight aria-hidden="true" className="relative size-5 shrink-0" />
               </a>
