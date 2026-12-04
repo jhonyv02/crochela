@@ -2,7 +2,7 @@ import { useState, type ComponentType } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CrochelaQuizView } from './components/CrochelaQuizView';
 import { MarketingTracking } from './tracking/MarketingTracking';
-import './index.css';
+import './quiz.css';
 
 type QuizProps = { onOpenPrivacy: () => void };
 
