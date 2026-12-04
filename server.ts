@@ -111,6 +111,9 @@ async function startServer() {
           const preload = '<link rel="preload" as="image" fetchpriority="high" href="/assets/' + encodeURIComponent(quizHero ?? '') + '">';
           let page = quizHero ? html.replace('</head>', preload + '\n</head>') : html;
           if (/^\/quiz\/?$/.test(req.path) && quizHero) {
+            // No external font requests are needed for the first screen.
+            // The bootstrap restores the original typography when the quiz starts.
+            page = page.replace(/<link\b[^>]*\bhref="https:\/\/fonts\.(?:googleapis|gstatic)\.com[^"]*"[^>]*>\s*/gi, '');
             page = page.replace('<div id="root"></div>', '<div id="root">' +
               renderQuizShell('/assets/' + encodeURIComponent(quizHero)) + '</div>');
           }
