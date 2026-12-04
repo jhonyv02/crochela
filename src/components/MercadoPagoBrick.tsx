@@ -1,3 +1,4 @@
+import { StudioUpsellPreview } from './StudioUpsellPreview';
 import {checkoutAttribution,trackMeta,trackPurchase} from '../tracking/browser';
 import {commerceData,paymentInfoEventId,purchaseEventId} from '../tracking/shared';
 import { HERO_IMAGE } from '../data/recipes';
@@ -211,6 +212,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
   const [claimBusy, setClaimBusy] = useState(false);
   const [claimError, setClaimError] = useState<string | null>(null);
   const [claimDone, setClaimDone] = useState(false);
+  const [studioDismissedOrderId, setStudioDismissedOrderId] = useState<string | null>(null);
 
   const controllerRef = useRef<MercadoPagoBrickController | null>(null);
 
@@ -547,6 +549,13 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
   }
 
   // Pedido criado: exibe estados explícitos vindos do backend
+  if (order?.environment === 'sandbox' && order.status === 'aprovado' && order.accessGranted && studioDismissedOrderId !== order.orderId && !claimDone) {
+    return <div className="space-y-3">
+      <p className="text-xs text-center text-[#575D59]">Pedido de teste: {order.externalReference}</p>
+      <StudioUpsellPreview onContinue={() => setStudioDismissedOrderId(order.orderId)} />
+    </div>;
+  }
+
   if (order) {
     const formattedAmount = formatBRLFromCents(order.amountCents);
     const expiresLabel = formatExpiration(order.pix?.expiresAt ?? null);
