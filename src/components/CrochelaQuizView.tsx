@@ -24,6 +24,7 @@ type Choice = {
 const quizGifts = [
   {
     title: 'Paletas para sua próxima peça',
+    cover: '/quiz-presentes/paletas.webp',
     tips: [
       'Bolsa natural: use cru na base, caramelo na alça e verde-oliva nos detalhes.',
       'Peça de verão: use areia na base, coral em uma faixa e off-white no acabamento.',
@@ -32,6 +33,7 @@ const quizGifts = [
   },
   {
     title: 'Guia rápido de fios e agulhas',
+    cover: '/quiz-presentes/fios-e-agulhas.webp',
     tips: [
       'Confira na receita o fio e a numeração da agulha. Ao trocar de marca, compare a espessura e a metragem por peso na etiqueta.',
       'Para uma bolsa mais firme, experimente um fio de algodão encorpado. Para uma roupa com caimento, teste um fio mais leve e flexível.',
@@ -40,6 +42,7 @@ const quizGifts = [
   },
   {
     title: 'SOS Crochê',
+    cover: '/quiz-presentes/sos-croche.webp',
     tips: [
       'A peça está afinando? Conte os pontos no fim de cada carreira e use marcadores no primeiro e no último ponto para conferir as bordas.',
       'A primeira carreira ficou apertada? Faça a correntinha inicial com uma agulha um pouco maior e volte para a agulha da receita na carreira seguinte.',
@@ -237,6 +240,14 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
     }
   }, [step, giftIndex]);
 
+  useEffect(() => {
+    const upcomingGift = quizGifts[giftSteps.indexOf(step)];
+    if (!upcomingGift) return;
+    const cover = new Image();
+    cover.fetchPriority = 'low';
+    cover.src = upcomingGift.cover;
+  }, [step]);
+
   useEffect(() => () => { void audio.current?.close().catch(() => {}); }, []);
 
   useEffect(() => {
@@ -368,6 +379,10 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               55% { transform: scale(1.23) rotate(7deg); opacity: 1; }
               100% { transform: scale(1) rotate(0); }
             }
+            @keyframes crochela-gift-float {
+              0%, 100% { transform: translateY(0); }
+              50% { transform: translateY(-6px); }
+            }
             @keyframes crochela-confetti-burst {
               0% { transform: translate(0, 0) scale(.4); opacity: 0; }
               12% { opacity: 1; }
@@ -376,22 +391,29 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             }
           `}</style>
           <section aria-labelledby="unlocked-gift-title" className="relative isolate overflow-hidden rounded-3xl border border-[#edc8d8] bg-white px-5 py-7 text-center shadow-sm sm:p-8">
-            <div className="relative mx-auto mb-5 grid size-20 place-items-center">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-0 motion-reduce:hidden">
+            <div className="relative mx-auto mb-5 aspect-square w-[min(68vw,16rem)]">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 motion-reduce:hidden">
                 {confettiPieces.map((style, index) => (
                   <span key={index} style={style} className="absolute left-1/2 top-1/2 h-2.5 w-1.5 rounded-[2px] opacity-0 animate-[crochela-confetti-burst_950ms_ease-out_both]" />
                 ))}
               </div>
-              <span className="relative grid size-20 place-items-center rounded-3xl bg-[#f6dae7] text-[#a71951] motion-safe:animate-[crochela-gift-pop_520ms_ease-out_both]">
-                <Gift aria-hidden="true" className="size-11" />
-              </span>
+              <div className="relative h-full motion-safe:animate-[crochela-gift-pop_520ms_ease-out_both]">
+                <img
+                  src={activeGift.cover}
+                  alt=""
+                  width={560}
+                  height={560}
+                  decoding="async"
+                  className="h-full w-full object-contain motion-safe:animate-[crochela-gift-float_2s_ease-in-out_520ms_2]"
+                />
+              </div>
             </div>
             <p className="text-sm font-bold text-[#8e194b]">Conquista desbloqueada · Presente {(giftIndex ?? 0) + 1} de {quizGifts.length}</p>
             <h1 ref={heading} tabIndex={-1} id="unlocked-gift-title" className="mt-2 font-display text-2xl font-bold focus:outline-none">{activeGift.title}</h1>
             <p className="mt-3 text-sm text-[#604858]">Este presente fica disponível no seu resultado.</p>
             <button type="button" onClick={nextQuestion} className="relative mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">
               <ButtonShine />
-              <span className="relative">{step === questions.length - 1 ? 'Ver minha indicação' : 'Continuar o quiz'}</span>
+              <span className="relative">Pegar meu presente e continuar o quiz</span>
               <ArrowRight aria-hidden="true" className="relative size-5" />
             </button>
           </section>
