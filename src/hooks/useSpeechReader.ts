@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const VOICE_KEY = 'crochela_speech_voice_v2';
+const VOICE_KEY = 'crochela_speech_voice_v3';
+let neuralUnavailableUntil = 0;
 const brazilian = (voice: SpeechSynthesisVoice) => /^pt[-_]br$/i.test(voice.lang);
 const naturalVoice = (voice: SpeechSynthesisVoice) =>
   /natural|neural|premium|enhanced|aprimorad[ao]|alta qualidade/i.test(voice.name);
@@ -82,6 +83,8 @@ export function useSpeechReader() {
   const session = useRef(0);
   const currentId = useRef<string | null>(null);
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const fetchRef = useRef<AbortController | null>(null);
   const clearTimer = useCallback(() => {
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = null;
@@ -91,6 +94,11 @@ export function useSpeechReader() {
     session.current++;
     clearTimer();
     currentId.current = null;
+    fetchRef.current?.abort();
+    fetchRef.current = null;
+    const context = audioContextRef.current;
+    audioContextRef.current = null;
+    if (context) void context.close().catch(() => {});
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch {}
     }
@@ -115,14 +123,12 @@ export function useSpeechReader() {
     if (currentId.current === id) { stop(); return; }
     stop();
     clearVoiceNotice();
-    if (typeof window === 'undefined' || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
-      setVoiceUnavailableNotice('A leitura em voz alta não está disponível neste navegador. Tente o Chrome, Edge ou Safari.');
-      return;
-    }
-    const synth = window.speechSynthesis;
+    if (typeof window === 'undefined') return;
+    const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
     const voiceList = availableVoices();
     const selected = voiceList.find(v => v.voiceURI === voiceId) ?? voiceList[0];
-    const chunks = splitSpeech(normalizeCrochetSpeech(text));
+    const normalized = normalizeCrochetSpeech(text);
+    const chunks = splitSpeech(normalized);
     if (!chunks.length) return;
     const token = session.current;
     currentId.current = id;
@@ -162,9 +168,76 @@ export function useSpeechReader() {
       };
       utterance.onerror = fail;
       timer.current = window.setTimeout(fail, Math.max(35000, chunk.length * 180 / utterance.rate));
-      try { synth.speak(utterance); } catch { fail(); }
+      try { if (!synth) { fail(); return; } synth.speak(utterance); } catch { fail(); }
     };
-    next(0);
+    const localPlayback = () => {
+      if (session.current !== token) return;
+      if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+        fail();
+        return;
+      }
+      next(0);
+    };
+    // A manually selected device voice remains available, including offline.
+    // Unlock audio in the original click gesture before awaiting the network.
+    if (voiceId || !navigator.onLine || normalized.length > 700 || normalized.length < 2 ||
+        Date.now() < neuralUnavailableUntil || typeof AudioContext === 'undefined') {
+      localPlayback();
+      return;
+    }
+    let context: AudioContext;
+    try { context = new AudioContext(); }
+    catch { localPlayback(); return; }
+    audioContextRef.current = context;
+    const ready = context.resume().then(() => true, () => false);
+    const controller = new AbortController();
+    fetchRef.current = controller;
+    timer.current = window.setTimeout(() => controller.abort(), 18000);
+    void (async () => {
+      try {
+        const response = await fetch('/api/ai/recipe-speech', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: normalized }),
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          if (response.status === 503 || response.status === 404 || response.status === 401 || response.status === 403) {
+            neuralUnavailableUntil = Date.now() + 5 * 60 * 1000;
+          } else if (response.status === 429 || response.status === 502) {
+            neuralUnavailableUntil = Date.now() + 60 * 1000;
+          }
+          throw new Error('Neural audio unavailable');
+        }
+        const bytes = await response.arrayBuffer();
+        if (!await ready) throw new Error('Audio context unavailable');
+        const buffer = await context.decodeAudioData(bytes);
+        if (session.current !== token) return;
+        clearTimer();
+        fetchRef.current = null;
+        const source = context.createBufferSource();
+        source.buffer = buffer;
+        source.playbackRate.value = Math.max(0.6, Math.min(1.4, customRate ?? rate));
+        source.connect(context.destination);
+        source.onended = () => {
+          if (session.current !== token) return;
+          currentId.current = null;
+          audioContextRef.current = null;
+          void context.close().catch(() => {});
+          setSpeakingId(null);
+          onEndCallback?.();
+        };
+        source.start();
+      } catch {
+        if (session.current !== token) return;
+        clearTimer();
+        fetchRef.current = null;
+        audioContextRef.current = null;
+        void context.close().catch(() => {});
+        localPlayback();
+      }
+    })();
   }, [rate, voiceId, stop, clearTimer, clearVoiceNotice]);
   return { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop };
 }
