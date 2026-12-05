@@ -1,3 +1,4 @@
+import { PurchaseGuarantee } from './PurchaseGuarantee';
 import React from 'react';
 import { Check, ArrowRight } from 'lucide-react';
 import { BASIC_RECIPE_COUNT, planPrice, planTitle, type CrochelaPlan } from '../plans';
@@ -18,6 +19,8 @@ export function PlanOffers({hrefFor,onChoose}:{hrefFor:(plan:CrochelaPlan)=>stri
         {plan==='complete'&&<span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent motion-safe:animate-pulse"/>}
         <span className="relative">{plan==='complete'?'Quero acesso completo':'Quero o básico'}</span><ArrowRight className="relative size-5"/>
       </a>
+      <PurchaseGuarantee compact />
     </article>)}
+    <PurchaseGuarantee />
   </section>;
 }

@@ -1,3 +1,4 @@
+import { PurchaseGuarantee } from './PurchaseGuarantee';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   BookOpen,
@@ -182,7 +183,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
                   <Images className="w-4 h-4" aria-hidden="true" />
                   Experimentar grátis antes de pagar
                 </a>
-                <p className="text-xs text-[#604858] font-medium flex flex-wrap items-center justify-center gap-x-3 gap-y-1"><span className="inline-flex items-center gap-1"><Lock className="w-3.5 h-3.5" aria-hidden="true"/>Compra segura</span><span>✓ Pagamento único</span><span>✓ Sem mensalidade</span></p>
+                <p className="text-xs text-[#604858] font-medium flex flex-wrap items-center justify-center gap-x-3 gap-y-1"><span className="inline-flex items-center gap-1"><Lock className="w-3.5 h-3.5" aria-hidden="true"/>Compra segura</span><span>✓ Pagamento único</span><span>✓ Sem mensalidade</span><span>✓ 7 dias de garantia</span></p>
               </div>
             </div>
             <div className="hidden flex-wrap justify-center gap-x-6 gap-y-2 sm:flex">
@@ -236,12 +237,14 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         </section>
         <SalesBonuses phase="bonuses" accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
         <SalesBonuses phase="offer" accessPriceCents={effectiveDisplayCents} onCheckout={onNavigateToCheckout} />
+        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6"><PurchaseGuarantee /></div>
         <RealCrochetGallery />
         <section className="mx-auto max-w-3xl px-4 py-8 sm:px-6" aria-label="Perguntas frequentes">
           <h2 className="font-display text-2xl font-bold text-[#35152e]">Antes de comprar, tire suas dúvidas</h2>
           {[
             ['O que vou receber?', 'Acesso ao aplicativo web Crochela, com receitas e ferramentas para aprender, organizar e precificar suas peças. Não é uma compra de peças prontas ou materiais físicos.'],
             ['Preciso pagar todo mês?', 'Não. O acesso anunciado é de pagamento único, sem cobrança recorrente.'],
+            ['Tenho garantia de 7 dias?', 'Sim. Nos dois planos, você pode solicitar o cancelamento e o reembolso integral em até 7 dias após a compra, sem precisar justificar sua decisão.'],
             ['Posso usar no celular?', 'Sim. Você pode abrir o aplicativo pelo navegador do celular, tablet ou computador.'],
             ['Como recebo o acesso?', 'Após a confirmação do pagamento, siga as instruções de acesso e entre com os dados da sua compra.'],
             ['Posso experimentar antes de comprar?', 'Sim. A demonstração desta página mostra uma receita do catálogo e um contador de teste, sem cadastro.'],

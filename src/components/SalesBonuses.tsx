@@ -1,3 +1,4 @@
+import { PurchaseGuarantee } from './PurchaseGuarantee';
 import { Palette, BookOpen, Scissors, Recycle, Ruler, LifeBuoy, Heart, CalendarDays, Gift, Check, Lock, ArrowRight } from 'lucide-react';
 
 const BONUSES = [
@@ -86,6 +87,7 @@ export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { 
             <button type="button" onClick={onCheckout} disabled={accessPriceCents === null} className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl min-h-[52px] px-4 py-3 bg-[#1B5E4A] text-white font-bold text-sm sm:text-base hover:bg-[#144838] disabled:opacity-50 disabled:cursor-not-allowed">
               QUERO MINHA CROCHELA <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
             </button>
+            <div className="mt-3"><PurchaseGuarantee compact /></div>
             <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-[#575D59]"><Lock className="w-3.5 h-3.5" aria-hidden="true" /> Pagamento pelo Mercado Pago</p>
           </div>
         </div>
