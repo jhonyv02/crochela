@@ -124,29 +124,32 @@ export function createAiRouter(options: AiRouterOptions): Router {
   }
 
   async function generateSpeech(text: string, apiKey: string): Promise<Buffer> {
-    const model = process.env.CROCHELA_TTS_MODEL?.trim() || 'gemini-2.5-flash-preview-tts';
-    if (!/^gemini-[a-z0-9.-]+$/i.test(model)) throw new Error('Invalid speech model');
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+    const model = process.env.CROCHELA_TTS_MODEL?.trim() || 'gemini-3.8-flash-lite-tts';
+    if (!/^gemini-3\.8-flash(?:-lite)?-tts$/.test(model)) throw new Error('Invalid speech model');
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       signal: AbortSignal.timeout(20000),
       body: JSON.stringify({
-        contents: [{ parts: [{ text: 'Leia exatamente o texto após TRANSCRIÇÃO, em português brasileiro. Voz feminina clara, jovem-adulta, natural, carinhosa, sem rouquidão, com dicção de professora de crochê. Não acrescente nem omita palavras ou números. TRANSCRIÇÃO:\n' + text }] }],
-        generationConfig: {
-          responseModalities: ['AUDIO'],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Leda' } } },
-        },
+        model,
+        store: false,
+        input: [{ type: 'user_input', content: [{ type: 'text', text,
+          annotations: [{ type: 'speech_metadata', style: 'Português brasileiro. Voz feminina clara, jovem-adulta, natural, carinhosa, sem rouquidão, dicção de professora de crochê, ritmo tranquilo e expressivo.' }],
+        }] }],
+        response_format: { type: 'audio' },
+        generation_config: { speech_config: [{ voice: 'Leda' }] },
       }),
     });
     if (!response.ok) throw new Error('Speech provider unavailable');
-    const data = await response.json() as { candidates?: Array<{ content?: { parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }> } }> };
-    const audio = data.candidates?.[0]?.content?.parts?.find(part => part.inlineData?.data)?.inlineData;
+    const data = await response.json() as { steps?: Array<{ type?: string; content?: Array<{ type?: string; data?: string; mime_type?: string }> }> };
+    const audio = data.steps?.filter(step => step.type === 'model_output')
+      .flatMap(step => step.content ?? []).filter(part => part.type === 'audio').at(-1);
     if (!audio?.data || audio.data.length > 12_000_000) throw new Error('Invalid speech audio');
     const bytes = Buffer.from(audio.data, 'base64');
     if (!bytes.length) throw new Error('Empty speech audio');
     if (bytes.subarray(0, 4).toString() === 'RIFF') return bytes;
-    if (!/^audio\/(?:l16|pcm)/i.test(audio.mimeType || '')) throw new Error('Unsupported audio format');
-    const rate = Number(/rate=(\d+)/i.exec(audio.mimeType || '')?.[1] || 24000);
+    if (!/^audio\/(?:l16|pcm)/i.test(audio.mime_type || '')) throw new Error('Unsupported audio format');
+    const rate = Number(/rate=(\d+)/i.exec(audio.mime_type || '')?.[1] || 24000);
     if (rate < 8000 || rate > 48000 || bytes.length % 2 !== 0) throw new Error('Invalid PCM audio');
     return pcmToWav(bytes, rate);
   }
