@@ -1,0 +1,148 @@
+import type { Recipe } from '../types/crochet';
+import babyBootiesImg from '../assets/images/crochet_baby_booties_1795484518430.webp';
+
+const GLOSSARY_BOOTIES = [
+  { abbr: 'AM', name: 'Anel mágico', explanation: 'Laçada inicial ajustável para começar a sola sem buracos.' },
+  { abbr: 'corr', name: 'Correntinha', explanation: 'Laçada simples usada para subir carreiras ou correntinhas base.' },
+  { abbr: 'pb', name: 'Ponto baixo', explanation: 'Ponto firme usado para contornos, solas e reforço.' },
+  { abbr: 'mpa', name: 'Meio ponto alto', explanation: 'Ponto intermediário que dá estrutura macia ao peito do pé.' },
+  { abbr: 'pa', name: 'Ponto alto', explanation: 'Ponto alongado para o cano e detalhes da botinha.' },
+  { abbr: 'pbx', name: 'Ponto baixíssimo', explanation: 'Fecha carreiras circulares e faz acabamentos invisíveis.' },
+  { abbr: 'aum', name: 'Aumento', explanation: 'Dois pontos no mesmo ponto de base para abrir a sola ou curva.' },
+  { abbr: 'dim', name: 'Diminuição', explanation: 'Junta dois pontos no topo para afunilar a biqueira do sapatinho.' },
+];
+
+const titles = [
+    'Sapatinho Clássico Recém-Nascido',
+    'Sapatinho Tênis All Star Azul Bebê',
+    'Sapatinho Sapatinha Boneca Rosa',
+    'Sapatinho Botinha com Botão de Madeira',
+    'Sapatinho Mocassim Estilo Neutro',
+    'Sapatinho Sandália Rasteirinha de Verão',
+    'Sapatinho Pantufa de Ursinho Fofinho',
+    'Sapatinho Bota Ugg com Pelo Sintético',
+    'Sapatinho Sapatênis Esportivo Mini',
+    'Sapatinho Bailarina com Fita de Cetim',
+    'Sapatinho Babuche Conforto Areia',
+    'Sapatinho Tênis Cano Alto Vermelho',
+    'Sapatinho Sapato Social com Botão',
+    'Sapatinho Sapatilha de Princesa com Pérolas',
+    'Sapatinho Botinha Lenhador Xadrez',
+    'Sapatinho Chinelinho Nuvem Macio',
+    'Sapatinho Alpargata de Linho Antialérgico',
+    'Sapatinho Tênis Vans Mini Preto e Branco',
+    'Sapatinho Sapatilha de Laço Duplo',
+    'Sapatinho Botinha de Coelhinho com Orelhas',
+    'Sapatinho Sapato Derby Clássico Bebê',
+    'Sapatinho Sapatilha Mary Jane Amarela',
+    'Sapatinho Tênis All Star Rosa Choque',
+    'Sapatinho Botinha Zíper Lateral',
+    'Sapatinho Sandália Gladiadora Infantil',
+    'Sapatinho Sapato Oxford Tradicional',
+    'Sapatinho Sapatilha de Gatinho Fofo',
+    'Sapatinho Tênis Slip-On Sem Cadarço',
+    'Sapatinho Botinha Esquimó com Pompons',
+    'Sapatinho Sapato de Gala com Fivela',
+    'Sapatinho Sapatilha Lilás com Flores',
+    'Sapatinho Tênis Casual Jeans',
+    'Sapatinho Botinha de Ovelhinha',
+    'Sapatinho Sapatilha de Cinderela',
+    'Sapatinho Tênis Basquete Jordan Mini',
+    'Sapatinho Sapato Boneca Vermelho Encanto',
+    'Sapatinho Botinha de Urso Panda',
+    'Sapatinho Sapatilha Romântica de Renda',
+    'Sapatinho Tênis All Star Amarelo Sol',
+    'Sapatinho Botinha de Natal com Gorrinho',
+    'Sapatinho Sapato Brogue Clássico',
+    'Sapatinho Sapatilha de Joaninha',
+    'Sapatinho Tênis Skatista Mini',
+    'Sapatinho Botinha de Raposa Esperta',
+    'Sapatinho Sapato Batizado Angelical',
+    'Sapatinho Sapatilha de Abelhinha',
+    'Sapatinho Tênis All Star Verde Água',
+    'Sapatinho Botinha de Leãozinho',
+    'Sapatinho Sapato Estilo Marinheiro',
+    'Sapatinho Sapatilha Bailarina Clássica',
+    'Sapatinho Tênis All Star Roxo Lavanda',
+    'Sapatinho Botinha de Unicórnio Mágico',
+    'Sapatinho Sapato Oxford Bicolor',
+    'Sapatinho Sapatilha de Borboleta',
+    'Sapatinho Tênis Botinha Militar Mini',
+    'Sapatinho Botinha de Pinguim',
+    'Sapatinho Sapato Brogue Caramelo',
+    'Sapatinho Sapatilha de Moranguinho',
+    'Sapatinho Tênis All Star Cinza Mescla',
+    'Sapatinho Botinha de Dinossauro',
+];
+
+// Importação dos 60 modelos do arquivo fornecido. A base é compartilhada;
+// o material original não traz instruções específicas nem fotos de cada modelo.
+export const BABY_BOOTIES_RECIPES: Recipe[] = titles.map((name, i) => {
+  const num = i + 1;
+  const id = `sapatinho-infantil-${num}`;
+  const title = name + ` (Mod. ${num})`;
+  const difficulty = i % 3 === 0 ? 'Iniciante' : i % 3 === 1 ? 'Intermediário' : 'Avançado';
+  const mins = 60 + (i * 5) % 90;
+  const targetRows = 8 + (i % 6);
+  return {
+    id,
+    title,
+    category: 'Infantil',
+    difficulty,
+    estimatedMinutes: mins,
+    yarn: 'Fio Amigurumi ou Linha Bella 100% Algodão',
+    yarnAmount: '1 novelo de 50g (estimativa)',
+    hookSize: '2,0 mm ou 2,5 mm',
+    finishedSize: 'Comprimento de referência: 9 a 12 cm; confira a medida do pé',
+    imageUrl: babyBootiesImg,
+    curated: num <= 10,
+    summary: `Inspiração: ${title}. Base compartilhada de sapatinho infantil com cinco etapas. Foto ilustrativa; os detalhes específicos do modelo não estão incluídos no material original.`,
+    materials: [
+      '1 novelo de fio 100% algodão mercerizado (cor principal)',
+      'Restinho de fio branco ou contrastante para detalhes',
+      'Agulha de crochê 2,25 mm',
+      'Tesoura, agulha de tapeçaria e marcador de pontos',
+    ],
+    targetRows,
+    needsTechnicalReview: true,
+    reviewNote: 'Base importada sem tabela de correntinhas por tamanho nem instruções específicas para o modelo. Confira a amostra, as medidas e a contagem antes de executar. Foto ilustrativa. Não use peças pequenas destacáveis ou cordões soltos em sapatinhos de bebê.',
+    stitchGlossary: GLOSSARY_BOOTIES,
+    steps: [
+      {
+        number: 1,
+        title: 'Sola Anatômica (Base)',
+        rowsRange: 'Carreiras 1 e 2',
+        stitchCount: '24 a 32 pontos na sola oval (referência)',
+        instruction: 'Inicie com correntinhas base conforme a medida do pé e a amostra. O material original não informa a quantidade exata por tamanho. Trabalhe meios pontos altos ao redor de toda a correntinha base fazendo aumentos nas duas extremidades (calcanhar e biqueira) para formar a sola anatômica.',
+      },
+      {
+        number: 2,
+        title: 'Subida da Borda e Lateral',
+        rowsRange: 'Carreira 3',
+        stitchCount: 'Igual ao total da sola',
+        instruction: 'Faça uma carreira de pontos baixos pegando apenas na alça interna (ou em relevo) de cada ponto de base para marcar a quina da sola e subir a lateral do pezinho com firmeza.',
+      },
+      {
+        number: 3,
+        title: 'Diminuições do Peito do Pé',
+        rowsRange: 'Carreira 4',
+        stitchCount: 'Redução de 5 a 6 pontos na biqueira',
+        instruction: 'Dobre o sapatinho ao meio para marcar a biqueira da frente. Trabalhe pontos baixos nas laterais e faça 5 a 6 diminuições seguidas na parte da frente para curvar o peito do pé.',
+      },
+      {
+        number: 4,
+        title: 'Cano ou Acabamento Superior',
+        rowsRange: `Carreiras 5 a ${targetRows - 1}`,
+        stitchCount: 'Carreiras circulares uniformes',
+        instruction: 'Trabalhe o cano da botinha ou a bordinha da sapatilha com pontos baixos ou ponto caranguejo. Confira a abertura e o ajuste, sem apertar o pé do bebê.',
+      },
+      {
+        number: 5,
+        title: 'Detalhes e Arremates',
+        rowsRange: `Carreira ${targetRows}`,
+        stitchCount: 'Acabamento final',
+        instruction: 'Para bebês, prefira detalhes bordados diretamente na peça, sem botões, pérolas, fivelas, pompons destacáveis ou cordões soltos. Esconda todas as pontas pelo avesso com a agulha de tapeçaria. Confira as medidas e repita para fazer o segundo pé.',
+      },
+    ],
+  };
+});

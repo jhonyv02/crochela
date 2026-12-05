@@ -1,6 +1,7 @@
 import type { Recipe, RecipeCategory, StitchGlossaryItem } from '../types/crochet';
 import { BAG_RECIPES } from './bagRecipes';
 import { SUMMER_RECIPES } from './summerRecipes';
+import { BABY_BOOTIES_RECIPES } from './babyBootiesRecipes';
 
 import heroAtelierImg from '../assets/images/hero_crochela_atelier_1795482932587.webp';
 import amigurumiBearImg from '../assets/images/crochet_amigurumi_bear_1795482933087.webp';
@@ -1870,4 +1871,5 @@ export const RECIPES: Recipe[] = [
   },
   ...BAG_RECIPES,
   ...SUMMER_RECIPES,
+  ...BABY_BOOTIES_RECIPES,
 ];
