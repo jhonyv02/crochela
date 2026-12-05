@@ -97,6 +97,106 @@ export function createAiRouter(options: AiRouterOptions): Router {
 
   router.use(express.json({ limit: '5mb' }));
 
+  // Cache identical instructional audio in memory, limiting new generation.
+  // An explicit switch is required to authorize potential API usage costs.
+  const speechCache = new Map<string, Buffer>();
+  const pendingSpeech = new Map<string, Promise<Buffer>>();
+  let speechDay = '';
+  let speechGenerated = 0;
+  const speechEnabled = () => process.env.CROCHELA_NEURAL_TTS_ENABLED === 'true';
+  const speechLimit = () => Math.max(1, Math.min(100, Number(process.env.CROCHELA_TTS_DAILY_LIMIT) || 20));
+
+  function pcmToWav(pcm: Buffer, sampleRate: number) {
+    const header = Buffer.alloc(44);
+    header.write('RIFF', 0);
+    header.writeUInt32LE(36 + pcm.length, 4);
+    header.write('WAVEfmt ', 8);
+    header.writeUInt32LE(16, 16);
+    header.writeUInt16LE(1, 20);
+    header.writeUInt16LE(1, 22);
+    header.writeUInt32LE(sampleRate, 24);
+    header.writeUInt32LE(sampleRate * 2, 28);
+    header.writeUInt16LE(2, 32);
+    header.writeUInt16LE(16, 34);
+    header.write('data', 36);
+    header.writeUInt32LE(pcm.length, 40);
+    return Buffer.concat([header, pcm]);
+  }
+
+  async function generateSpeech(text: string, apiKey: string): Promise<Buffer> {
+    const model = process.env.CROCHELA_TTS_MODEL?.trim() || 'gemini-2.5-flash-preview-tts';
+    if (!/^gemini-[a-z0-9.-]+$/i.test(model)) throw new Error('Invalid speech model');
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      signal: AbortSignal.timeout(20000),
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: 'Leia exatamente o texto após TRANSCRIÇÃO, em português brasileiro. Voz feminina clara, jovem-adulta, natural, carinhosa, sem rouquidão, com dicção de professora de crochê. Não acrescente nem omita palavras ou números. TRANSCRIÇÃO:\n' + text }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Leda' } } },
+        },
+      }),
+    });
+    if (!response.ok) throw new Error('Speech provider unavailable');
+    const data = await response.json() as { candidates?: Array<{ content?: { parts?: Array<{ inlineData?: { data?: string; mimeType?: string } }> } }> };
+    const audio = data.candidates?.[0]?.content?.parts?.find(part => part.inlineData?.data)?.inlineData;
+    if (!audio?.data || audio.data.length > 12_000_000) throw new Error('Invalid speech audio');
+    const bytes = Buffer.from(audio.data, 'base64');
+    if (!bytes.length) throw new Error('Empty speech audio');
+    if (bytes.subarray(0, 4).toString() === 'RIFF') return bytes;
+    if (!/^audio\/(?:l16|pcm)/i.test(audio.mimeType || '')) throw new Error('Unsupported audio format');
+    const rate = Number(/rate=(\d+)/i.exec(audio.mimeType || '')?.[1] || 24000);
+    if (rate < 8000 || rate > 48000 || bytes.length % 2 !== 0) throw new Error('Invalid PCM audio');
+    return pcmToWav(bytes, rate);
+  }
+
+  router.post('/api/ai/recipe-speech', requirePaidUser, async (req: AuthenticatedRequest, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const apiKey = getApiKey();
+    if (!speechEnabled() || !apiKey) {
+      res.status(503).json({ error: 'Voz neural não configurada.' });
+      return;
+    }
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    if (text.length < 2 || text.length > 700) {
+      res.status(400).json({ error: 'Texto de leitura inválido.' });
+      return;
+    }
+    const cached = speechCache.get(text);
+    if (cached) {
+      res.type('audio/wav').send(cached);
+      return;
+    }
+    const today = getTodayDateKey();
+    if (speechDay !== today) { speechDay = today; speechGenerated = 0; }
+    let pending = pendingSpeech.get(text);
+    if (!pending) {
+      if (speechGenerated >= speechLimit() || pendingSpeech.size >= 2) {
+        res.status(429).json({ error: 'Limite de geração de voz atingido.' });
+        return;
+      }
+      speechGenerated++;
+      pending = generateSpeech(text, apiKey).then(audio => {
+        // Bound memory usage even for long audio; cache popular instructions.
+        if (speechCache.size >= 24) {
+          const oldest = speechCache.keys().next().value;
+          if (oldest !== undefined) speechCache.delete(oldest);
+        }
+        if (audio.length <= 2_000_000) speechCache.set(text, audio);
+        return audio;
+      }).finally(() => pendingSpeech.delete(text));
+      pendingSpeech.set(text, pending);
+    }
+    try {
+      const audio = await pending;
+      res.type('audio/wav').send(audio);
+    } catch {
+      res.status(502).json({ error: 'Voz neural temporariamente indisponível.' });
+    }
+  });
+
+
   router.get('/api/ai/status', requirePaidUser, (req: AuthenticatedRequest, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     const dailyLimit = getDailyLimit();
