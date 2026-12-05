@@ -2,11 +2,23 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const VOICE_KEY = 'crochela_speech_voice_v2';
 const brazilian = (voice: SpeechSynthesisVoice) => /^pt[-_]br$/i.test(voice.lang);
+const naturalVoice = (voice: SpeechSynthesisVoice) =>
+  /natural|neural|premium|enhanced|aprimorad[ao]|alta qualidade/i.test(voice.name);
+const femaleVoice = (voice: SpeechSynthesisVoice) =>
+  /\b(female|feminina|luciana|francisca|maria|helo[ií]sa|helena|vit[oó]ria|raquel|fernanda|thalita|let[ií]cia|giovanna|yara|camila|isabela|sofia)\b/i.test(voice.name);
+const maleVoice = (voice: SpeechSynthesisVoice) =>
+  /\b(male|masculina|masculino|ant[oô]nio|antonio|daniel|ricardo|felipe|jo[aã]o|donato|tiago|fabio|f[aá]bio)\b/i.test(voice.name);
+const googleBrazilianVoice = (voice: SpeechSynthesisVoice) =>
+  brazilian(voice) && /google/i.test(voice.name) && !maleVoice(voice);
+
 export function rankVoice(voice: SpeechSynthesisVoice) {
-  const name = voice.name.toLowerCase();
-  return (brazilian(voice) ? 100 : 0)
-    + (/natural|neural|premium|enhanced|aprimorada/i.test(name) ? 40 : 0)
-    + (/google|luciana|francisca|maria|heloisa|helena|vitoria|vitória|raquel|fernanda/i.test(name) ? 20 : 0)
+  // Prefer Brazilian Portuguese and a known clear female voice. Never override
+  // a reader's explicitly chosen voice; this ranking is for automatic selection.
+  return (brazilian(voice) ? 1000 : 0)
+    + (naturalVoice(voice) ? 70 : 0)
+    + (femaleVoice(voice) ? 100 : 0)
+    + (googleBrazilianVoice(voice) ? 110 : 0)
+    - (maleVoice(voice) ? 120 : 0)
     + (voice.default ? 2 : 0);
 }
 export function normalizeCrochetSpeech(text: string) {
@@ -134,9 +146,11 @@ export function useSpeechReader() {
       const utterance = new SpeechSynthesisUtterance(chunk);
       utterance.lang = selected?.lang || 'pt-BR';
       if (selected) utterance.voice = selected;
-      // 1x is intentionally a little calmer, with neutral pitch.
-      utterance.rate = Math.max(0.6, Math.min(1.4, (customRate ?? rate) * 0.94));
-      utterance.pitch = 1;
+      // Keep instructions clear and conversational without dragging the voice.
+      // Neural voices already have natural prosody; avoid excessive pitch shifts.
+      utterance.rate = Math.max(0.6, Math.min(1.4, (customRate ?? rate) * 0.98));
+      const manualVoice = Boolean(voiceId && selected?.voiceURI === voiceId);
+      utterance.pitch = manualVoice ? 1 : selected && naturalVoice(selected) ? 1.03 : 1.1;
       utterance.volume = 1;
       utteranceRef.current = utterance;
       const started = Date.now();
