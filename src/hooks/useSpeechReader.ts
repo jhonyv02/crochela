@@ -192,7 +192,7 @@ export function useSpeechReader() {
     const ready = context.resume().then(() => true, () => false);
     const controller = new AbortController();
     fetchRef.current = controller;
-    timer.current = window.setTimeout(() => controller.abort(), 18000);
+    timer.current = window.setTimeout(() => controller.abort(), 45000);
     void (async () => {
       try {
         const response = await fetch('/api/ai/recipe-speech', {
@@ -235,6 +235,7 @@ export function useSpeechReader() {
         fetchRef.current = null;
         audioContextRef.current = null;
         void context.close().catch(() => {});
+        setVoiceUnavailableNotice('A voz neural está indisponível neste momento. Usando a voz do aparelho como alternativa.');
         localPlayback();
       }
     })();
