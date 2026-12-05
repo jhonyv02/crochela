@@ -1,3 +1,4 @@
+import {JourneyView} from './components/JourneyView';
 import { BASIC_RECIPE_COUNT, isBasicReference } from './plans';
 /**
  * @license
@@ -78,7 +79,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   const [routePath, setRoutePath] = useState<string>(() =>
     normalizeRoutePath(window.location.pathname)
   );
-  const [activeTab, setActiveTab] = useState<AppTab>('receitas');
+  const [activeTab, setActiveTab] = useState<AppTab>('inicio');
   const [activeToolsSubTab, setActiveToolsSubTab] = useState<ToolsSubTab>('contador');
   const [selectedRecipeId, setSelectedRecipeId] = useState<string | null>(null);
   const [isCrochetingMode, setIsCrochetingMode] = useState(false);
@@ -133,6 +134,8 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
     progress,
     syncStatus,
     lastSyncedAt,
+    setJourney,
+    toggleMaterial,
     toggleFavorite,
     toggleCompleted,
     setRecipeStep,
@@ -386,6 +389,10 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
 
         <main className="flex-1 pb-28 lg:pb-12">
           {isBasic && <div className="m-3 rounded-xl border border-[#edd0dc] bg-[#fff5f8] p-3 text-sm flex flex-wrap items-center justify-between gap-2"><span>Você está no Crochela Básico · 32 receitas iniciais</span><a href="/checkout?plan=complete" className="font-bold underline text-[#8e194b]">Conhecer o Completo</a></div>}
+          {!selectedRecipe && (activeTab==='inicio'||activeTab==='receitas') && <section className="mx-auto max-w-6xl px-4 pt-4 space-y-3">
+            {lastRecipe&&!progress.completed.includes(lastRecipe.id)&&<button type="button" onClick={()=>{handleOpenRecipe(lastRecipe.id);setIsCrochetingMode(true)}} className="w-full flex items-center gap-3 rounded-2xl border border-[#CDE0D5] bg-white p-3 text-left"><img src={lastRecipe.imageUrl} alt="" className="size-16 rounded-lg object-cover"/><span className="min-w-0 flex-1"><span className="block font-bold text-[#1B5E4A]">Continue de onde parou</span><span className="block text-sm">{lastRecipe.title} · Passo {lastRecipeStep} · Carreira {lastRecipeRows}</span></span><span className="font-bold text-[#1B5E4A]">Continuar ›</span></button>}
+            <button type="button" onClick={()=>handleSelectTab('jornada')} className="w-full flex flex-wrap gap-2 items-center justify-between rounded-2xl border border-[#EDD0DC] bg-[#FFF5F8] p-4 text-left"><span><span className="block font-bold text-[#8E194B]">Minha jornada e conquistas</span><span className="block text-sm text-[#604858]">Seu desafio de 7 dias, álbum de peças e opinião.</span></span><span className="font-bold text-[#8E194B]">Abrir ›</span></button>
+          </section>}
           {selectedRecipe && isCrochetingMode ? (
             <CrochetingModeView
               localVoiceOnly={isBasic}
@@ -400,6 +407,8 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
             />
           ) : selectedRecipe ? (
             <RecipeDetailView
+              checkedMaterials={progress.materialChecks?.[selectedRecipe.id]??[]}
+              onToggleMaterial={item=>toggleMaterial(selectedRecipe.id,item)}
               localVoiceOnly={isBasic}
               recipe={selectedRecipe}
               isFavorite={progress.favorites.includes(selectedRecipe.id)}
@@ -416,6 +425,8 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
               onChangeTimerSeconds={(secs) => setRecipeTimerSeconds(selectedRecipe.id, secs)}
               onOpenFullscreenCounter={() => handleOpenFullscreenCounterFromRecipe(selectedRecipe)}
             />
+          ) : activeTab === 'jornada' ? (
+            <JourneyView key={session.user?.id} recipes={availableRecipes} journey={progress.journey??null} onUpdate={setJourney} onOpenRecipe={handleOpenRecipe} projects={progress.myProjects} onProjects={()=>handleSelectTab('minhas-pecas')} onLearn={()=>handleSelectTab('aprenda')} isAdmin={Boolean(session.isAdmin)}/>
           ) : activeTab === 'inicio' ? (
             <HomeView
               userName={session.user?.name}

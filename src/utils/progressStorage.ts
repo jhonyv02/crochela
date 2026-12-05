@@ -1,3 +1,4 @@
+import {cleanJourney,cleanMaterialChecks,type JourneyProgress} from '../wellbeing';
 import type {
   BusinessCatalogItem,
   BusinessClient,
@@ -30,6 +31,8 @@ export interface StoredProgress {
   onboardingCompleted: boolean;
   usageGoal: CrochetUsageGoal | null;
   myProjects: UserProject[];
+  journey?: JourneyProgress|null;
+  materialChecks?: Record<string,string[]>;
   business: BusinessData;
   updatedAt: string;
 }
@@ -56,6 +59,8 @@ export const DEFAULT_PROGRESS: StoredProgress = {
   onboardingCompleted: false,
   usageGoal: null,
   myProjects: [],
+    journey: null,
+    materialChecks: {},
   business: {
     orders: [],
     clients: [],
@@ -255,6 +260,8 @@ export function createEmptyProgress(): StoredProgress {
     onboardingCompleted: false,
     usageGoal: null,
     myProjects: [],
+    journey: null,
+    materialChecks: {},
     business: { orders: [], clients: [], yarnStock: [], expenses: [], catalog: [] },
     updatedAt: '',
   };
@@ -311,6 +318,8 @@ export function parseStoredProgress(raw: string | null): StoredProgress {
       onboardingCompleted: Boolean(parsed.onboardingCompleted),
       usageGoal: sanitizeUsageGoal(parsed.usageGoal),
       myProjects: sanitizeMyProjects(parsed.myProjects),
+      journey: cleanJourney(parsed.journey),
+      materialChecks: cleanMaterialChecks(parsed.materialChecks),
       business: sanitizeBusinessData(parsed.business),
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : '',
     };

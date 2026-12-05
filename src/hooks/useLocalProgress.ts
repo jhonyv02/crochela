@@ -1,3 +1,4 @@
+import {cleanJourney,type JourneyProgress} from '../wellbeing';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { BusinessData, CrochetUsageGoal, UserProject } from '../types/crochet';
 import {
@@ -29,7 +30,7 @@ function mergeProgressData(local: StoredProgress, remoteRaw: unknown): StoredPro
     local.favorites.length > 0 ||
     local.completed.length > 0 ||
     Object.keys(local.recipeRows).length > 0 ||
-    local.myProjects.length > 0 ||
+    local.myProjects.length > 0 || Boolean(local.journey) || Object.keys(local.materialChecks??{}).length>0 ||
     local.business.orders.length > 0;
 
   if (!localHasAnyData || remoteTime > localTime) {
@@ -42,6 +43,8 @@ function mergeProgressData(local: StoredProgress, remoteRaw: unknown): StoredPro
       recipeTimers: { ...local.recipeTimers, ...remote.recipeTimers },
       onboardingCompleted: remote.onboardingCompleted || local.onboardingCompleted,
       usageGoal: remote.usageGoal ?? local.usageGoal,
+      journey: remote.journey ?? local.journey ?? null,
+      materialChecks: {...local.materialChecks,...remote.materialChecks},
     };
   }
 
@@ -146,6 +149,9 @@ export function useLocalProgress(canSyncCloud = false) {
     },
     []
   );
+
+  const setJourney=useCallback((journey:JourneyProgress)=>updateWithTimestamp(prev=>({...prev,journey:cleanJourney(journey)})),[updateWithTimestamp]);
+  const toggleMaterial=useCallback((recipeId:string,item:string)=>updateWithTimestamp(prev=>{const checks=prev.materialChecks??{};const old=checks[recipeId]??[];return {...prev,materialChecks:{...checks,[recipeId]:old.includes(item)?old.filter(s=>s!==item):[...old,item]}}}),[updateWithTimestamp]);
 
   const toggleFavorite = useCallback(
     (recipeId: string) => {
@@ -385,6 +391,8 @@ export function useLocalProgress(canSyncCloud = false) {
     progress,
     syncStatus,
     lastSyncedAt,
+    setJourney,
+    toggleMaterial,
     toggleFavorite,
     toggleCompleted,
     setRecipeStep,

@@ -1,3 +1,6 @@
+import {ComfortControls,ReadingInstruction,useReadingComfort} from './ComfortControls';
+import {MaterialChecklist} from './MaterialChecklist';
+import {AssistantView} from './AssistantView';
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
@@ -28,6 +31,8 @@ import { RecipeImage } from './RecipeImage';
 
 interface RecipeDetailViewProps {
   localVoiceOnly?: boolean;
+  checkedMaterials?: string[];
+  onToggleMaterial?: (item:string)=>void;
   recipe: Recipe;
   isFavorite: boolean;
   isCompleted: boolean;
@@ -46,6 +51,8 @@ interface RecipeDetailViewProps {
 
 export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
   localVoiceOnly = false,
+  checkedMaterials = [],
+  onToggleMaterial = ()=>{},
   recipe,
   isFavorite,
   isCompleted,
@@ -65,6 +72,8 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
     useSpeechReader(localVoiceOnly);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [showQuickRef, setShowQuickRef] = useState(false);
+  const {comfort,toggle}=useReadingComfort();
+  const [helpOpen,setHelpOpen]=useState(false);
 
   useEffect(() => {
     if (!isTimerRunning) return;
@@ -138,6 +147,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
         </button>
       </div>
 
+      <ComfortControls enabled={comfort} onToggle={toggle}/>
       {/* Cabeçalho completo da receita */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-stretch">
         <div className="lg:col-span-5 rounded-3xl overflow-hidden border border-[#E5E2DC] bg-[#F1EFEA] aspect-[4/3] lg:aspect-auto lg:min-h-[280px]">
@@ -265,9 +275,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
             </div>
           </div>
 
-          <p className="text-base sm:text-lg text-[#1F2421] leading-relaxed">
-            {activeStep.instruction}
-          </p>
+          <ReadingInstruction comfort={comfort}>{activeStep.instruction}</ReadingInstruction>
           <RecipeStepGuide key={recipe.id+':'+activeStep.number} recipe={recipe} step={activeStep} completedRows={rowCount} speak={speak}/>
 
           {voiceUnavailableNotice && (
@@ -494,20 +502,8 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
       {/* Materiais, Glossário, Gráfico Verificado e Passos */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <aside className="lg:col-span-4 space-y-6">
-          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-6 space-y-4">
-            <h2 className="font-display text-2xl font-bold text-[#1F2421]">Materiais</h2>
-            <ul className="space-y-3 text-sm sm:text-base text-[#1F2421]">
-              {recipe.materials.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 leading-relaxed">
-                  <span
-                    className="mt-2 w-1.5 h-1.5 rounded-full bg-[#1B5E4A] shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <MaterialChecklist materials={recipe.materials} checked={checkedMaterials} onToggle={onToggleMaterial} title={recipe.title}/>
+          <section className="rounded-2xl border border-[#EDD0DC] bg-[#FFF5F8] p-4 space-y-3"><h2 className="font-bold text-lg">Estou com dificuldade na minha peça</h2><p className="text-sm">Confira a contagem, a tensão do fio e a medida antes de desmanchar. Se necessário, volte ao último passo correto.</p><button type="button" onClick={()=>setHelpOpen(v=>!v)} aria-expanded={helpOpen} className="min-h-11 rounded-xl bg-[#1B5E4A] text-white font-semibold px-4">{helpOpen?'Fechar ajuda':'Preciso de ajuda'}</button>{helpOpen&&(localVoiceOnly?<button type="button" className="block underline min-h-11" onClick={()=>setShowQuickRef(true)}>Consultar pontos e medidas</button>:<AssistantView key={recipe.id} compact context={recipe.title+' · Passo '+activeStepNumber+' · '+(activeStep?.instruction??'')}/>)}</section>
 
           {recipe.stitchGlossary && recipe.stitchGlossary.length > 0 && (
             <div className="bg-white rounded-3xl border border-[#E5E2DC] p-6 space-y-3.5">
@@ -670,9 +666,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
                     </div>
                   </div>
 
-                  <p className="mt-3 text-base text-[#1F2421] leading-relaxed">
-                    {step.instruction}
-                  </p>
+                  <ReadingInstruction comfort={comfort}>{step.instruction}</ReadingInstruction>
                 </li>
               );
             })}

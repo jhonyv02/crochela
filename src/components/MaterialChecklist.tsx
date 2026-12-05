@@ -1,0 +1,15 @@
+import {useState} from 'react';
+import {CheckCircle2,Copy} from 'lucide-react';
+export function MaterialChecklist({materials,checked,onToggle,title}:{materials:string[];checked:string[];onToggle:(item:string)=>void;title:string}){
+ const remaining=materials.filter(item=>!checked.includes(item));
+ const [copyStatus,setCopyStatus]=useState('');
+ const list='Materiais para '+title+'\n'+remaining.map(s=>'• '+s).join('\n');
+ return <section className="bg-white rounded-3xl border border-[#E5E2DC] p-5 space-y-4" aria-label="Lista de materiais">
+  <h2 className="font-display text-2xl font-bold">Separe seus materiais</h2>
+  <p className="text-sm text-[#575D59]">Marque o que você já tem. A lista fica salva com seu progresso.</p>
+  <progress className="w-full h-3 accent-[#1B5E4A]" value={materials.length-remaining.length} max={Math.max(materials.length,1)}/>
+  <p className="text-sm font-semibold">{materials.length-remaining.length} de {materials.length} materiais separados</p>
+  {materials.map((item,i)=><label key={i+':'+item} className="min-h-12 flex items-center gap-3 rounded-xl border border-[#E5E2DC] p-3 cursor-pointer"><input type="checkbox" checked={checked.includes(item)} onChange={()=>onToggle(item)} className="size-5 shrink-0 accent-[#1B5E4A]"/><span className={checked.includes(item)?'line-through text-[#575D59]':'text-[#1F2421]'}>{item}</span></label>)}
+  {remaining.length===0?<p className="flex gap-2 items-center font-semibold text-[#1B5E4A]"><CheckCircle2 className="size-5"/>Tudo separado! Você já pode começar.</p>:<details className="rounded-xl bg-[#F7F5F0] p-3"><summary className="cursor-pointer font-semibold">Minha lista de compras ({remaining.length})</summary><textarea readOnly aria-label="Materiais que faltam" value={list} rows={Math.min(8,remaining.length+1)} className="mt-3 w-full rounded-lg bg-white p-2 text-sm"/><button type="button" className="mt-2 min-h-11 px-3 rounded-lg bg-[#1B5E4A] text-white font-semibold flex items-center gap-2" onClick={async()=>{try{await navigator.clipboard.writeText(list);setCopyStatus('Lista copiada!')}catch{setCopyStatus('Selecione o texto acima para copiar.')}}}><Copy className="size-4"/>Copiar lista</button><p role="status" className="text-sm mt-1">{copyStatus}</p></details>}
+ </section>;
+}

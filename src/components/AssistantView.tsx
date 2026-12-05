@@ -176,7 +176,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
           </h1>
           <p className="mt-1 text-sm sm:text-base text-[#575D59]">
             Tire dúvidas por texto ou envie uma foto da sua peça para identificar erros, pontos,
-            abreviações e fios.
+            abreviações e fios. A análise pode não identificar todos os erros; confira as medidas e os pontos da receita.
           </p>
         </div>
 

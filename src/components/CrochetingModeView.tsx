@@ -1,3 +1,4 @@
+import {ComfortControls,ReadingInstruction,useReadingComfort} from './ComfortControls';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -74,6 +75,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [showTimerBox, setShowTimerBox] = useState(timerSeconds > 0);
   const [showInlineLearn, setShowInlineLearn] = useState(false);
+  const {comfort,toggle}=useReadingComfort();
 
   // Wake Lock condicional ao suporte real do navegador
   const wakeLockSupported =
@@ -224,13 +226,13 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         const normalized = normalizeText(transcriptRaw);
         if (!normalized) return;
 
-        if (normalized.includes('proxima carreira') || normalized.includes('proxima')) {
+        if (/^(?:crochela )?proxima carreira[.!?]?$/.test(normalized)) {
           onChangeRowCount(rowCountRef.current + 1);
           setLastVoicePhrase('Comando reconhecido: +1 carreira');
-        } else if (normalized.includes('voltar')) {
+        } else if (/^(?:crochela )?voltar(?: uma carreira| carreira)?[.!?]?$/.test(normalized)) {
           onChangeRowCount(Math.max(0, rowCountRef.current - 1));
           setLastVoicePhrase('Comando reconhecido: voltar 1 carreira');
-        } else if (normalized.includes('repetir')) {
+        } else if (/^(?:crochela )?repetir(?: instrucao| passo)?[.!?]?$/.test(normalized)) {
           speakRef.current();
           setLastVoicePhrase('Comando reconhecido: repetir instrução');
         }
@@ -294,6 +296,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         </button>
       </div>
 
+      <ComfortControls enabled={comfort} onToggle={toggle}/>
       {/* Cartão de status da peça: Nome + Carreira atual + Meta + Progresso */}
       <section className="bg-white rounded-3xl border border-[#E4DDD0] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -354,9 +357,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           </div>
 
           <button type="button" onClick={() => isSpeaking ? stop() : handleSpeakActiveStep()} className="min-h-[48px] rounded-full border border-[#D8CFC0] bg-[#F9F6EF] px-5 font-semibold inline-flex gap-2 items-center cursor-pointer" aria-label={isSpeaking ? 'Parar leitura do passo' : 'Ouvir passo atual'}><Volume2 className="w-5 h-5" aria-hidden="true" />{isSpeaking ? 'Parar áudio' : 'Ouvir passo'}</button>
-          <p className="text-lg sm:text-xl text-[#35332D] leading-relaxed">
-            {activeStep.instruction}
-          </p>
+          <ReadingInstruction comfort={comfort}>{activeStep.instruction}</ReadingInstruction>
           <RecipeStepGuide key={recipe.id+':'+activeStep.number} recipe={recipe} step={activeStep} completedRows={rowCount} speak={speak}/>
 
           {/* Navegação entre passos */}

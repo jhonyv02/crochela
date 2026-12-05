@@ -413,3 +413,20 @@ test('checkout cobra o plano escolhido, bloqueia preço adulterado, preserva bô
   assert.equal((await fetch(baseUrl+'/api/ai/status',{headers:{Cookie:cookie}})).status,200);
  });
 });
+
+
+test('jornada e materiais são sanitizados e pesquisa fica restrita ao administrador',async()=>{
+ const {cleanJourney,cleanMaterialChecks}=await import('../wellbeing.ts');
+ assert.deepEqual(cleanJourney({recipeId:'r1',done:[0,1,1,9,-1]}),{recipeId:'r1',done:[0,1]});
+ assert.deepEqual(cleanMaterialChecks({r1:['fio','fio',123]}),{r1:['fio']});
+ await withFullServer({},async({baseUrl,appStore})=>{
+  assert.equal((await fetch(baseUrl+'/api/app/feedback')).status,401);
+  appStore.saveFeedback('example','recipes','Teste');
+  appStore.saveFeedback('example','count','Atualizado');
+  assert.equal(appStore.listFeedback().length,1);
+  assert.equal(appStore.getFeedback('example')?.reason,'count');
+  const reg=await fetch(baseUrl+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Teste Cliente',email:'feedback@example.com',password:'SenhaSegura123'})});
+  const cookie=reg.headers.get('set-cookie')?.split(';')[0]??'';
+  assert.equal((await fetch(baseUrl+'/api/admin/feedback',{headers:{Cookie:cookie}})).status,403);
+ });
+});

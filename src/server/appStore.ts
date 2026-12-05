@@ -161,6 +161,12 @@ export class SqliteAppStore {
         updated_at TEXT NOT NULL
       );
 
+      CREATE TABLE IF NOT EXISTS user_feedback (
+        user_id TEXT PRIMARY KEY,
+        reason TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS ai_usage (
         user_id TEXT NOT NULL,
         usage_date TEXT NOT NULL,
@@ -518,6 +524,15 @@ export class SqliteAppStore {
     return now;
   }
 
+  getFeedback(userId:string):{reason:string;note:string;updatedAt:string}|null {
+    return (this.db.prepare('SELECT reason,note,updated_at AS updatedAt FROM user_feedback WHERE user_id=?').get(userId) as {reason:string;note:string;updatedAt:string}|undefined)??null;
+  }
+  saveFeedback(userId:string,reason:string,note:string):void {
+    this.db.prepare('INSERT INTO user_feedback(user_id,reason,note,updated_at) VALUES(?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET reason=excluded.reason,note=excluded.note,updated_at=excluded.updated_at').run(userId,reason,note,new Date().toISOString());
+  }
+  listFeedback():{reason:string;note:string;updatedAt:string}[] {
+    return this.db.prepare('SELECT reason,note,updated_at AS updatedAt FROM user_feedback ORDER BY updated_at DESC LIMIT 500').all() as {reason:string;note:string;updatedAt:string}[];
+  }
   getAiUsageToday(userId: string, dateKey: string): number {
     const row = this.db
       .prepare('SELECT count FROM ai_usage WHERE user_id = ? AND usage_date = ?')

@@ -1,3 +1,4 @@
+import {isFeedbackReason} from '../wellbeing.ts';
 import { EXTRAS } from './extras.ts';
 import { extraContent } from './extraContent.ts';
 import crypto from 'node:crypto';
@@ -541,6 +542,17 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
     });
   });
 
+  router.get('/api/app/feedback',requirePaidUser,(req:AuthenticatedRequest,res:Response)=>{
+    res.setHeader('Cache-Control','no-store');res.json({feedback:appStore.getFeedback(req.authSession!.user.id)});
+  });
+  router.post('/api/app/feedback',requirePaidUser,(req:AuthenticatedRequest,res:Response)=>{
+    const {reason,note=''}=req.body??{};
+    if(!isFeedbackReason(reason)||typeof note!=='string'||note.length>500){res.status(400).json({error:'Resposta inválida.'});return;}
+    appStore.saveFeedback(req.authSession!.user.id,reason,note.trim());res.json({ok:true});
+  });
+  router.get('/api/admin/feedback',requirePaidUser,(req:AuthenticatedRequest,res:Response)=>{
+    res.setHeader('Cache-Control','no-store');if(!req.authSession!.isAdmin){res.status(403).json({error:'Acesso restrito.'});return;}res.json({feedback:appStore.listFeedback()});
+  });
   router.get('/api/app/sync', requirePaidUser, (req: AuthenticatedRequest, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     const userId = req.authSession!.user.id;

@@ -10,7 +10,8 @@ export type AppTab =
   | 'negocio'
   | 'assistente'
   | 'conta'
-  | 'extras';
+  | 'extras'
+  | 'jornada';
 
 interface HeaderProps {
   activeTab: AppTab;

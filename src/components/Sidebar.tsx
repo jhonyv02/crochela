@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   BookOpen,
+  Gift,
   Calculator,
   FolderHeart,
   Home,
@@ -35,6 +36,7 @@ interface SidebarProps {
 const MAIN_ITEMS: { id: AppTab; label: string }[] = [
   { id: 'inicio', label: 'Início' },
   { id: 'receitas', label: 'Receitas' },
+  { id: 'jornada', label: 'Minha jornada e conquistas' },
   { id: 'minhas-pecas', label: 'Minhas peças' },
   { id: 'aprenda', label: 'Aprenda Crochê' },
   { id: 'ferramentas', label: 'Ferramentas' },
@@ -52,6 +54,8 @@ const TOOL_SHORTCUTS: { id: ToolsSubTab; label: string }[] = [
 
 function getPrimaryIcon(id: AppTab) {
   switch (id) {
+    case 'jornada':
+      return Gift;
     case 'inicio':
       return Home;
     case 'receitas':
