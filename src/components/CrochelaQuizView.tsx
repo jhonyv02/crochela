@@ -5,7 +5,8 @@ import { trackMeta } from '../tracking/browser';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
 import { UTM_KEYS } from '../tracking/shared';
 import type { Recipe, RecipeCategory } from '../types/crochet';
-import type { PublicCheckoutConfig } from './MercadoPagoBrick';
+import { PlanOffers } from './PlanOffers';
+import { BASIC_PRICE_CENTS, planPrice } from '../plans';
 
 // Keep checkout implementation and recipe catalogue out of the initial quiz bundle.
 const formatBRLFromCents = (amount: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount / 100);
@@ -115,7 +116,8 @@ function funnelHref(path: string) {
 export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Choice[]>([]);
-  const [price, setPrice] = useState<number | null>(null);
+  const [showPlans, setShowPlans] = useState(false);
+  const plansHeading = useRef<HTMLDivElement>(null);
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
   const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -133,7 +135,6 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   const demoRecipe = featuredRecipe ?? recipes?.[0];
   const shouldLoadRecipes = step >= 2;
   const showResult = !question;
-  const shouldLoadPrice = step > 0;
 
   // Load result-only content after the visitor has started answering, never on arrival.
   useEffect(() => {
@@ -147,16 +148,8 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   }, [shouldLoadRecipes, showResult, recipes, retryCount]);
 
   useEffect(() => {
-    if (!shouldLoadPrice || price !== null) return;
-    const request = new AbortController();
-    void fetch('/api/checkout/config', { cache: 'no-store', signal: request.signal }).then(async response => {
-      if (!response.ok) return;
-      const config: PublicCheckoutConfig = await response.json();
-      const amount = config.amountCents ?? config.displayAmountCents;
-      if (config.priceSource !== 'invalid' && typeof amount === 'number' && amount > 0) setPrice(amount);
-    }).catch(() => {});
-    return () => request.abort();
-  }, [shouldLoadPrice, showResult, price]);
+    if (showPlans) plansHeading.current?.focus();
+  }, [showPlans]);
 
   useEffect(() => {
     if (started.current) {
@@ -184,6 +177,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
 
   function restart() {
     setAnswers([]);
+    setShowPlans(false);
     setStep(0);
   }
 
@@ -280,14 +274,26 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 <p className="mt-1 text-sm leading-relaxed text-[#604858]">Acesso à Crochela com {recipes ? `${recipes.length} receitas` : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.</p>
                 <p className="mt-2 text-sm font-semibold text-[#8e194b]">Pagamento único · Sem mensalidade</p>
               </div>
-              <a
-                href={funnelHref('/checkout')}
-                onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)}
+              <button
+                type="button"
+                aria-expanded={showPlans}
+                onClick={() => {
+                  if (showPlans) plansHeading.current?.focus();
+                  else setShowPlans(true);
+                }}
                 className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
               >
-                {price === null ? 'Comprar acesso à Crochela' : `Quero acesso por ${formatBRLFromCents(price)}`}
+                Quero o Básico por {formatBRLFromCents(BASIC_PRICE_CENTS)}
                 <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-              </a>
+              </button>
+              {showPlans && (
+                <div ref={plansHeading} tabIndex={-1} aria-label="Planos da Crochela">
+                  <PlanOffers
+                    hrefFor={plan => funnelHref('/checkout?plan=' + plan)}
+                    onChoose={plan => trackMeta('QuizCheckoutClick', { plan, value: planPrice(plan) / 100, currency: 'BRL' }, undefined, true)}
+                  />
+                </div>
+              )}
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
                 <LockKeyhole aria-hidden="true" className="size-4" />Pagamento único pelo Mercado Pago
               </p>
