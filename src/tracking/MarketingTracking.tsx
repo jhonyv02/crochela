@@ -1,3 +1,4 @@
+import { isCrochelaPlan, planPrice } from '../plans';
 import { useEffect, useRef, useState } from 'react';
 import { automaticPixel, captureAttribution, getConsent, retryRevocation, setConsent, trackMeta } from './browser';
 import { MAIN_PRODUCT_ID } from './shared';
@@ -17,10 +18,13 @@ export function MarketingTracking({ route, editing, onClose }: { route: string; 
       return;
     }
     if (consent === 'yes') captureAttribution();
-    if (lastRoute.current === route) return;
-    lastRoute.current = route;
+    const selected = new URLSearchParams(window.location.search).get('plan');
+    const routeKey = route + (route === '/checkout' ? ':' + (selected??'') : '');
+    if (lastRoute.current === routeKey) return;
+    lastRoute.current = routeKey;
     trackMeta('PageView');
-    if (!isQuiz) trackMeta(route === '/' ? 'ViewContent' : 'InitiateCheckout', product);
+    if (route === '/') trackMeta('ViewContent', product);
+    if (route === '/checkout' && isCrochelaPlan(selected)) trackMeta('InitiateCheckout', {...product,value:planPrice(selected)/100,currency:'BRL',plan:selected});
   }, [route, consent, publicPage, isQuiz]);
 
   function choose(value: 'yes' | 'no') {

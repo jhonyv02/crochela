@@ -11,10 +11,8 @@ import { trackMeta } from '../tracking/browser';
 const SalesRecipeDemo = lazy(() => import('./SalesRecipeDemo').then(m => ({ default: m.SalesRecipeDemo })));
 import { UTM_KEYS } from '../tracking/shared';
 import type { Recipe, RecipeCategory } from '../types/crochet';
-import type { PublicCheckoutConfig } from './MercadoPagoBrick';
 
 // Keep checkout implementation and recipe catalogue out of the initial quiz bundle.
-const formatBRLFromCents = (amount: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount / 100);
 
 type Profile = 'aprender' | 'organizar' | 'vender';
 type Choice = {
@@ -188,7 +186,6 @@ export function CrochelaQuizView({ onOpenPrivacy, initialStarted = false, initia
   const [sound, setSound] = useState(initialSound);
   const audio = useRef<AudioContext | null>(null);
   const [answers, setAnswers] = useState<Choice[]>([]);
-  const [price, setPrice] = useState<number | null>(null);
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
   const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -211,7 +208,6 @@ export function CrochelaQuizView({ onOpenPrivacy, initialStarted = false, initia
   const featuredRecipe = matchingRecipes.find(recipe => recipe.difficulty === 'Iniciante') ?? matchingRecipes[0];
   const demoRecipe = featuredRecipe ?? recipes?.[0];
   const shouldLoadRecipes = loading || showResult;
-  const shouldLoadPrice = step >= 0;
 
   // Fetch the large catalogue only when the result is imminent, never during early questions.
   useEffect(() => {
@@ -224,17 +220,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialStarted = false, initia
     return () => { active = false; };
   }, [shouldLoadRecipes, showResult, recipes, retryCount]);
 
-  useEffect(() => {
-    if (!shouldLoadPrice || price !== null) return;
-    const request = new AbortController();
-    void fetch('/api/checkout/config', { cache: 'no-store', signal: request.signal }).then(async response => {
-      if (!response.ok) return;
-      const config: PublicCheckoutConfig = await response.json();
-      const amount = config.amountCents ?? config.displayAmountCents;
-      if (config.priceSource !== 'invalid' && typeof amount === 'number' && amount > 0) setPrice(amount);
-    }).catch(() => {});
-    return () => request.abort();
-  }, [shouldLoadPrice, showResult, price]);
+
 
   useEffect(() => {
     if (started.current) {

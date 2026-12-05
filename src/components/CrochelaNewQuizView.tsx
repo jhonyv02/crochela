@@ -12,7 +12,6 @@ import beanie from '../assets/images/crochet_baby_beanie_1795559474678.webp';
 import bunny from '../assets/images/crochet_amigurumi_bunny_1795559473646.webp';
 import { trackMeta } from '../tracking/browser';
 import { UTM_KEYS } from '../tracking/shared';
-import type { PublicCheckoutConfig } from './MercadoPagoBrick';
 
 const photos = {
   atelier: { src: atelier, alt: 'Fios e peças de crochê em um ateliê' },
@@ -77,7 +76,6 @@ const recommendations = [
   'Escolha uma peça pequena para fazer no seu ritmo e marque as carreiras para retomar quando quiser.',
 ];
 
-const formatBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const actionClass = 'flex min-h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#4b6c17] px-4 py-3 text-center font-bold text-white hover:bg-[#3b5711] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4b6c17]';
 
 function funnelHref(path: string) {
@@ -94,7 +92,6 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [loadingProgress, setLoadingProgress] = useState(0);
-  const [price, setPrice] = useState<number | null>(null);
   const started = useRef(false);
   const completed = useRef(false);
   const focusTarget = useRef<HTMLElement>(null);
@@ -125,17 +122,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
     image.src = nextPhoto.src;
   }, [hasStarted, nextPhoto]);
 
-  useEffect(() => {
-    if (!hasStarted) return;
-    const request = new AbortController();
-    void fetch('/api/checkout/config', { cache: 'no-store', signal: request.signal }).then(async response => {
-      if (!response.ok) return;
-      const config: PublicCheckoutConfig = await response.json();
-      const amount = config.amountCents ?? config.displayAmountCents;
-      if (config.priceSource !== 'invalid' && typeof amount === 'number' && amount > 0) setPrice(amount);
-    }).catch(() => {});
-    return () => request.abort();
-  }, [hasStarted]);
+
 
   useEffect(() => {
     if (!loading) return;

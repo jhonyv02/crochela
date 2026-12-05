@@ -31,10 +31,10 @@ async function withFullServer(
   const mpClient: MercadoPagoClient = {
     async createPayment({ payload }) {
       return {
-        id: '99887766',
+        id: String(Date.now()) + String(Math.floor(Math.random()*100000)),
         status: 'approved',
         status_detail: 'accredited',
-        transaction_amount: 14.9,
+        transaction_amount: payload.transaction_amount,
         currency_id: 'BRL',
         external_reference: payload.external_reference,
         payment_method_id: 'master',
@@ -380,4 +380,36 @@ test('planos: preço oficial e referência preservam clientes antigos', async ()
  assert.equal(planPrice('complete'),4790);
  assert.equal(isBasicReference(BASIC_ORDER_PREFIX+'123'),true);
  assert.equal(isBasicReference('crocheteca_legacy123'),false);
+});
+
+
+test('checkout cobra o plano escolhido, bloqueia preço adulterado, preserva bônus e limita IA no Básico', async () => {
+ await withFullServer({}, async ({baseUrl}) => {
+  const basicConfig=await (await fetch(baseUrl+'/api/checkout/config?plan=basic')).json() as {amountCents:number};
+  const completeConfig=await (await fetch(baseUrl+'/api/checkout/config?plan=complete')).json() as {amountCents:number};
+  assert.equal(basicConfig.amountCents,1490);
+  assert.equal(completeConfig.amountCents,4790);
+  const buy=async(plan:string,amount:number,attempt:string,email:string)=>fetch(baseUrl+'/api/checkout/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({plan,attemptKey:attempt,expectedAmountCents:amount,paymentType:'credit_card',formData:{payment_method_id:'master',token:'tok_master_test_12345',installments:1,transaction_amount:amount/100,payer:{email,identification:{type:'CPF',number:'12345678909'}}}})});
+  assert.equal((await buy('complete',1490,'attempt_wrong_price_001','basic@example.com')).status,400);
+  const basic=await buy('basic',1490,'attempt_new_basic_001','basic@example.com');
+  assert.equal(basic.status,201);
+  const data=await basic.json() as {order:{orderId:string;externalReference:string;accessGranted:boolean;amountCents:number};orderToken:string};
+  assert.equal(data.order.amountCents,1490);
+  assert.equal(data.order.accessGranted,true);
+  assert.match(data.order.externalReference,/^crocheteca_basic_/);
+  const register=await fetch(baseUrl+'/api/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Cliente Básico',email:'basic@example.com',password:'SenhaSegura123',orderId:data.order.orderId,orderToken:data.orderToken})});
+  assert.equal(register.status,201);
+  const cookie=register.headers.get('set-cookie')?.split(';')[0]??'';
+  assert.equal((await fetch(baseUrl+'/api/ai/status',{headers:{Cookie:cookie}})).status,403);
+  const extras=await (await fetch(baseUrl+'/api/extras',{headers:{Cookie:cookie}})).json() as {bonuses:unknown[]};
+  assert.equal(extras.bonuses.length,3);
+  const complete=await buy('complete',4790,'attempt_new_complete_001','basic@example.com');
+  assert.equal(complete.status,201);
+  const upgraded=await complete.json() as {order:{orderId:string;amountCents:number;accessGranted:boolean};orderToken:string};
+  assert.equal(upgraded.order.amountCents,4790);
+  assert.equal(upgraded.order.accessGranted,true);
+  const claim=await fetch(baseUrl+'/api/auth/claim-order',{method:'POST',headers:{'Content-Type':'application/json',Cookie:cookie},body:JSON.stringify({orderId:upgraded.order.orderId,orderToken:upgraded.orderToken})});
+  assert.equal(claim.status,200);
+  assert.equal((await fetch(baseUrl+'/api/ai/status',{headers:{Cookie:cookie}})).status,200);
+ });
 });
