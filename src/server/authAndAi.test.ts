@@ -372,3 +372,12 @@ test('Assistente Gemini retorna 503 sem chave, responde quando configurada e apl
     }
   );
 });
+
+
+test('planos: preço oficial e referência preservam clientes antigos', async () => {
+ const {planPrice,isBasicReference,BASIC_ORDER_PREFIX}=await import('../plans.ts');
+ assert.equal(planPrice('basic'),1490);
+ assert.equal(planPrice('complete'),4790);
+ assert.equal(isBasicReference(BASIC_ORDER_PREFIX+'123'),true);
+ assert.equal(isBasicReference('crocheteca_legacy123'),false);
+});

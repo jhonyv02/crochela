@@ -1,3 +1,5 @@
+import { PlanOffers } from './PlanOffers';
+import { planPrice } from '../plans';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Gift, LockKeyhole, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
@@ -517,16 +519,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialStarted = false, initia
                 </div>
               </section>
 
-              <a
-                href={funnelHref('/checkout')}
-                onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)}
-                className="relative mt-4 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
-              >
-                <span aria-hidden="true" className="pointer-events-none absolute -inset-1 rounded-[14px] shadow-[0_0_16px_rgba(185,29,89,0.55)] motion-safe:animate-pulse" />
-                <ButtonShine />
-                <span className="relative">{price === null ? 'Comprar acesso à Crochela' : `Quero acesso por ${formatBRLFromCents(price)}`}</span>
-                <ArrowRight aria-hidden="true" className="relative size-5 shrink-0" />
-              </a>
+              <PlanOffers hrefFor={plan=>funnelHref('/checkout?plan='+plan)} onChoose={plan=>trackMeta('QuizCheckoutClick',{content_ids:['crochela'],value:planPrice(plan)/100,currency:'BRL',plan},undefined,true)} />
 
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
                 <LockKeyhole aria-hidden="true" className="size-4" />Pagamento único pelo Mercado Pago

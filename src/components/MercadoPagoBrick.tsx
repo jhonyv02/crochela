@@ -1,3 +1,4 @@
+import { BASIC_RECIPE_COUNT, planTitle, type CrochelaPlan } from '../plans';
 import {checkoutAttribution,trackMeta,trackPurchase} from '../tracking/browser';
 import {commerceData,paymentInfoEventId,purchaseEventId} from '../tracking/shared';
 import { HERO_IMAGE } from '../data/recipes';
@@ -18,6 +19,7 @@ import {
 
 export interface CheckoutExtra { id:string; title:string; description:string; priceCents:number; image:string }
 export interface PublicCheckoutConfig {
+  plan?: CrochelaPlan;
   extras?: CheckoutExtra[];
   configured: boolean;
   mode: 'sandbox' | 'production';
@@ -349,6 +351,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
                   body: JSON.stringify({
                     attemptKey: attemptKeyRef.current,
                     expectedAmountCents,
+                    plan: config?.plan,
                     extraIds,
                     marketing: checkoutAttribution(),
                     paymentType: submitted?.selectedPaymentMethod,
@@ -678,7 +681,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
               </div>
             </div>
 
-            {claimDone || (hasPaidAccess && !order.extras?.length) ? (
+            {claimDone ? (
               <button
                 type="button"
                 onClick={onBackToApp}
@@ -956,8 +959,8 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
         <div className="flex items-start gap-4 pb-5 border-b border-[#E5E2DC]">
           <img src={HERO_IMAGE} alt="Imagem ilustrativa de peças de crochê" width={120} height={90} className="w-[92px] sm:w-[120px] aspect-[4/3] object-cover rounded-lg border border-[#E5E2DC]"/>
           <div className="min-w-0 flex-1">
-            <h1 className="font-display font-bold text-lg sm:text-xl">Crochela — Acesso completo</h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#575D59]">{totalRecipesCount} receitas cadastradas · áudio · contador · calculadoras</p>
+            <h1 className="font-display font-bold text-lg sm:text-xl">{planTitle(config.plan??'complete')}</h1>
+            <p className="mt-1 text-xs sm:text-sm text-[#575D59]">{config.plan==='basic'?BASIC_RECIPE_COUNT:totalRecipesCount} receitas cadastradas · áudio · contador · calculadoras</p>
             <p className="mt-2 font-bold text-2xl text-[#1B5E4A] tabular-nums" data-testid="checkout-panel-price">{config.amountCents===null?'Preço indisponível':formatBRLFromCents(config.amountCents)}</p>
             <p className="text-xs text-[#575D59]">Pagamento único · Sem mensalidade</p>
           </div>
@@ -965,7 +968,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
         <div className="space-y-2">
           <h2 className="text-base font-bold">O que está incluído</h2>
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-[#575D59]">
-            {['Receitas com materiais e instruções','Contador de carreiras e leitura em áudio','Calculadoras de preço e novelos','Assistente de crochê com IA'].map(item=><li key={item} className="flex items-start gap-2"><Check className="w-4 h-4 shrink-0 text-[#1B5E4A]" aria-hidden="true"/>{item}</li>)}
+            {(config.plan==='basic'?['32 receitas iniciais com materiais e instruções','Contador e leitura pela voz do aparelho','Calculadoras de preço e novelos','3 presentes do quiz']:['Biblioteca completa de receitas','Contador de carreiras e leitura em áudio neural','Calculadoras de preço e novelos','Assistente de crochê com IA','3 presentes do quiz']).map(item=><li key={item} className="flex items-start gap-2"><Check className="w-4 h-4 shrink-0 text-[#1B5E4A]" aria-hidden="true"/>{item}</li>)}
           </ul>
         </div>
         {enableExtras && !!config.extras?.length && <fieldset disabled={submitting || brickLoading} className="space-y-3 disabled:opacity-60">
@@ -984,7 +987,7 @@ export const MercadoPagoBrick: React.FC<MercadoPagoBrickProps> = ({
         </fieldset>}
         <section aria-label="Detalhes da compra" aria-live="polite" className="rounded-xl border border-[#DDE5DD] bg-[#F8FAF8] p-4 space-y-2 text-sm">
           <h2 className="font-bold text-base mb-2">Detalhes da compra</h2>
-          <div className="flex justify-between gap-3"><span>Crochela — Acesso completo</span><span className="shrink-0 tabular-nums">{formatBRLFromCents(config.amountCents??0)}</span></div>
+          <div className="flex justify-between gap-3"><span>{planTitle(config.plan??'complete')}</span><span className="shrink-0 tabular-nums">{formatBRLFromCents(config.amountCents??0)}</span></div>
           {selectedExtras.map(x=><div key={x.id} className="flex justify-between gap-3"><span>{x.title}</span><span className="shrink-0 tabular-nums">{formatBRLFromCents(x.priceCents)}</span></div>)}
           <div className="border-t border-[#DDE5DD] pt-3 flex justify-between items-center font-bold"><span>Total a pagar</span><span className="text-xl sm:text-2xl text-[#1B5E4A] tabular-nums">{formattedTotal}</span></div>
           <p className="text-xs text-[#575D59]">Pagamento único, em reais. Confira os itens antes de pagar.</p>

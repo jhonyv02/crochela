@@ -436,7 +436,7 @@ export class SqliteAppStore {
       .prepare(
         `SELECT * FROM entitlements
          WHERE user_id = ? AND status = 'active'
-         ORDER BY granted_at DESC
+         ORDER BY CASE WHEN instr(external_reference, 'crocheteca_basic_') = 1 THEN 1 ELSE 0 END, granted_at DESC
          LIMIT 1`
       )
       .get(userId) as SqlEntitlementRow | undefined;

@@ -1,3 +1,4 @@
+import { BASIC_ORDER_PREFIX, isCrochelaPlan, isBasicReference, planPrice, planTitle, type CrochelaPlan } from '../plans.ts';
 import { availableExtras, resolveExtras, type OrderExtra } from './extras.ts';
 import crypto from 'node:crypto';
 import express, { type Request, type Response, type Router } from 'express';
@@ -248,10 +249,14 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
     res.json({ ok: true });
   });
 
-  router.get('/api/checkout/config', (_req: Request, res: Response) => {
+  router.get('/api/checkout/config', (req: Request, res: Response) => {
     const config = getConfig();
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ ...getPublicCheckoutConfig(config), extras: availableExtras(config.mode) });
+    const requested = req.query.plan;
+    if (requested !== undefined && !isCrochelaPlan(requested)) { res.status(400).json({error:'Plano inválido.'}); return; }
+    const plan: CrochelaPlan | undefined = isCrochelaPlan(requested) ? requested : config.mode === 'production' ? 'complete' : undefined;
+    const publicConfig = getPublicCheckoutConfig(config);
+    res.json({ ...publicConfig, ...(plan ? {plan, amountCents:config.priceConfigured?planPrice(plan):null, displayAmountCents:config.priceSource==='invalid'?null:planPrice(plan), offer:{...publicConfig.offer,title:planTitle(plan)}} : {}), extras: availableExtras(config.mode) });
   });
 
   router.post('/api/checkout/orders', async (req: Request, res: Response) => {
@@ -284,7 +289,10 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
     let extras: OrderExtra[];
     try { extras = resolveExtras(body.extraIds, config.mode).map(({id,title,priceCents})=>({id,title,priceCents})); }
     catch (err) { res.status(400).json({error: (err as Error).message}); return; }
-    const totalCents = config.priceCents + extras.reduce((sum,x)=>sum+x.priceCents,0);
+    if (body.plan !== undefined && !isCrochelaPlan(body.plan)) { res.status(400).json({error:'Plano inválido.'}); return; }
+    const plan: CrochelaPlan = isCrochelaPlan(body.plan) ? body.plan : 'complete';
+    const basePrice = body.plan !== undefined || config.mode === 'production' ? planPrice(plan) : config.priceCents;
+    const totalCents = basePrice + extras.reduce((sum,x)=>sum+x.priceCents,0);
     if (
       body.expectedAmountCents !== undefined &&
       Number(body.expectedAmountCents) !== totalCents
@@ -372,7 +380,7 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
         });
         return;
       }
-      if (existingOrder.amountCents !== totalCents || JSON.stringify(existingOrder.extras) !== JSON.stringify(extras) || existingOrder.paymentMethod !== methodCategory) { res.status(409).json({error:'A tentativa já pertence a outro pedido. Inicie uma nova tentativa.'}); return; }
+      if (isBasicReference(existingOrder.externalReference) !== (plan === 'basic') || existingOrder.amountCents !== totalCents || JSON.stringify(existingOrder.extras) !== JSON.stringify(extras) || existingOrder.paymentMethod !== methodCategory) { res.status(409).json({error:'A tentativa já pertence a outro pedido. Inicie uma nova tentativa.'}); return; }
       if (existingOrder.status !== 'erro' || existingOrder.mpPaymentId) {
         res.status(200).json({
           order: toPublicOrderView(existingOrder),
@@ -390,7 +398,7 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
       existingOrder ??
       options.store.createPendingAttempt({
         id: crypto.randomUUID(),
-        externalReference: `crocheteca_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`,
+        externalReference: `${plan === 'basic' ? BASIC_ORDER_PREFIX : 'crocheteca_'}${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`,
         attemptKey,
         buyerSessionHash,
         environment: config.mode,
@@ -407,7 +415,7 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
 
     const mpPayload: MercadoPagoPaymentCreatePayload = {
       transaction_amount: Number((order.amountCents / 100).toFixed(2)),
-      description: ['Crochela — Acesso completo', ...order.extras.map(x=>x.title)].join(' + '),
+      description: [planTitle(plan), ...order.extras.map(x=>x.title)].join(' + '),
       payment_method_id: paymentMethodId,
       external_reference: order.externalReference,
       payer: {
@@ -420,6 +428,7 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
         order_id: order.id,
         environment: config.mode,
         extra_ids: order.extras.map(x=>x.id).join(','),
+        plan,
       },
     };
 

@@ -24,6 +24,7 @@ import { clampStepNumber, formatDuration, normalizeText } from '../utils/crochet
 import { LearnView } from './LearnView';
 
 interface CrochetingModeViewProps {
+  localVoiceOnly?: boolean;
   recipe: Recipe;
   currentStepNumber: number;
   rowCount: number;
@@ -57,6 +58,7 @@ interface WakeLockSentinelLike {
 }
 
 export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
+  localVoiceOnly = false,
   recipe,
   currentStepNumber,
   rowCount,
@@ -67,7 +69,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
   onChangeTimerSeconds,
 }) => {
   const { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
-    useSpeechReader();
+    useSpeechReader(localVoiceOnly);
 
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [showTimerBox, setShowTimerBox] = useState(timerSeconds > 0);

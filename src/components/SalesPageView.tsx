@@ -55,7 +55,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
     setConfigLoading(true);
     setConfigError(null);
     try {
-      const res = await fetch('/api/checkout/config', { cache: 'no-store' });
+      const res = await fetch('/api/checkout/config?plan=complete', { cache: 'no-store' });
       if (!res.ok) {
         throw new Error('Falha ao obter configuração do checkout.');
       }

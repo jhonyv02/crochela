@@ -1,3 +1,5 @@
+import { PlanOffers } from './PlanOffers';
+import { planPrice } from '../plans';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import atelier from '../assets/images/hero_crochela_atelier_1795482932587.webp';
@@ -204,9 +206,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} className="font-display text-2xl font-bold leading-tight focus:outline-none sm:text-[28px]">Sua recomendação está pronta</h1>
             <p className="mt-4 leading-relaxed">{recommendations[answers[1]]}</p>
             <p className="mb-5 mt-3 leading-relaxed">A Crochela é o aplicativo para encontrar receitas, acompanhar suas carreiras e calcular o preço das suas peças pelo celular.</p>
-            <a href={funnelHref('/checkout')} onClick={() => trackMeta('QuizCheckoutClick', {}, undefined, true)} className={actionClass}>
-              {price === null ? 'Quero acessar a Crochela' : `Quero acessar a Crochela por ${formatBRL.format(price / 100)}`}
-            </a>
+            <PlanOffers hrefFor={plan=>funnelHref('/checkout?plan='+plan)} onChoose={plan=>trackMeta('QuizCheckoutClick',{content_ids:['crochela'],value:planPrice(plan)/100,currency:'BRL',plan},undefined,true)} />
             <p className="mt-3 text-sm text-[#555c4a]">Pagamento único pelo Mercado Pago</p>
           </section>
         ) : showingReply ? (

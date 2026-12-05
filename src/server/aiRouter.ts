@@ -1,3 +1,4 @@
+import { isBasicReference } from '../plans.ts';
 import { GoogleGenAI } from '@google/genai';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
@@ -122,6 +123,10 @@ async function generateOpenAiAnswer(input: AiGeneratorInput): Promise<string> {
 export function createAiRouter(options: AiRouterOptions): Router {
   const router = express.Router();
   const requirePaidUser = createRequirePaidUserMiddleware(options.appStore);
+  const requireCompleteUser = (req: AuthenticatedRequest, res: Response, next: () => void) => requirePaidUser(req,res,()=>{
+    if (!req.authSession!.isAdmin && isBasicReference(req.authSession!.entitlement?.externalReference)) { res.status(403).json({error:'Recurso exclusivo do plano Crochela Completo.'}); return; }
+    next();
+  });
   const getOpenAiKey = () => process.env.OPENAI_API_KEY?.trim() || null;
   const getApiKey = options.getApiKey ?? (() => getOpenAiKey() || process.env.GEMINI_API_KEY?.trim() || null);
   const getDailyLimit =
@@ -221,7 +226,7 @@ export function createAiRouter(options: AiRouterOptions): Router {
     });
   }
 
-  router.post('/api/ai/recipe-speech', requirePaidUser, async (req: AuthenticatedRequest, res: Response) => {
+  router.post('/api/ai/recipe-speech', requireCompleteUser, async (req: AuthenticatedRequest, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     const apiKey = getOpenAiKey();
     if (!speechEnabled() || !apiKey) {
@@ -267,7 +272,7 @@ export function createAiRouter(options: AiRouterOptions): Router {
   });
 
 
-  router.get('/api/ai/status', requirePaidUser, (req: AuthenticatedRequest, res: Response) => {
+  router.get('/api/ai/status', requireCompleteUser, (req: AuthenticatedRequest, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     const dailyLimit = getDailyLimit();
     const usedToday = options.appStore.getAiUsageToday(req.authSession!.user.id, getTodayDateKey());
@@ -281,7 +286,7 @@ export function createAiRouter(options: AiRouterOptions): Router {
 
   router.post(
     '/api/ai/crochet-assistant',
-    requirePaidUser,
+    requireCompleteUser,
     async (req: AuthenticatedRequest, res: Response) => {
       res.setHeader('Cache-Control', 'no-store');
 

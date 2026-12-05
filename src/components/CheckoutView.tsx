@@ -1,3 +1,5 @@
+import { PlanOffers } from './PlanOffers';
+import { isCrochelaPlan } from '../plans';
 import React, { useEffect, useState, useCallback } from 'react';
 import { ArrowLeft, Check, Lock, ShieldCheck, Smartphone } from 'lucide-react';
 import { RECIPES } from '../data/recipes';
@@ -12,9 +14,11 @@ interface CheckoutViewProps {
  onLoginWithOrder?: (payload:{email:string;password:string;orderId:string;orderToken?:string})=>Promise<void>;
 }
 export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPrivacy,...auth})=>{
+ const requestedPlan=new URLSearchParams(window.location.search).get('plan');
+ const plan=isCrochelaPlan(requestedPlan)?requestedPlan:null;
  const [config,setConfig]=useState<PublicCheckoutConfig|null>(null),[loadingConfig,setLoadingConfig]=useState(true),[configError,setConfigError]=useState<string|null>(null);
- const loadConfig=useCallback(async()=>{setLoadingConfig(true);setConfigError(null);try{const res=await fetch('/api/checkout/config',{cache:'no-store'});if(!res.ok)throw Error('Falha ao carregar configuração do pagamento.');setConfig(await res.json());}catch(e){setConfigError(e instanceof Error?e.message:'Erro de conexão.');}finally{setLoadingConfig(false);}},[]);
- useEffect(()=>{void loadConfig();},[loadConfig]);
+ const loadConfig=useCallback(async()=>{setLoadingConfig(true);setConfigError(null);try{const res=await fetch('/api/checkout/config?plan='+encodeURIComponent(plan??'complete'),{cache:'no-store'});if(!res.ok)throw Error('Falha ao carregar configuração do pagamento.');setConfig(await res.json());}catch(e){setConfigError(e instanceof Error?e.message:'Erro de conexão.');}finally{setLoadingConfig(false);}},[plan]);
+ useEffect(()=>{if(plan)void loadConfig();},[loadConfig,plan]);
   return (
     <div className="min-h-screen bg-[#F7F7F5] text-[#1F2421]">
       <header className="bg-white border-b border-[#E5E2DC]">
@@ -25,7 +29,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPriv
         </div>
       </header>
       <main className="max-w-[700px] mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-5">
-        <MercadoPagoBrick config={config} configLoading={loadingConfig} configError={configError} onRetryConfig={loadConfig} onBackToApp={()=>onNavigate('/app')} {...auth} enableExtras totalRecipesCount={RECIPES.length}/>
+        {!plan ? <PlanOffers hrefFor={chosen=>{const url=new URL(window.location.href);url.searchParams.set('plan',chosen);return url.pathname+url.search;}}/> : <MercadoPagoBrick config={config} configLoading={loadingConfig} configError={configError} onRetryConfig={loadConfig} onBackToApp={()=>onNavigate('/app')} {...auth} enableExtras totalRecipesCount={RECIPES.length}/>}
         <section aria-label="Informações sobre sua compra" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[
             {icon:Lock,title:'Privacidade',body:'Os dados do cartão são processados pelo Mercado Pago.'},

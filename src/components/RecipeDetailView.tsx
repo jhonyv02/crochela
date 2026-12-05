@@ -27,6 +27,7 @@ import { RecipeChartDiagram } from './RecipeChartDiagram';
 import { RecipeImage } from './RecipeImage';
 
 interface RecipeDetailViewProps {
+  localVoiceOnly?: boolean;
   recipe: Recipe;
   isFavorite: boolean;
   isCompleted: boolean;
@@ -44,6 +45,7 @@ interface RecipeDetailViewProps {
 }
 
 export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
+  localVoiceOnly = false,
   recipe,
   isFavorite,
   isCompleted,
@@ -60,7 +62,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
   onOpenFullscreenCounter,
 }) => {
   const { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
-    useSpeechReader();
+    useSpeechReader(localVoiceOnly);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [showQuickRef, setShowQuickRef] = useState(false);
 

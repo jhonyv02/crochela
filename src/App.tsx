@@ -1,3 +1,4 @@
+import { BASIC_RECIPE_COUNT, isBasicReference } from './plans';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -94,6 +95,8 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
     logout,
   } = useAuthSession();
 
+  const isBasic = !session.isAdmin && isBasicReference(session.entitlement?.externalReference);
+  const availableRecipes = useMemo(()=>isBasic?RECIPES.slice(0,BASIC_RECIPE_COUNT):RECIPES,[isBasic]);
   const autostartSkipOnboarding =
     typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('autostart') === '1';
@@ -150,19 +153,19 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
 
   const filteredRecipes = useMemo(
     () =>
-      filterAndSortRecipes(RECIPES, {
+      filterAndSortRecipes(availableRecipes, {
         query,
         category: selectedCategory,
         difficulty: selectedDifficulty,
         sortBy,
         onlyCurated,
       }),
-    [query, selectedCategory, selectedDifficulty, sortBy, onlyCurated]
+    [availableRecipes, query, selectedCategory, selectedDifficulty, sortBy, onlyCurated]
   );
 
   const favoriteRecipes = useMemo(
     () =>
-      filterAndSortRecipes(RECIPES, {
+      filterAndSortRecipes(availableRecipes, {
         query: '',
         category: 'Todas',
         difficulty: 'Todas',
@@ -170,17 +173,17 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
         onlyFavorites: true,
         favoriteIds: progress.favorites,
       }),
-    [progress.favorites]
+    [availableRecipes, progress.favorites]
   );
 
   const selectedRecipe = useMemo(
-    () => RECIPES.find((r) => r.id === selectedRecipeId) ?? null,
-    [selectedRecipeId]
+    () => availableRecipes.find((r) => r.id === selectedRecipeId) ?? null,
+    [availableRecipes, selectedRecipeId]
   );
 
   const lastRecipe = useMemo(
-    () => RECIPES.find((r) => r.id === progress.lastRecipeId) ?? null,
-    [progress.lastRecipeId]
+    () => availableRecipes.find((r) => r.id === progress.lastRecipeId) ?? null,
+    [availableRecipes, progress.lastRecipeId]
   );
 
   const lastRecipeStep = lastRecipe
@@ -212,6 +215,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   };
 
   const handleOpenRecipe = (recipeId: string) => {
+    if (!availableRecipes.some(r=>r.id===recipeId)) return;
     markRecipeOpened(recipeId);
     setSelectedRecipeId(recipeId);
     setIsCrochetingMode(false);
@@ -230,7 +234,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   };
 
   const handleOpenSurprise = () => {
-    const picked = pickSurpriseRecipe(RECIPES, surpriseRecipe?.id ?? selectedRecipeId ?? undefined);
+    const picked = pickSurpriseRecipe(availableRecipes, surpriseRecipe?.id ?? selectedRecipeId ?? undefined);
     setSurpriseRecipe(picked);
   };
 
@@ -348,7 +352,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
         activeTab={activeTab}
         activeToolsSubTab={activeToolsSubTab}
         hasSelectedRecipe={selectedRecipe !== null}
-        totalRecipesCount={RECIPES.length}
+        totalRecipesCount={availableRecipes.length}
         myProjectsCount={progress.myProjects.length}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
@@ -381,8 +385,10 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
         )}
 
         <main className="flex-1 pb-28 lg:pb-12">
+          {isBasic && <div className="m-3 rounded-xl border border-[#edd0dc] bg-[#fff5f8] p-3 text-sm flex flex-wrap items-center justify-between gap-2"><span>Você está no Crochela Básico · 32 receitas iniciais</span><a href="/checkout?plan=complete" className="font-bold underline text-[#8e194b]">Conhecer o Completo</a></div>}
           {selectedRecipe && isCrochetingMode ? (
             <CrochetingModeView
+              localVoiceOnly={isBasic}
               recipe={selectedRecipe}
               currentStepNumber={progress.recipeSteps[selectedRecipe.id] ?? 1}
               rowCount={progress.recipeRows[selectedRecipe.id] ?? 0}
@@ -394,6 +400,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
             />
           ) : selectedRecipe ? (
             <RecipeDetailView
+              localVoiceOnly={isBasic}
               recipe={selectedRecipe}
               isFavorite={progress.favorites.includes(selectedRecipe.id)}
               isCompleted={progress.completed.includes(selectedRecipe.id)}
@@ -417,7 +424,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
               lastRecipeStep={lastRecipeStep}
               lastRecipeRows={lastRecipeRows}
               activeCustomProject={activeCustomProject}
-              totalRecipesCount={RECIPES.length}
+              totalRecipesCount={availableRecipes.length}
               onContinueRecipe={(id) => {
                 markRecipeOpened(id);
                 setSelectedRecipeId(id);
@@ -435,7 +442,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
             <LibraryView
               mode="biblioteca"
               recipes={filteredRecipes}
-              totalRecipesCount={RECIPES.length}
+              totalRecipesCount={availableRecipes.length}
               lastRecipe={lastRecipe}
               lastRecipeStep={lastRecipeStep}
               lastRecipeRows={lastRecipeRows}
@@ -483,7 +490,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
               onSelectCounter={setActiveCounterId}
               onUpdateCounter={updateStandaloneCounter}
               onAddCounter={addStandaloneCounter}
-              recipes={RECIPES}
+              recipes={availableRecipes}
               recipeRows={progress.recipeRows}
               lastRecipeId={progress.lastRecipeId}
               onChangeRecipeRowCount={setRecipeRowCount}
@@ -499,7 +506,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
           ) : activeTab === 'extras' ? (
             <ExtrasView />
           ) : activeTab === 'assistente' ? (
-            <AssistantView />
+            isBasic ? <section className="mx-auto max-w-lg p-6 text-center space-y-4"><h2 className="font-bold text-xl">Assistente exclusivo do Crochela Completo</h2><p>Desbloqueie todas as coleções, voz neural e assistente de IA com o plano completo.</p><a href="/checkout?plan=complete" className="block rounded-xl bg-[#b91d59] p-3 font-bold text-white">Conhecer o plano completo</a></section> : <AssistantView />
           ) : (
             <AboutAccessView
               user={session.user}
@@ -521,7 +528,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
                 ·
               </span>
               <span className="tabular-nums">
-                {RECIPES.length} receitas em passo a passo no navegador
+                {availableRecipes.length} receitas em passo a passo no navegador
               </span>
             </div>
 

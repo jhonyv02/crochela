@@ -73,7 +73,7 @@ function availableVoices() {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
   return window.speechSynthesis.getVoices().filter(v => /^pt(?:[-_]|$)/i.test(v.lang)).sort((a, b) => rankVoice(b) - rankVoice(a));
 }
-export function useSpeechReader() {
+export function useSpeechReader(localVoiceOnly = false) {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [rate, setRate] = useState(1.0);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(availableVoices);
@@ -180,7 +180,7 @@ export function useSpeechReader() {
     };
     // A manually selected device voice remains available, including offline.
     // Unlock audio in the original click gesture before awaiting the network.
-    if (voiceId || !navigator.onLine || normalized.length > 700 || normalized.length < 2 ||
+    if (localVoiceOnly || voiceId || !navigator.onLine || normalized.length > 700 || normalized.length < 2 ||
         Date.now() < neuralUnavailableUntil || typeof AudioContext === 'undefined') {
       localPlayback();
       return;
@@ -239,6 +239,6 @@ export function useSpeechReader() {
         localPlayback();
       }
     })();
-  }, [rate, voiceId, stop, clearTimer, clearVoiceNotice]);
+  }, [rate, voiceId, stop, clearTimer, clearVoiceNotice, localVoiceOnly]);
   return { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop };
 }
