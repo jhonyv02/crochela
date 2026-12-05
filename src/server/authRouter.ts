@@ -1,5 +1,5 @@
 import {isFeedbackReason} from '../wellbeing.ts';
-import { EXTRAS } from './extras.ts';
+import { EXTRAS, isPdfExtra, pdfExtraReady, pdfExtraDirectory } from './extras.ts';
 import { extraContent } from './extraContent.ts';
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -237,8 +237,28 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
     }));
     res.json({
       bonuses: BONUS_PDFS.map(({ title, file, cover }) => ({ title, cover, downloadUrl: `/api/extras/bonus/${file}` })),
-      extras: EXTRAS.filter(x=>req.authSession!.isAdmin || ids.has(x.id)).map(x=>({...x, entries: extraContent(x.id)})),
+      extras: EXTRAS.filter(x=>req.authSession!.isAdmin || ids.has(x.id)).map(x=>({...x, entries: extraContent(x.id), ...(pdfExtraReady(x.id) ? { downloadUrl: `/api/extras/paid/${x.id}` } : {})})),
     });
+  });
+
+  // Only the explicitly allowlisted cover is public; paid files remain private.
+  router.get('/api/extras/cover/:id', (req, res) => {
+    const id = String(req.params.id);
+    if (!isPdfExtra(id) || !pdfExtraReady(id)) { res.sendStatus(404); return; }
+    res.setHeader('Cache-Control','public, max-age=3600');
+    res.sendFile(path.join(pdfExtraDirectory(id),'cover.webp'));
+  });
+
+  router.get('/api/extras/paid/:id', requirePaidUser, (req: AuthenticatedRequest, res: Response) => {
+    const id = String(req.params.id);
+    if (!isPdfExtra(id) || !pdfExtraReady(id)) { res.sendStatus(404); return; }
+    const authorized = req.authSession!.isAdmin || appStore.getActiveOrderIdsForUser(req.authSession!.user.id).some(orderId => {
+      const order = orderStore.getById(orderId);
+      return Boolean(order?.accessGranted && order.extras.some(x => x.id === id));
+    });
+    if (!authorized) { res.sendStatus(403); return; }
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.download(path.join(pdfExtraDirectory(id),'material.pdf'), `${id}.pdf`);
   });
 
   router.get('/api/extras/bonus/:file', requirePaidUser, (req, res) => {

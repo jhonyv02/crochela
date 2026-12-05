@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { availableExtras, resolveExtras } from './extras.ts';
@@ -42,4 +42,20 @@ test('persist selected extras, grant only approved order and survive database re
 test('old sqlite database migrates without deleting existing orders',()=>{
  const dir=mkdtempSync(join(tmpdir(),'crocheteca-legacy-')),db=join(dir,'orders.sqlite');
  try{let s=new SqliteOrderStore(db);s.createPendingAttempt({id:'old',externalReference:'old-ref',attemptKey:'old-attempt',buyerSessionHash:'hash',environment:'sandbox',amountCents:1490,paymentMethod:'pix'});s.close();const raw=new DatabaseSync(db);raw.exec('ALTER TABLE orders DROP COLUMN extras_json');raw.close();s=new SqliteOrderStore(db);assert.equal(s.getById('old')?.amountCents,1490);assert.deepEqual(s.getById('old')?.extras,[]);s.close();}finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+test('new paid extras require all three private files and explicit production opt-in',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'crochela-paid-extras-'));
+ const id='primeira-peca-7-dias';
+ const env={CROCHETECA_PAID_EXTRAS_DIR:dir,CROCHETECA_ENABLED_EXTRAS:'receitas-50,'+id};
+ try {
+  assert.deepEqual(availableExtras('production',env).map(x=>x.id),['receitas-50']);
+  mkdirSync(join(dir,id));
+  writeFileSync(join(dir,id,'material.pdf'),'test fixture');
+  writeFileSync(join(dir,id,'entries.json'),'[]');
+  assert.throws(()=>resolveExtras([id],'production',env));
+  writeFileSync(join(dir,id,'cover.webp'),'test fixture');
+  assert.equal(resolveExtras([id],'production',env)[0].priceCents,990);
+  assert.deepEqual(availableExtras('production',{CROCHETECA_PAID_EXTRAS_DIR:dir}),[]);
+ } finally { rmSync(dir,{recursive:true,force:true}); }
 });

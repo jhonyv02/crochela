@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { isPdfExtra, pdfExtraReady, pdfExtraDirectory } from './extras.ts';
 import type { ExtraId } from './extras.ts';
 export interface ExtraEntry { title: string; description: string; steps: string[]; diagram?: string[] }
 const families = [
@@ -39,4 +42,11 @@ const business: ExtraEntry[] = [
  {title:'Ficha de custos',description:'Preencha antes de definir o preço.',steps:['Materiais: R$ [ ] | Embalagem: R$ [ ] | Horas: [ ] × valor/hora R$ [ ]','Some despesas, taxas e custos indiretos. Defina sua margem e confira se o preço final cobre tudo.','Registre o valor e prazo acordados com a cliente.']},
  {title:'Checklist de fotos e divulgação',description:'Prepare sua vitrine.',steps:['Use luz natural indireta e fundo limpo. Fotografe a peça inteira, o acabamento e uma referência de escala.','Informe materiais, medidas, preço e prazo reais.','Peça autorização antes de divulgar fotos ou comentários de clientes.']},
 ];
-export function extraContent(id: ExtraId): ExtraEntry[] { return id==='receitas-50'?recipes:id==='biblia-pontos'?samples:business; }
+export function extraContent(id: ExtraId): ExtraEntry[] {
+ if (isPdfExtra(id)) {
+  if (!pdfExtraReady(id)) return [];
+  try { const entries = JSON.parse(readFileSync(path.join(pdfExtraDirectory(id),'entries.json'),'utf8')); return Array.isArray(entries) ? entries : []; }
+  catch { return []; }
+ }
+ return id==='receitas-50'?recipes:id==='biblia-pontos'?samples:business;
+}
