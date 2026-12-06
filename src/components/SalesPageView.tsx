@@ -1,3 +1,4 @@
+import { COMPLETE_PRICE_CENTS } from '../plans';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -36,7 +37,7 @@ interface SalesPageViewProps {
   hasPaidAccess?: boolean;
 }
 
-const INITIAL_PREVIEW_CENTS = 1490;
+const INITIAL_PREVIEW_CENTS = COMPLETE_PRICE_CENTS;
 
 const FASHION_SETS = RECIPES.filter(recipe => recipe.category === 'Conjuntos');
 const BEACH_PIECES = RECIPES.filter(recipe => recipe.category === 'Saias de praia');
@@ -83,7 +84,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   const totalRecipes = RECIPES.length;
   const showcaseThumbs = RECIPES.slice(1, 4);
 
-  // Quando o servidor configurar preço real (amountCents), ele sempre prevalece sobre o preview inicial (R$ 14,90)
+  // Quando o servidor configurar preço real (amountCents), ele sempre prevalece sobre o preview do plano completo
   const effectiveDisplayCents =
     config === null
       ? INITIAL_PREVIEW_CENTS
