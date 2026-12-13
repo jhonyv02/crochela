@@ -1,3 +1,4 @@
+import { language, tr } from '../i18n';
 import React, { useEffect, useId, useState } from 'react';
 import { AlertCircle, Camera, Send, Sparkles, X } from 'lucide-react';
 import { compressImageFileToDataUrl } from '../utils/imageUpload';
@@ -18,11 +19,11 @@ interface AiStatusResponse {
 }
 
 const QUICK_QUESTIONS = [
-  'Por que meu tapete está ondulando?',
-  'Como faço um anel mágico?',
-  'Por que minha peça está ficando torta?',
-  'Qual agulha devo utilizar?',
-  'Como aumentar o tamanho da peça?',
+  tr("Por que meu tapete está ondulando?", "¿Por qué se ondula mi alfombra?"),
+  tr("Como faço um anel mágico?", "¿Cómo hago un anillo mágico?"),
+  tr("Por que minha peça está ficando torta?", "¿Por qué mi pieza está quedando torcida?"),
+  tr("Qual agulha devo utilizar?", "¿Qué aguja debo utilizar?"),
+  tr("Como aumentar o tamanho da peça?", "¿Cómo aumento el tamaño de la pieza?"),
 ];
 
 export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({context,compact=false}) => {
@@ -105,6 +106,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
         body: JSON.stringify({
+          language,
           question: trimmed,
           recipeContext: context,
           imageBase64: photoSnapshot?.base64,
@@ -172,7 +174,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E5E2DC] pb-5">
         <div>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">
-            Assistente de Crochê
+            {tr("Assistente de Crochê", "Asistente de crochet")}
           </h1>
           <p className="mt-1 text-sm sm:text-base text-[#575D59]">
             Tire dúvidas por texto ou envie uma foto da sua peça para identificar erros, pontos,
@@ -185,7 +187,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
             data-testid="ai-quota-badge"
             className="text-xs font-semibold text-[#1B5E4A] tabular-nums shrink-0"
           >
-            Perguntas restantes hoje: {status.remainingToday} / {status.dailyLimit}
+            {tr('Perguntas restantes hoje:','Preguntas restantes hoy:')} {status.remainingToday} / {status.dailyLimit}
           </span>
         )}
       </div>
@@ -206,10 +208,10 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
       {/* Perguntas rápidas */}
       <div className="space-y-2.5">
         <p className="text-xs font-bold uppercase tracking-wide text-[#575D59]">
-          Perguntas rápidas
+          {tr("Perguntas rápidas", "Preguntas rápidas")}
         </p>
         <div className="flex flex-wrap gap-2">
-          {(context ? ['Explique esta etapa com palavras simples.','Como conferir os pontos nesta carreira?','O que faço se a peça estiver diferente?'] : QUICK_QUESTIONS).map((q) => (
+          {(context ? [tr("Explique esta etapa com palavras simples.", "Explica este paso con palabras sencillas."),tr("Como conferir os pontos nesta carreira?", "¿Cómo compruebo los puntos en esta vuelta?"),tr("O que faço se a peça estiver diferente?", "¿Qué hago si la pieza queda diferente?")] : QUICK_QUESTIONS).map((q) => (
             <button
               key={q}
               type="button"
@@ -232,12 +234,12 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
               className="bg-white rounded-3xl border border-[#E5E2DC] p-5 space-y-3"
             >
               <div className="space-y-2 border-b border-[#EFECE6] pb-3">
-                <p className="text-xs font-bold text-[#1B5E4A]">Sua dúvida</p>
+                <p className="text-xs font-bold text-[#1B5E4A]">{tr("Sua dúvida", "Tu pregunta")}</p>
                 <p className="text-sm sm:text-base font-semibold text-[#1F2421]">{turn.question}</p>
                 {turn.photoPreview && (
                   <img
                     src={turn.photoPreview}
-                    alt="Foto enviada da peça de crochê"
+                    alt={tr("Foto enviada da peça de crochê", "Foto de la pieza de crochet enviada")}
                     className="w-36 h-36 object-cover rounded-2xl border border-[#E5E2DC]"
                   />
                 )}
@@ -254,7 +256,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
               ) : (
                 <p className="text-sm text-[#575D59] inline-flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
-                  <span>Analisando sua dúvida de crochê...</span>
+                  <span>{tr("Analisando sua dúvida de crochê...", "Analizando tu pregunta de crochet...")}</span>
                 </p>
               )}
             </div>
