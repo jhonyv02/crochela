@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
+import { createCaktoRouter } from './src/server/caktoRouter.ts';
 import { createAiRouter } from './src/server/aiRouter.ts';
 import { SqliteAppStore } from './src/server/appStore.ts';
 import { createAuthAndSyncRouter } from './src/server/authRouter.ts';
@@ -37,6 +38,7 @@ async function startServer() {
   const sessionSecret =
     process.env.CROCHETECA_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 
+  app.use(createCaktoRouter(appStore));
   app.use(
     createCheckoutRouter({
       store,
