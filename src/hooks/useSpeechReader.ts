@@ -1,3 +1,4 @@
+import type { CrochelaLanguage } from '../i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const VOICE_KEY = 'crochela_speech_voice_v3';
@@ -12,18 +13,25 @@ const maleVoice = (voice: SpeechSynthesisVoice) =>
 const googleBrazilianVoice = (voice: SpeechSynthesisVoice) =>
   brazilian(voice) && /google/i.test(voice.name) && !maleVoice(voice);
 
-export function rankVoice(voice: SpeechSynthesisVoice) {
+export function rankVoice(voice: SpeechSynthesisVoice, lang: CrochelaLanguage = 'pt') {
   // Prefer Brazilian Portuguese and a known clear female voice. Never override
   // a reader's explicitly chosen voice; this ranking is for automatic selection.
-  return (brazilian(voice) ? 1000 : 0)
+  return ((lang === 'es' ? /^es(?:[-_]|$)/i.test(voice.lang) : brazilian(voice)) ? 1000 : 0)
     + (naturalVoice(voice) ? 70 : 0)
     + (femaleVoice(voice) ? 100 : 0)
-    + (googleBrazilianVoice(voice) ? 110 : 0)
+    + (lang === 'pt' && googleBrazilianVoice(voice) ? 110 : 0)
     - (maleVoice(voice) ? 120 : 0)
     + (voice.default ? 2 : 0);
 }
-export function normalizeCrochetSpeech(text: string) {
-  const terms: Record<string, [string, string]> = {
+export function normalizeCrochetSpeech(text: string, lang: CrochelaLanguage = 'pt') {
+  const terms: Record<string, [string, string]> = lang === 'es' ? {
+    corr: ['cadeneta','cadenetas'], pbx: ['punto deslizado','puntos deslizados'],
+    pb: ['punto bajo','puntos bajos'], mpa: ['medio punto alto','medios puntos altos'],
+    pa: ['punto alto','puntos altos'], pad: ['punto alto doble','puntos altos dobles'],
+    aum: ['aumento','aumentos'], dim: ['disminución','disminuciones'],
+    pip: ['punto popcorn','puntos popcorn'], pv: ['punto en V','puntos en V'],
+    am: ['anillo mágico','anillos mágicos'],
+  } : {
     corr: ['correntinha', 'correntinhas'], pbx: ['ponto baixíssimo', 'pontos baixíssimos'],
     pb: ['ponto baixo', 'pontos baixos'], mpa: ['meio ponto alto', 'meios pontos altos'],
     pa: ['ponto alto', 'pontos altos'], pad: ['ponto alto duplo', 'pontos altos duplos'],
@@ -42,10 +50,10 @@ export function normalizeCrochetSpeech(text: string) {
     .replace(/(\d)\s*[-–]\s*(?=\d)/g, '$1 a ')
     .replace(/(\d)\s*mm\b/gi, '$1 milímetros')
     .replace(/(\d)\s*cm\b/gi, '$1 centímetros')
-    .replace(/(\d)\s*g\b/gi, '$1 gramas')
+    .replace(/(\d)\s*g\b/gi, lang === 'es' ? '$1 gramos' : '$1 gramas')
     .replace(/\bponto\(s\)/gi, 'pontos')
     .replace(/\baprox\./gi, 'aproximadamente')
-    .replace(/->/g, ', depois ')
+    .replace(/->/g, lang === 'es' ? ', después ' : ', depois ')
     .replace(/\s*;\s*/g, '. ')
     .replace(/\.{2,}/g, '.')
     .replace(/\s+/g, ' ').trim();
@@ -66,18 +74,18 @@ function splitSpeech(text: string): string[] {
   if (rest) chunks.push(rest);
   return chunks;
 }
-function savedVoice() {
-  try { return localStorage.getItem(VOICE_KEY) || ''; } catch { return ''; }
+function savedVoice(lang: CrochelaLanguage) {
+  try { return localStorage.getItem(lang === 'es' ? VOICE_KEY + '_es' : VOICE_KEY) || ''; } catch { return ''; }
 }
-function availableVoices() {
+function availableVoices(lang: CrochelaLanguage) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return [];
-  return window.speechSynthesis.getVoices().filter(v => /^pt(?:[-_]|$)/i.test(v.lang)).sort((a, b) => rankVoice(b) - rankVoice(a));
+  return window.speechSynthesis.getVoices().filter(v => (lang === 'es' ? /^es(?:[-_]|$)/i : /^pt(?:[-_]|$)/i).test(v.lang)).sort((a, b) => rankVoice(b,lang) - rankVoice(a,lang));
 }
-export function useSpeechReader(localVoiceOnly = false) {
+export function useSpeechReader(localVoiceOnly = false, lang: CrochelaLanguage = 'pt') {
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [rate, setRate] = useState(1.0);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(availableVoices);
-  const [voiceId, setVoiceId] = useState(savedVoice);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => availableVoices(lang));
+  const [voiceId, setVoiceId] = useState(() => savedVoice(lang));
   const [voiceUnavailableNotice, setVoiceUnavailableNotice] = useState<string | null>(null);
   const timer = useRef<number | null>(null);
   const session = useRef(0);
@@ -108,26 +116,27 @@ export function useSpeechReader(localVoiceOnly = false) {
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const synth = window.speechSynthesis;
-    const refresh = () => setVoices(availableVoices());
+    const refresh = () => setVoices(availableVoices(lang));
     refresh();
+    setVoiceId(savedVoice(lang));
     synth.addEventListener('voiceschanged', refresh);
     return () => synth.removeEventListener('voiceschanged', refresh);
-  }, []);
+  }, [lang]);
   useEffect(() => () => stop(), [stop]);
   const chooseVoice = useCallback((id: string) => {
     stop();
     setVoiceId(id);
-    try { localStorage.setItem(VOICE_KEY, id); } catch {}
-  }, [stop]);
+    try { localStorage.setItem(lang === 'es' ? VOICE_KEY + '_es' : VOICE_KEY, id); } catch {}
+  }, [stop, lang]);
   const speak = useCallback((id: string, text: string, customRate?: number, onEndCallback?: () => void) => {
     if (currentId.current === id) { stop(); return; }
     stop();
     clearVoiceNotice();
     if (typeof window === 'undefined') return;
     const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
-    const voiceList = availableVoices();
+    const voiceList = availableVoices(lang);
     const selected = voiceList.find(v => v.voiceURI === voiceId) ?? voiceList[0];
-    const normalized = normalizeCrochetSpeech(text);
+    const normalized = normalizeCrochetSpeech(text, lang);
     const chunks = splitSpeech(normalized);
     if (!chunks.length) return;
     const token = session.current;
@@ -136,7 +145,7 @@ export function useSpeechReader(localVoiceOnly = false) {
     const fail = () => {
       if (session.current !== token) return;
       stop();
-      setVoiceUnavailableNotice('Não foi possível reproduzir a voz. Confira se a voz Português (Brasil) está instalada nas configurações do aparelho e tente novamente.');
+      setVoiceUnavailableNotice(lang === 'es' ? 'No se pudo reproducir el audio. Instala una voz en español en los ajustes del dispositivo e inténtalo de nuevo.' : 'Não foi possível reproduzir a voz. Confira se a voz Português (Brasil) está instalada nas configurações do aparelho e tente novamente.');
     };
     const next = (index: number) => {
       if (session.current !== token) return;
@@ -150,7 +159,7 @@ export function useSpeechReader(localVoiceOnly = false) {
       }
       const chunk = chunks[index];
       const utterance = new SpeechSynthesisUtterance(chunk);
-      utterance.lang = selected?.lang || 'pt-BR';
+      utterance.lang = selected?.lang || (lang === 'es' ? 'es-MX' : 'pt-BR');
       if (selected) utterance.voice = selected;
       // Keep instructions clear and conversational without dragging the voice.
       // Neural voices already have natural prosody; avoid excessive pitch shifts.
@@ -172,7 +181,7 @@ export function useSpeechReader(localVoiceOnly = false) {
     };
     const localPlayback = () => {
       if (session.current !== token) return;
-      if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || (lang === 'es' && !selected)) {
         fail();
         return;
       }
@@ -199,7 +208,7 @@ export function useSpeechReader(localVoiceOnly = false) {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: normalized }),
+          body: JSON.stringify({ text: normalized, language: lang }),
           signal: controller.signal,
         });
         if (!response.ok) {
@@ -235,10 +244,10 @@ export function useSpeechReader(localVoiceOnly = false) {
         fetchRef.current = null;
         audioContextRef.current = null;
         void context.close().catch(() => {});
-        setVoiceUnavailableNotice('A voz neural está indisponível neste momento. Usando a voz do aparelho como alternativa.');
+        setVoiceUnavailableNotice(lang === 'es' ? 'La voz neuronal no está disponible. Usando la voz del dispositivo.' : 'A voz neural está indisponível neste momento. Usando a voz do aparelho como alternativa.');
         localPlayback();
       }
     })();
-  }, [rate, voiceId, stop, clearTimer, clearVoiceNotice, localVoiceOnly]);
+  }, [rate, voiceId, stop, clearTimer, clearVoiceNotice, localVoiceOnly, lang]);
   return { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop };
 }
