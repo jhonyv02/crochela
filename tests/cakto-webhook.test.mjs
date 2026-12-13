@@ -31,7 +31,7 @@ test('Cakto grouped webhook authenticates, deduplicates, captures fees and revok
     assert.equal((await fetch(url)).status,200);
     const checkoutUrl=url.replace('/api/webhooks/cakto','/api/cakto/checkout');
     delete process.env.CAKTO_CHECKOUT_URL;
-    assert.deepEqual(await (await fetch(checkoutUrl)).json(),{url:null});
+    assert.deepEqual(await (await fetch(checkoutUrl)).json(),{url:'https://pay.cakto.com.br/3dbdkos_1461820'});
     process.env.CAKTO_CHECKOUT_URL='https://example.test/';
     assert.deepEqual(await (await fetch(checkoutUrl)).json(),{url:null});
     process.env.CAKTO_CHECKOUT_URL='https://pay.cakto.com.br/test-checkout';
