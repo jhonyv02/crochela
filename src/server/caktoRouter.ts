@@ -21,7 +21,7 @@ export function createCaktoRouter(appStore: SqliteAppStore) {
   router.get('/api/cakto/checkout',(_req,res)=>{
     res.setHeader('Cache-Control','no-store');
     let url: URL | undefined;
-    try {url=new URL(process.env.CAKTO_CHECKOUT_URL || '');}catch{}
+    try {url=new URL(process.env.CAKTO_CHECKOUT_URL?.trim() || 'https://pay.cakto.com.br/3dbdkos_1461820');}catch{}
     const ready=Boolean(process.env.CAKTO_WEBHOOK_SECRET?.trim() &&
       process.env.CAKTO_PRODUCT_ID?.trim() && Number(process.env.CAKTO_PRICE_CENTS ?? '790')===790 &&
       (process.env.CAKTO_CURRENCY ?? 'USD')==='USD' && url &&
