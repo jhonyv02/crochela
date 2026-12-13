@@ -1,9 +1,10 @@
-import { tr } from '../i18n';
+import { language, tr } from '../i18n';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
 import React from 'react';
 import { Check, ArrowRight } from 'lucide-react';
 import { BASIC_RECIPE_COUNT, planPrice, planTitle, type CrochelaPlan } from '../plans';
 export function PlanOffers({hrefFor,onChoose}:{hrefFor:(plan:CrochelaPlan)=>string;onChoose?:(plan:CrochelaPlan)=>void}) {
+  if(language==='es')return <section className="mt-5 space-y-3 rounded-2xl border bg-white p-4 text-center"><h2 className="font-bold text-lg">Crochela completo</h2><p>Pago único, sin mensualidades. Consulta el precio internacional en Cakto.</p><a href={hrefFor('complete')} className="block rounded-xl bg-[#b91d59] p-4 font-bold text-white">Ver precio y medios de pago</a><PurchaseGuarantee /></section>;
   const offers: {plan:CrochelaPlan; features:string[]; note:string}[] = [
     {plan:'complete',features:[tr("Biblioteca completa de receitas e coleções de moda praia, bolsas e sapatinhos", "Biblioteca completa de patrones y colecciones de moda de playa, bolsos y zapatitos"),tr("Receitas narradas por voz neural (quando disponível)", "Patrones narrados con voz neuronal (cuando esté disponible)"),tr("Assistente de crochê com inteligência artificial", "Asistente de crochet con inteligencia artificial"),tr("Contador de carreiras, calculadoras e ferramentas", "Contador de vueltas, calculadoras y herramientas"),tr("Os 3 presentes do quiz incluídos", "Los 3 regalos del cuestionario incluidos")],note:tr("Para aproveitar todos os recursos da Crochela.", "Para aprovechar todas las funciones de Crochela.")},
     {plan:'basic',features:[BASIC_RECIPE_COUNT+tr(' receitas iniciais com materiais e passo a passo',' patrones iniciales con materiales e instrucciones paso a paso'),tr("Leitura em áudio pela voz do aparelho", "Lectura en audio con la voz del dispositivo"),tr("Contador de carreiras e calculadoras", "Contador de vueltas y calculadoras"),tr("Os 3 presentes do quiz incluídos", "Los 3 regalos del cuestionario incluidos")],note:tr("Não inclui as coleções adicionais, voz neural nem assistente de IA.", "No incluye las colecciones adicionales, voz neuronal ni asistente de IA.")}
