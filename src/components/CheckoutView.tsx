@@ -15,12 +15,36 @@ interface CheckoutViewProps {
  onRegisterWithOrder?: (payload:{name:string;email:string;password:string;orderId:string;orderToken?:string})=>Promise<void>;
  onLoginWithOrder?: (payload:{email:string;password:string;orderId:string;orderToken?:string})=>Promise<void>;
 }
+function InternationalCheckout({onNavigate,onOpenPrivacy}:Pick<CheckoutViewProps,'onNavigate'|'onOpenPrivacy'>){
+  const [url,setUrl]=useState<string|null>(null);
+  const [loading,setLoading]=useState(true);
+  useEffect(()=>{
+    let active=true;
+    fetch('/api/cakto/checkout',{cache:'no-store'}).then(async res=>{if(!res.ok)throw Error('Unavailable');return res.json();}).then(data=>{
+      if(!active)return;
+      try{const target=new URL(data.url);if(target.protocol==='https:'&&target.hostname==='pay.cakto.com.br'&&!target.username&&!target.password)setUrl(target.href);}catch{}
+    }).catch(()=>{}).finally(()=>{if(active)setLoading(false);});
+    return ()=>{active=false;};
+  },[]);
+  return <main className="min-h-screen bg-[#F7F7F5] p-5"><section className="mx-auto max-w-lg rounded-3xl border bg-white p-6 space-y-5 text-center">
+    <button type="button" onClick={()=>onNavigate('/')} className="underline text-sm">Volver</button>
+    <h1 className="font-display text-3xl font-bold text-[#1B5E4A]">Crochela</h1>
+    <h2 className="text-xl font-bold">Acceso completo</h2>
+    <p>Pago único, sin mensualidades. Consulta el precio y los medios de pago disponibles en Cakto.</p>
+    <p className="text-sm text-[#575D59]">La traducción de los patrones, el audio y la aplicación todavía está en curso.</p>
+    {loading?<p role="status">Cargando el pago seguro…</p>:url?<a href={url} className="block rounded-xl bg-[#1B5E4A] p-4 font-bold text-white">Continuar al pago en Cakto</a>:<p role="status">El pago internacional aún no está disponible.</p>}
+    <p className="text-sm">Después de pagar, usa el correo de compra y el código del pedido para recuperar tu acceso.</p>
+    <button type="button" onClick={()=>onNavigate('/app')} className="block w-full underline font-semibold">Ya compré. Acceder a mi cuenta</button>
+    <button type="button" onClick={onOpenPrivacy} className="text-xs underline">Preferencias de privacidad</button>
+  </section></main>;
+}
 export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPrivacy,...auth})=>{
  const requestedPlan=new URLSearchParams(window.location.search).get('plan');
  const plan=isCrochelaPlan(requestedPlan)?requestedPlan:null;
  const [config,setConfig]=useState<PublicCheckoutConfig|null>(null),[loadingConfig,setLoadingConfig]=useState(true),[configError,setConfigError]=useState<string|null>(null);
  const loadConfig=useCallback(async()=>{setLoadingConfig(true);setConfigError(null);try{const res=await fetch('/api/checkout/config?plan='+encodeURIComponent(plan??'complete'),{cache:'no-store'});if(!res.ok)throw Error(tr("Falha ao carregar configuração do pagamento.", "No se pudo cargar la configuración de pago."));setConfig(await res.json());}catch(e){setConfigError(e instanceof Error?e.message:tr("Erro de conexão.", "Error de conexión."));}finally{setLoadingConfig(false);}},[plan]);
- useEffect(()=>{if(plan)void loadConfig();},[loadConfig,plan]);
+ useEffect(()=>{if(plan&&language!=='es')void loadConfig();},[loadConfig,plan]);
+  if(language==='es')return <InternationalCheckout onNavigate={onNavigate} onOpenPrivacy={onOpenPrivacy}/>;
   return (
     <div className="min-h-screen bg-[#F7F7F5] text-[#1F2421]">
       <header className="bg-white border-b border-[#E5E2DC]">

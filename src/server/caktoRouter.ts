@@ -17,6 +17,17 @@ const statuses = {purchase_approved:'paid',refund:'refunded',chargeback:'charged
 export function createCaktoRouter(appStore: SqliteAppStore) {
   const router=express.Router();
   router.get('/api/webhooks/cakto',(_req,res)=>{res.setHeader('Cache-Control','no-store');res.json({ok:true,endpoint:'cakto',configured:Boolean(process.env.CAKTO_WEBHOOK_SECRET?.trim()&&process.env.CAKTO_PRODUCT_ID?.trim()&&Number(process.env.CAKTO_PRICE_CENTS??'790')===790&&(process.env.CAKTO_CURRENCY??'USD')==='USD')});});
+  // Expose only a validated public checkout link, never credentials.
+  router.get('/api/cakto/checkout',(_req,res)=>{
+    res.setHeader('Cache-Control','no-store');
+    let url: URL | undefined;
+    try {url=new URL(process.env.CAKTO_CHECKOUT_URL || '');}catch{}
+    const ready=Boolean(process.env.CAKTO_WEBHOOK_SECRET?.trim() &&
+      process.env.CAKTO_PRODUCT_ID?.trim() && Number(process.env.CAKTO_PRICE_CENTS ?? '790')===790 &&
+      (process.env.CAKTO_CURRENCY ?? 'USD')==='USD' && url &&
+      url.protocol==='https:' && url.hostname==='pay.cakto.com.br' && !url.username && !url.password);
+    res.json({url:ready?url!.href:null});
+  });
   router.post('/api/webhooks/cakto',express.raw({type:'application/json',limit:'256kb'}),(req,res)=>{
     const secret=process.env.CAKTO_WEBHOOK_SECRET?.trim();
     const productId=process.env.CAKTO_PRODUCT_ID?.trim();
