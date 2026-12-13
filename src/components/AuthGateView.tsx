@@ -246,7 +246,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                   required
                   value={referenceOrPaymentId}
                   onChange={(e) => setReferenceOrPaymentId(e.target.value)}
-                  placeholder="Ex: código do pedido ou nº Mercado Pago"
+                  placeholder="Ex: código Cakto ou nº Mercado Pago"
                   className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base font-mono"
                 />
               </div>
