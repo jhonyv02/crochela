@@ -509,7 +509,7 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
     }
     if (referenceOrPaymentId.length < 4) {
       res.status(400).json({
-        error: 'Informe o código do pedido ou ID do pagamento Mercado Pago.',
+        error: 'Informe o código do pedido Cakto ou Mercado Pago, ou o ID do pagamento Mercado Pago.',
       });
       return;
     }
