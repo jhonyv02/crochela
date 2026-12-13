@@ -1,9 +1,11 @@
+import { localizeRecipe, localizeDifficulty } from '../data/localizeRecipe';
 import { tr } from '../i18n';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Plus, RotateCcw } from 'lucide-react';
 import type { Recipe } from '../types/crochet';
 
-export function SalesRecipeDemo({ recipe }: { recipe: Recipe }) {
+export function SalesRecipeDemo({ recipe: sourceRecipe }: { recipe: Recipe }) {
+  const recipe = localizeRecipe(sourceRecipe);
   const [stepIndex, setStepIndex] = useState(0);
   const [rows, setRows] = useState(0);
   const step = recipe.steps[stepIndex];
@@ -15,7 +17,7 @@ export function SalesRecipeDemo({ recipe }: { recipe: Recipe }) {
       <p className="mt-1 text-sm leading-relaxed text-[#604858]">{tr("Veja as instruções do catálogo e teste o contador de carreiras. Esta demonstração não altera seus projetos.", "Consulta las instrucciones del catálogo y prueba el contador de vueltas. Esta demostración no modifica tus proyectos.")}</p>
       <div className="mt-4 flex items-center gap-3">
         <img src={recipe.imageUrl} alt={`Referência visual: ${recipe.title}`} width={88} height={88} loading="lazy" className="size-[88px] shrink-0 rounded-xl object-cover" />
-        <div className="min-w-0"><p className="font-bold">{recipe.title}</p><p className="mt-1 text-sm text-[#604858]">{recipe.difficulty} · {tr('Agulha','Aguja')} {recipe.hookSize}</p><p className="text-sm text-[#604858]">{recipe.yarn}</p></div>
+        <div className="min-w-0"><p className="font-bold">{recipe.title}</p><p className="mt-1 text-sm text-[#604858]">{localizeDifficulty(recipe.difficulty)} · {tr('Agulha','Aguja')} {recipe.hookSize}</p><p className="text-sm text-[#604858]">{recipe.yarn}</p></div>
       </div>
       <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
         <summary className="cursor-pointer font-semibold text-[#8e194b]">{tr("Ver lista de materiais", "Ver lista de materiales")}</summary>
