@@ -1,3 +1,4 @@
+import { isInternationalMarket, INTERNATIONAL_PRICE_CENTS, INTERNATIONAL_PRICE_LABEL } from '../internationalCheckout';
 import { language, tr } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
@@ -284,20 +285,20 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 }}
                 className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
               >
-                {tr('Quero o Básico por','Quiero el básico por')} {formatBRLFromCents(BASIC_PRICE_CENTS)}
+                {isInternationalMarket ? tr('Quero o acesso vitalício por','Quiero acceso de por vida por') : tr('Quero o Básico por','Quiero el básico por')} {isInternationalMarket ? INTERNATIONAL_PRICE_LABEL : formatBRLFromCents(BASIC_PRICE_CENTS)}
                 <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
               </button>
-              {language === 'es' && <p className="mt-3 text-sm">La aplicación, los patrones y el pago aún están en portugués. Los precios se muestran en BRL.</p>}
+              {language === 'es' && !isInternationalMarket && <p className="mt-3 text-sm">La aplicación, los patrones y el pago aún están en portugués. Los precios se muestran en BRL.</p>}
               {showPlans && (
                 <div ref={plansHeading} tabIndex={-1} aria-label={tr("Planos da Crochela", "Planes de Crochela")}>
                   <PlanOffers
                     hrefFor={plan => funnelHref('/checkout?plan=' + plan)}
-                    onChoose={plan => trackMeta('QuizCheckoutClick', { plan, value: planPrice(plan) / 100, currency: 'BRL' }, undefined, true)}
+                    onChoose={plan => trackMeta('QuizCheckoutClick', { plan, value: (isInternationalMarket ? INTERNATIONAL_PRICE_CENTS : planPrice(plan)) / 100, currency: isInternationalMarket ? 'USD' : 'BRL' }, undefined, true)}
                   />
                 </div>
               )}
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
-                <LockKeyhole aria-hidden="true" className="size-4" />{tr("Pagamento único pelo Mercado Pago", "Pago único por Mercado Pago")}
+                <LockKeyhole aria-hidden="true" className="size-4" />{isInternationalMarket?tr("Pagamento único pela Cakto","Pago único por Cakto"):tr("Pagamento único pelo Mercado Pago", "Pago único por Mercado Pago")}
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#8e194b]">
                 <a href={funnelHref('/#por-dentro')} className="py-2 underline">{tr("Ver o aplicativo por dentro", "Conocer la aplicación por dentro")}</a>
