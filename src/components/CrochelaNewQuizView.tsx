@@ -82,6 +82,7 @@ const actionClass = 'flex min-h-14 w-full cursor-pointer items-center justify-ce
 function funnelHref(path: string) {
   const source = new URLSearchParams(window.location.search);
   const target = new URL(path, window.location.origin);
+  if (language === 'es' || source.has('lang')) target.searchParams.set('lang', language);
   for (const key of [...UTM_KEYS, 'fbclid']) {
     const value = source.get(key);
     if (value && value.length <= (key === 'fbclid' ? 500 : 200)) target.searchParams.set(key, value);
