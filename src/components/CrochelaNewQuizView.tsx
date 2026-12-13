@@ -1,3 +1,4 @@
+import { language, tr } from '../i18n';
 import { PlanOffers } from './PlanOffers';
 import { planPrice } from '../plans';
 import { useEffect, useRef, useState } from 'react';
@@ -14,66 +15,66 @@ import { trackMeta } from '../tracking/browser';
 import { UTM_KEYS } from '../tracking/shared';
 
 const photos = {
-  atelier: { src: atelier, alt: 'Fios e peças de crochê em um ateliê' },
-  booties: { src: booties, alt: 'Par de sapatinhos de crochê' },
-  bag: { src: bag, alt: 'Bolsa feita em crochê' },
-  blanket: { src: blanket, alt: 'Manta de crochê' },
-  basket: { src: basket, alt: 'Cesto de crochê para vaso' },
-  coasters: { src: coasters, alt: 'Conjunto de porta-copos de crochê' },
-  beanie: { src: beanie, alt: 'Gorro infantil de crochê' },
-  bunny: { src: bunny, alt: 'Coelho feito em crochê' },
+  atelier: { src: atelier, alt: tr("Fios e peças de crochê em um ateliê", "Hilos y piezas de crochet en un taller") },
+  booties: { src: booties, alt: tr("Par de sapatinhos de crochê", "Par de zapatitos de crochet") },
+  bag: { src: bag, alt: tr("Bolsa feita em crochê", "Bolso de crochet") },
+  blanket: { src: blanket, alt: tr("Manta de crochê", "Manta de crochet") },
+  basket: { src: basket, alt: tr("Cesto de crochê para vaso", "Cesta de crochet para maceta") },
+  coasters: { src: coasters, alt: tr("Conjunto de porta-copos de crochê", "Juego de posavasos de crochet") },
+  beanie: { src: beanie, alt: tr("Gorro infantil de crochê", "Gorro infantil de crochet") },
+  bunny: { src: bunny, alt: tr("Coelho feito em crochê", "Conejo de crochet") },
 };
 
 const questions = [
   {
-    title: 'Você já sabe fazer crochê?',
+    title: tr("Você já sabe fazer crochê?", "¿Ya sabes tejer a crochet?"),
     photo: photos.atelier,
     replyPhoto: photos.booties,
     choices: [
-      { label: 'Já faço há bastante tempo', reply: 'Então você já pode explorar modelos diferentes e usar o contador de carreiras para acompanhar as receitas mais longas.' },
-      { label: 'Sei o básico', reply: 'Comece por uma receita do seu nível, com a lista de materiais e o passo a passo juntos. Assim você pratica os pontos que já conhece.' },
-      { label: 'Nunca peguei na agulha', reply: 'Comece com um projeto iniciante. Escolha uma peça pequena e confira o fio e a agulha indicados antes de fazer os primeiros pontos.' },
+      { label: tr("Já faço há bastante tempo", "Llevo bastante tiempo tejiendo"), reply: tr("Então você já pode explorar modelos diferentes e usar o contador de carreiras para acompanhar as receitas mais longas.", "Entonces puedes explorar diferentes modelos y usar el contador de vueltas para seguir los patrones más largos.") },
+      { label: tr("Sei o básico", "Sé lo básico"), reply: tr("Comece por uma receita do seu nível, com a lista de materiais e o passo a passo juntos. Assim você pratica os pontos que já conhece.", "Empieza con un patrón de tu nivel, con la lista de materiales y las instrucciones paso a paso. Así practicas los puntos que ya conoces.") },
+      { label: tr("Nunca peguei na agulha", "Nunca he usado una aguja de crochet"), reply: tr("Comece com um projeto iniciante. Escolha uma peça pequena e confira o fio e a agulha indicados antes de fazer os primeiros pontos.", "Empieza con un proyecto para principiantes. Elige una pieza pequeña y revisa el hilo y la aguja indicados antes de hacer los primeros puntos.") },
     ],
   },
   {
-    title: 'O que você mais quer fazer com o crochê?',
+    title: tr("O que você mais quer fazer com o crochê?", "¿Qué te gustaría hacer con el crochet?"),
     photo: photos.bunny,
     replyPhoto: photos.bag,
     choices: [
-      { label: 'Fazer peças para vender', reply: 'Escolha um modelo que você consegue repetir e anote material e tempo. A calculadora da Crochela ajuda a incluir os dois no preço da peça.' },
-      { label: 'Organizar as encomendas que já faço', reply: 'Salve as receitas que você usa com frequência e acompanhe o tempo de cada peça. Esses dados ajudam a planejar a próxima encomenda.' },
-      { label: 'Fazer peças bonitas para usar ou presentear', reply: 'Escolha o tipo de peça primeiro. Na biblioteca da Crochela você pode buscar receitas por categoria e salvar suas favoritas.' },
-      { label: 'Ter um hobby para relaxar', reply: 'Vale escolher uma peça pequena e ir no seu ritmo. Você pode marcar o progresso e retomar quando tiver vontade.' },
+      { label: tr("Fazer peças para vender", "Tejer piezas para vender"), reply: tr("Escolha um modelo que você consegue repetir e anote material e tempo. A calculadora da Crochela ajuda a incluir os dois no preço da peça.", "Elige un modelo que puedas repetir y registra el material y el tiempo. La calculadora de Crochela te ayuda a incluir ambos en el precio.") },
+      { label: tr("Organizar as encomendas que já faço", "Organizar los pedidos que ya tengo"), reply: tr("Salve as receitas que você usa com frequência e acompanhe o tempo de cada peça. Esses dados ajudam a planejar a próxima encomenda.", "Guarda los patrones que usas con frecuencia y registra el tiempo de cada pieza. Estos datos te ayudan a planificar tu próximo pedido.") },
+      { label: tr("Fazer peças bonitas para usar ou presentear", "Tejer piezas bonitas para usar o regalar"), reply: tr("Escolha o tipo de peça primeiro. Na biblioteca da Crochela você pode buscar receitas por categoria e salvar suas favoritas.", "Elige primero el tipo de pieza. En la biblioteca de Crochela puedes buscar patrones por categoría y guardar tus favoritos.") },
+      { label: tr("Ter um hobby para relaxar", "Tener un pasatiempo para relajarme"), reply: tr("Vale escolher uma peça pequena e ir no seu ritmo. Você pode marcar o progresso e retomar quando tiver vontade.", "Elige una pieza pequeña y avanza a tu ritmo. Puedes registrar tu progreso y continuar cuando quieras.") },
     ],
   },
   {
-    title: 'Qual é o seu maior desafio com o crochê hoje?',
+    title: tr("Qual é o seu maior desafio com o crochê hoje?", "¿Cuál es tu mayor reto con el crochet hoy?"),
     photo: photos.blanket,
     replyPhoto: photos.basket,
     choices: [
-      { label: 'Minhas peças não ficam como eu quero', reply: 'Antes de começar, confira os materiais e as medidas da receita. Ter essas informações junto do passo a passo facilita seguir a peça.' },
-      { label: 'Eu até faço, mas tenho dúvida de quanto cobrar', reply: 'Some o material e a mão de obra antes de passar o orçamento. A calculadora do app ajuda a colocar esses valores na mesma conta.' },
-      { label: 'Salvo várias receitas e não sei por onde começar', reply: 'Filtre por nível e escolha uma única receita para começar. Salve as outras nos favoritos para revisar depois.' },
-      { label: 'Sempre esqueço em qual carreira parei', reply: 'Use o contador a cada carreira concluída. Na próxima vez, você consegue consultar onde parou pelo celular.' },
+      { label: tr("Minhas peças não ficam como eu quero", "Mis piezas no quedan como quiero"), reply: tr("Antes de começar, confira os materiais e as medidas da receita. Ter essas informações junto do passo a passo facilita seguir a peça.", "Antes de empezar, revisa los materiales y las medidas del patrón. Tener esa información junto a las instrucciones facilita el trabajo.") },
+      { label: tr("Eu até faço, mas tenho dúvida de quanto cobrar", "Sé tejer, pero no sé cuánto cobrar"), reply: tr("Some o material e a mão de obra antes de passar o orçamento. A calculadora do app ajuda a colocar esses valores na mesma conta.", "Suma los materiales y la mano de obra antes de dar un presupuesto. La calculadora te ayuda a incluir ambos valores.") },
+      { label: tr("Salvo várias receitas e não sei por onde começar", "Guardo muchos patrones y no sé por dónde empezar"), reply: tr("Filtre por nível e escolha uma única receita para começar. Salve as outras nos favoritos para revisar depois.", "Filtra por nivel y elige un solo patrón para empezar. Guarda los demás en favoritos.") },
+      { label: tr("Sempre esqueço em qual carreira parei", "Siempre olvido en qué vuelta me quedé"), reply: tr("Use o contador a cada carreira concluída. Na próxima vez, você consegue consultar onde parou pelo celular.", "Usa el contador cada vez que termines una vuelta. La próxima vez podrás consultar dónde te quedaste desde tu celular.") },
     ],
   },
   {
-    title: 'Quanto tempo você consegue separar para fazer crochê?',
+    title: tr("Quanto tempo você consegue separar para fazer crochê?", "¿Cuánto tiempo puedes dedicar al crochet?"),
     photo: photos.coasters,
     replyPhoto: photos.beanie,
     choices: [
-      { label: 'Tenho um tempo livre durante a semana', reply: 'Dá para escolher uma receita, separar os materiais e avançar por etapas ao longo da semana.' },
-      { label: 'Só um pouquinho por dia', reply: 'Faça algumas carreiras de cada vez. O contador ajuda a retomar o projeto no dia seguinte.' },
-      { label: 'Minha rotina é corrida', reply: 'Reserve as peças maiores para depois. Uma receita pequena, com o progresso marcado, cabe melhor nos intervalos.' },
+      { label: tr("Tenho um tempo livre durante a semana", "Tengo tiempo libre durante la semana"), reply: tr("Dá para escolher uma receita, separar os materiais e avançar por etapas ao longo da semana.", "Puedes elegir un patrón, preparar los materiales y avanzar paso a paso durante la semana.") },
+      { label: tr("Só um pouquinho por dia", "Solo un ratito al día"), reply: tr("Faça algumas carreiras de cada vez. O contador ajuda a retomar o projeto no dia seguinte.", "Teje unas vueltas cada vez. El contador te ayuda a retomar el proyecto al día siguiente.") },
+      { label: tr("Minha rotina é corrida", "Tengo una rutina muy ocupada"), reply: tr("Reserve as peças maiores para depois. Uma receita pequena, com o progresso marcado, cabe melhor nos intervalos.", "Deja las piezas grandes para después. Un patrón pequeño, con el progreso registrado, se adapta mejor a tus ratos libres.") },
     ],
   },
 ];
 
 const recommendations = [
-  'Comece por uma peça que você pode repetir e calcule quanto ela custa antes de colocar à venda.',
-  'Escolha uma receita que já funciona para suas encomendas e registre o tempo que leva para terminar cada peça.',
-  'Escolha uma receita adequada ao seu nível e confira os materiais antes de começar sua peça.',
-  'Escolha uma peça pequena para fazer no seu ritmo e marque as carreiras para retomar quando quiser.',
+  tr("Comece por uma peça que você pode repetir e calcule quanto ela custa antes de colocar à venda.", "Empieza con una pieza que puedas repetir y calcula su costo antes de ponerla a la venta."),
+  tr("Escolha uma receita que já funciona para suas encomendas e registre o tempo que leva para terminar cada peça.", "Elige un patrón que ya te funcione para tus pedidos y registra cuánto tardas en terminar cada pieza."),
+  tr("Escolha uma receita adequada ao seu nível e confira os materiais antes de começar sua peça.", "Elige un patrón adecuado a tu nivel y revisa los materiales antes de empezar."),
+  tr("Escolha uma peça pequena para fazer no seu ritmo e marque as carreiras para retomar quando quiser.", "Elige una pieza pequeña para tejer a tu ritmo y registra las vueltas para continuar cuando quieras."),
 ];
 
 const actionClass = 'flex min-h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-[#4b6c17] px-4 py-3 text-center font-bold text-white hover:bg-[#3b5711] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4b6c17]';
@@ -165,36 +166,37 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
       <main className="mx-auto w-full max-w-[480px] px-4 pb-6 pt-5 sm:pt-8">
         <div className="relative mb-5 flex items-center gap-3 sm:mb-6">
           {!intro && (
-            <button type="button" aria-label="Voltar" onClick={() => setStep(result ? loadingStep - 1 : step - 1)} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#4b6c17] hover:bg-[#eef2e6]">
+            <button type="button" aria-label={tr("Voltar", "Volver")} onClick={() => setStep(result ? loadingStep - 1 : step - 1)} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-[#4b6c17] hover:bg-[#eef2e6]">
               <ArrowLeft aria-hidden="true" className="size-5" />
             </button>
           )}
-          <progress aria-label="Progresso do quiz" max={resultStep + 1} value={step + 1} className="h-2 w-full appearance-none overflow-hidden rounded-full bg-[#eaf0e2] [&::-moz-progress-bar]:bg-[#4b6c17] [&::-webkit-progress-bar]:bg-[#eaf0e2] [&::-webkit-progress-value]:bg-[#4b6c17]" />
+          <progress aria-label={tr("Progresso do quiz", "Progreso del cuestionario")} max={resultStep + 1} value={step + 1} className="h-2 w-full appearance-none overflow-hidden rounded-full bg-[#eaf0e2] [&::-moz-progress-bar]:bg-[#4b6c17] [&::-webkit-progress-bar]:bg-[#eaf0e2] [&::-webkit-progress-value]:bg-[#4b6c17]" />
         </div>
         {!loading && <img src={photo.src} alt={photo.alt} width={448} height={336} decoding="async" fetchPriority={intro ? 'high' : 'auto'} className="aspect-[4/3] w-full rounded-2xl bg-[#f5f0e8] object-cover max-sm:max-h-[280px]" />}
 
         {intro ? (
           <section className="mt-5 text-center">
-            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[28px]">Qual é o seu próximo passo no crochê?</h1>
-            <p className="my-5 leading-relaxed text-[#43483c]">Responda quatro perguntas e descubra como a Crochela pode ajudar você a fazer sua próxima peça.</p>
-            <button type="button" onClick={advance} className={actionClass}>Quero descobrir meu caminho</button>
+            <h1 className="font-display text-2xl font-bold leading-tight sm:text-[28px]">{tr("Qual é o seu próximo passo no crochê?", "¿Cuál es tu próximo paso en el crochet?")}</h1>
+            <p className="my-5 leading-relaxed text-[#43483c]">{tr("Responda quatro perguntas e descubra como a Crochela pode ajudar você a fazer sua próxima peça.", "Responde cuatro preguntas y descubre cómo Crochela puede ayudarte a tejer tu próxima pieza.")}</p>
+            <button type="button" onClick={advance} className={actionClass}>{tr("Quero descobrir meu caminho", "Quiero descubrir mi camino")}</button>
           </section>
         ) : loading ? (
           <section className="flex min-h-[48svh] flex-col justify-center" aria-labelledby="quiz-loading">
             <div className="mb-2 flex items-center justify-between text-sm font-bold">
-              <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} id="quiz-loading" className="focus:outline-none">Carregando...</h1>
+              <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} id="quiz-loading" className="focus:outline-none">{tr("Carregando...", "Cargando...")}</h1>
               <span aria-hidden="true">{loadingProgress}%</span>
             </div>
-            <progress aria-label="Preparando sua recomendação" max={100} value={loadingProgress} className="h-3 w-full appearance-none overflow-hidden rounded-full bg-[#ececec] [&::-moz-progress-bar]:bg-[#4b6c17] [&::-webkit-progress-bar]:bg-[#ececec] [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#4b6c17]" />
-            <p className="mt-3 text-center text-[#43483c]">Aguarde um instante enquanto preparamos sua recomendação.</p>
+            <progress aria-label={tr("Preparando sua recomendação", "Preparando tu recomendación")} max={100} value={loadingProgress} className="h-3 w-full appearance-none overflow-hidden rounded-full bg-[#ececec] [&::-moz-progress-bar]:bg-[#4b6c17] [&::-webkit-progress-bar]:bg-[#ececec] [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[#4b6c17]" />
+            <p className="mt-3 text-center text-[#43483c]">{tr("Aguarde um instante enquanto preparamos sua recomendação.", "Estamos preparando tu recomendación.")}</p>
           </section>
         ) : result ? (
           <section className="mt-5 text-center">
-            <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} className="font-display text-2xl font-bold leading-tight focus:outline-none sm:text-[28px]">Sua recomendação está pronta</h1>
+            <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} className="font-display text-2xl font-bold leading-tight focus:outline-none sm:text-[28px]">{tr("Sua recomendação está pronta", "Tu recomendación está lista")}</h1>
             <p className="mt-4 leading-relaxed">{recommendations[answers[1]]}</p>
-            <p className="mb-5 mt-3 leading-relaxed">A Crochela é o aplicativo para encontrar receitas, acompanhar suas carreiras e calcular o preço das suas peças pelo celular.</p>
+            <p className="mb-5 mt-3 leading-relaxed">{tr("A Crochela é o aplicativo para encontrar receitas, acompanhar suas carreiras e calcular o preço das suas peças pelo celular.", "Crochela es la aplicación para encontrar patrones, contar tus vueltas y calcular el precio de tus piezas desde tu celular.")}</p>
+            {language === 'es' && <p className="mb-3 text-sm">La aplicación, los patrones y el pago aún están en portugués. Los precios se muestran en BRL.</p>}
             <PlanOffers hrefFor={plan=>funnelHref('/checkout?plan='+plan)} onChoose={plan=>trackMeta('QuizCheckoutClick',{content_ids:['crochela'],value:planPrice(plan)/100,currency:'BRL',plan},undefined,true)} />
-            <p className="mt-3 text-sm text-[#555c4a]">Pagamento único pelo Mercado Pago</p>
+            <p className="mt-3 text-sm text-[#555c4a]">{tr("Pagamento único pelo Mercado Pago", "Pago único por Mercado Pago")}</p>
           </section>
         ) : showingReply ? (
           <section className="mt-5 text-center">
@@ -219,7 +221,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
         )}
       </main>
       <footer className="pb-4 text-center">
-        <button type="button" onClick={onOpenPrivacy} className="min-h-11 cursor-pointer text-xs text-[#555c4a] underline underline-offset-2">Preferências de privacidade</button>
+        <button type="button" onClick={onOpenPrivacy} className="min-h-11 cursor-pointer text-xs text-[#555c4a] underline underline-offset-2">{tr("Preferências de privacidade", "Preferencias de privacidad")}</button>
       </footer>
     </div>
   );
