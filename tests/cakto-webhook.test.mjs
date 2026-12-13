@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import express from 'express';
+import {SqliteAppStore} from '../src/server/appStore.ts';
+import {createCaktoRouter} from '../src/server/caktoRouter.ts';
+
+test('Cakto grouped webhook authenticates, deduplicates, captures fees and revokes only its own access', async () => {
+  const store = new SqliteAppStore(':memory:');
+  const productId='11111111-1111-4111-8111-111111111111';
+  const secret='test-only-secret-never-used-in-production';
+  process.env.CAKTO_PRODUCT_ID=productId;
+  process.env.CAKTO_WEBHOOK_SECRET=secret;
+  process.env.CAKTO_PRICE_CENTS='790';
+  process.env.CAKTO_CURRENCY='USD';
+  const app=express();
+  app.use(createCaktoRouter(store));
+  const server=app.listen(0,'127.0.0.1');
+  await new Promise(resolve=>server.once('listening',resolve));
+  const url='http://127.0.0.1:'+server.address().port+'/api/webhooks/cakto';
+  const data={id:'test-order-1',refId:'TESTREF',offer_type:'main',status:'paid',amount:7.9,currency:'USD',fees:1.2,
+    product:{id:productId},offer:{price:7.9,currency:'USD'},customer:{email:'buyer@example.test'},
+    commissions:[{type:'producer',totalAmount:6.7}],subscription:null,smart_installment:null};
+  const post=async(event,orders,valid=true)=>{
+    const raw=JSON.stringify({event,data:orders,secret});
+    const timestamp=String(Math.floor(Date.now()/1000));
+    const signature='v1='+crypto.createHmac('sha256',valid?secret:'invalid').update(timestamp+'.').update(raw).digest('hex');
+    return fetch(url,{method:'POST',headers:{'content-type':'application/json','X-Cakto-Timestamp':timestamp,'X-Cakto-Signature':signature},body:raw});
+  };
+  try{
+    assert.equal((await fetch(url)).status,200);
+    assert.equal((await post('purchase_approved',[data],false)).status,401);
+    assert.equal(store.findApprovedEntitlementForRecovery('buyer@example.test','TESTREF'),null);
+    assert.equal((await post('purchase_approved',[{...data,product:{id:'another-product'}}])).status,200);
+    assert.equal((await post('purchase_approved',[{...data,amount:1}])).status,422);
+    assert.equal((await post('purchase_approved',[data])).status,200);
+    const user=store.createUser({email:'buyer@example.test',name:'Test Buyer',password:'test-password-123'});
+    assert.equal(store.getActiveEntitlementForUser(user.id),null,'email alone must not redeem an external receipt');
+    const ent=store.findApprovedEntitlementForRecovery('buyer@example.test','TESTREF');
+    assert.ok(ent);
+    assert.equal(store.findApprovedEntitlementForRecovery('other@example.test','TESTREF'),null);
+    assert.ok(store.claimOrderForUser(ent.orderId,user.id));
+    assert.equal((await post('purchase_approved',[data])).status,200);
+    assert.equal(store.getActiveEntitlementForUser(user.id)?.orderId,ent.orderId);
+    store.recordApprovedEntitlement({orderId:'other-order',externalReference:'crocheteca_other',mpPaymentId:'other-payment',payerEmail:'buyer@example.test',environment:'production'});
+    assert.equal((await post('refund',[{...data,status:'refunded'}])).status,200);
+    assert.equal(store.findApprovedEntitlementForRecovery('buyer@example.test','TESTREF'),null);
+    assert.equal((await post('purchase_approved',[data])).status,200);
+    assert.equal(store.getActiveEntitlementForUser(user.id)?.orderId,'other-order');
+  }finally{
+    await new Promise(resolve=>server.close(resolve));store.close();
+  }
+});
