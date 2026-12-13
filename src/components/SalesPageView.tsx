@@ -1,3 +1,4 @@
+import { isInternationalMarket, INTERNATIONAL_PRICE_CENTS, INTERNATIONAL_PRICE_LABEL } from '../internationalCheckout';
 import { language, tr } from '../i18n';
 import { COMPLETE_PRICE_CENTS } from '../plans';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
@@ -74,7 +75,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   }, []);
 
   useEffect(() => {
-    void loadConfig();
+    if (!isInternationalMarket) void loadConfig();
   }, [loadConfig]);
 
   const scrollToSection = (sectionId: string) => {
@@ -87,7 +88,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
 
   // Quando o servidor configurar preço real (amountCents), ele sempre prevalece sobre o preview do plano completo
   const effectiveDisplayCents =
-    config === null
+    isInternationalMarket ? INTERNATIONAL_PRICE_CENTS : config === null
       ? INITIAL_PREVIEW_CENTS
       : config.priceSource === 'invalid'
       ? null
@@ -98,7 +99,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
       ? formatBRLFromCents(effectiveDisplayCents)
       : tr("Configuração de preço inválida", "Configuración de precio no válida");
 
-  const displayPriceOrFallback = configLoading
+  const displayPriceOrFallback = isInternationalMarket ? INTERNATIONAL_PRICE_LABEL : configLoading
     ? formatBRLFromCents(INITIAL_PREVIEW_CENTS)
     : priceDisplay;
 
@@ -178,7 +179,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
             <div className="flex w-full max-w-2xl flex-col items-center gap-3">
               <p className="text-base sm:text-lg leading-relaxed text-[#604858]">{tr(`Escolha entre ${totalRecipes} receitas, siga o passo a passo, conte suas carreiras e calcule quanto cobrar pelas suas peças. Tudo no celular, sem mensalidade.`, `Elige entre ${totalRecipes} patrones, sigue las instrucciones paso a paso, cuenta tus vueltas y calcula cuánto cobrar por tus piezas. Todo en tu celular, sin mensualidad.`)}</p>
               <div className="flex flex-col gap-2 w-full max-w-md">
-                {language === 'es' && <p className="text-xs text-[#604858]">Vista de venta en español. La aplicación, los patrones, el audio y el proceso de pago aún están en portugués; los precios se muestran en reales brasileños (BRL).</p>}
+                {language === 'es' && !isInternationalMarket && <p className="text-xs text-[#604858]">Vista de venta en español. La aplicación, los patrones, el audio y el proceso de pago aún están en portugués; los precios se muestran en reales brasileños (BRL).</p>}
                 <button type="button" onClick={onNavigateToCheckout} className="min-h-[54px] px-4 py-3 rounded-xl bg-[#b91d59] hover:bg-[#a2174c] shadow-lg shadow-pink-900/10 text-white font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer">
                   <span>{tr('Quero liberar agora por','Quiero acceder ahora por')} {displayPriceOrFallback}</span><ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true"/>
                 </button>
@@ -203,7 +204,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         <div id="experimentar" className="mx-auto max-w-3xl scroll-mt-16 px-4 py-8 sm:px-6">
           <SalesRecipeDemo recipe={RECIPES[0]} />
           <button type="button" onClick={onNavigateToCheckout} className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">{tr('Quero acesso completo por','Quiero acceso completo por')} {displayPriceOrFallback}<ArrowRight className="size-5" aria-hidden="true" /></button>
-          <p className="mt-2 text-center text-sm text-[#604858]">{tr("Pagamento único pelo Mercado Pago · Sem mensalidade", "Pago único por Mercado Pago · Sin mensualidad")}</p>
+          <p className="mt-2 text-center text-sm text-[#604858]">{isInternationalMarket?tr("Acesso vitalício · Pagamento único pela Cakto","Acceso de por vida · Pago único por Cakto"):tr("Pagamento único pelo Mercado Pago · Sem mensalidade", "Pago único por Mercado Pago · Sin mensualidad")}</p>
         </div>
         <SalesAppGallery />
         <SalesBenefitBand />
