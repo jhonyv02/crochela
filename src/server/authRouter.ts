@@ -4,7 +4,7 @@ import { extraContent } from './extraContent.ts';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import express, { type NextFunction, type Request, type Response, type Router } from 'express';
-import { normalizeEmail, type SessionLookupResult, type SqliteAppStore } from './appStore.ts';
+import { normalizeEmail, verifyPassword, type SessionLookupResult, type SqliteAppStore } from './appStore.ts';
 import type { OrderStore } from './orderStore.ts';
 
 export const USER_SESSION_COOKIE_NAME = 'crocheteca_user_sid';
@@ -487,6 +487,21 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
     });
   });
 
+  // Bound recovery attempts, including external checkout receipt codes.
+  const recoveryAttempts = new Map<string, { count: number; until: number }>();
+  const allowRecovery = (key: string, limit: number): boolean => {
+    const now=Date.now();
+    let entry=recoveryAttempts.get(key);
+    if (!entry || entry.until <= now) {
+      if (recoveryAttempts.size >= 10000) {
+        for (const [k,v] of recoveryAttempts) if (v.until <= now) recoveryAttempts.delete(k);
+        if (recoveryAttempts.size >= 10000) return false;
+      }
+      entry={count:0,until:now+15*60*1000};
+      recoveryAttempts.set(key,entry);
+    }
+    return ++entry.count <= limit;
+  };
   router.post('/api/auth/recover', (req: Request, res: Response) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!isSameOriginMutationAllowed(req)) {
@@ -522,6 +537,11 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
       res.status(403).json({ error: 'O acesso do administrador é configurado na hospedagem.' });
       return;
     }
+    const ip=req.ip || 'unknown';
+    if (!allowRecovery('ip:'+ip,30) || !allowRecovery('email:'+normalizeEmail(email),8)) {
+      res.status(429).json({error:'Muitas tentativas. Tente novamente em 15 minutos.'});
+      return;
+    }
     const ent = appStore.findApprovedEntitlementForRecovery(email, referenceOrPaymentId);
     if (!ent) {
       res.status(403).json({
@@ -534,13 +554,22 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
     const emailNorm = normalizeEmail(email);
     let user = appStore.getUserByEmail(emailNorm);
     if (user) {
-      appStore.updateUserPassword(user.id, newPassword);
+      if (ent.orderId.startsWith('cakto:')) {
+        // A receipt must not reset an existing account password. Require its credential.
+        if (!verifyPassword(newPassword,user.passwordHash)) {
+          res.status(403).json({error:'Para vincular uma compra Cakto a uma conta existente, informe a senha atual. / Para vincular una compra Cakto a una cuenta existente, introduce tu contraseña actual.'});
+          return;
+        }
+      } else {
+        appStore.updateUserPassword(user.id, newPassword);
+      }
     } else {
       const created = appStore.createUser({ email: emailNorm, name, password: newPassword });
       user = { ...created, passwordHash: '' };
     }
 
-    appStore.claimOrderForUser(ent.orderId, user.id);
+    const claimed = appStore.claimOrderForUser(ent.orderId, user.id);
+    if (!claimed) {res.status(403).json({error:'Não foi possível vincular este pedido.'});return;}
 
     const sessionToken = appStore.createSession(user.id);
     setUserSessionCookie(req, res, sessionToken);
