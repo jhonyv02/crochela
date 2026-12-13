@@ -1,0 +1,27 @@
+{
+  "tapete-mandala-folha": {
+    "title": "Alfombra Mandala Hoja Natural",
+    "yarn": "Cordón de algodón n.º 6 (barbante)",
+    "yarnAmount": "700 g (2 conos de 400 g)",
+    "finishedSize": "85 cm de diámetro",
+    "summary": "Alfombra redonda de 85 cm con relieves suaves en punto popcorn y un acabado firme que no se ondula en el suelo.",
+    "materials": ["2 conos de cordón de algodón n.º 6 color crudo (700 g en total)", "1 aguja de crochet de 3,5 mm", "1 aguja de tapicería n.º 14 para rematar", "Tijeras y cinta métrica"],
+    "stitchGlossary": [
+      {"name":"Anillo mágico","explanation":"Lazada ajustable que cierra el centro sin dejar un agujero."},
+      {"name":"Cadeneta","explanation":"Lazada sencilla para comenzar la pieza, subir vueltas o abrir espacios."},
+      {"name":"Punto alto","explanation":"Punto alargado clásico que permite avanzar rápidamente en alfombras, ropa y mantas."},
+      {"name":"Punto deslizado","explanation":"Cierra vueltas circulares y permite avanzar por el borde sin añadir altura."},
+      {"name":"Punto popcorn","explanation":"Cinco puntos altos en el mismo punto, cerrados juntos para formar un relieve."},
+      {"name":"Punto V","explanation":"Un punto alto, cadenetas de separación y otro punto alto en el mismo punto."},
+      {"name":"Punto bajo","explanation":"Punto cerrado y firme para bases estructuradas, bordes y amigurumis."}
+    ],
+    "steps": [
+      {"title":"Anillo mágico y base central","rowsRange":"Vuelta 1","stitchCount":"12 puntos altos en el anillo mágico","instruction":"Con el cordón crudo, haz un anillo mágico, sube tres cadenetas (cuentan como el primer punto alto) y teje once puntos altos más dentro del anillo. Cierra con un punto deslizado en la tercera cadeneta inicial, sumando doce puntos altos."},
+      {"title":"Primera expansión circular","rowsRange":"Vueltas 2 a 4","stitchCount":"24 -> 36 -> 48 puntos altos","instruction":"En la segunda vuelta haz dos puntos altos en cada punto de base (24 puntos). En la tercera alterna un punto alto solo y un aumento (36 puntos). En la cuarta vuelta distribuye los aumentos cada dos puntos altos (48 puntos)."},
+      {"title":"Franja discreta en punto popcorn","rowsRange":"Vueltas 5 a 8","stitchCount":"60 -> 72 -> 84 -> 96 puntos en la vuelta","instruction":"Aumenta 12 puntos por vuelta manteniendo múltiplos de 12. Intercala bloques de tres puntos altos con puntos popcorn (cinco puntos altos en el mismo punto cerrados juntos), separados cada cuatro puntos."},
+      {"title":"Apertura de las hojas caladas","rowsRange":"Vueltas 9 a 12","stitchCount":"108 -> 120 -> 132 -> 144 puntos/espacios","instruction":"Teje arcos de dos cadenetas y puntos V (un punto alto, dos cadenetas y un punto alto en el mismo punto) separados para formar el diseño radial, sin apretar las cadenetas."},
+      {"title":"Borde cerrado para asentar la pieza","rowsRange":"Vueltas 13 a 16","stitchCount":"156 a 192 puntos altos (ajusta según la tensión)","instruction":"Cierra el trabajo con cuatro vueltas consecutivas de punto alto continuo. Apoya la pieza sobre la mesa para comprobar que queda plana y haz un aumento extra solo si el borde se levanta."},
+      {"title":"Borde de acabado y remate","rowsRange":"Vueltas 17 y 18","stitchCount":"32 abanicos de 5 puntos altos alrededor","instruction":"Rodea toda la pieza con una vuelta de punto bajo y termina con abanicos de cinco puntos altos en el mismo punto, sujetos con punto bajo cada tres puntos. Esconde los extremos por el revés con una aguja de tapicería."}
+    ]
+  }
+}

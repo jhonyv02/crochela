@@ -1,3 +1,4 @@
+import { language, tr } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
@@ -20,69 +21,69 @@ type Choice = {
 
 const questions: { title: string; choices: Choice[] }[] = [
   {
-    title: 'Em que fase você está no crochê?',
+    title: tr("Em que fase você está no crochê?", "¿En qué etapa estás con el crochet?"),
     choices: [
-      { label: 'Quero fazer minha primeira peça', points: { aprender: 3 } },
-      { label: 'Já sei alguns pontos e quero praticar mais', points: { aprender: 2, organizar: 1 } },
-      { label: 'Já faço peças e quero render mais', points: { organizar: 2 } },
-      { label: 'Já faço ou aceito encomendas', points: { vender: 2 } },
+      { label: tr("Quero fazer minha primeira peça", "Quiero tejer mi primera pieza"), points: { aprender: 3 } },
+      { label: tr("Já sei alguns pontos e quero praticar mais", "Ya conozco algunos puntos y quiero practicar más"), points: { aprender: 2, organizar: 1 } },
+      { label: tr("Já faço peças e quero render mais", "Ya tejo piezas y quiero aprovechar mejor mi tiempo"), points: { organizar: 2 } },
+      { label: tr("Já faço ou aceito encomendas", "Ya tejo o acepto pedidos"), points: { vender: 2 } },
     ],
   },
   {
-    title: 'Qual peça você faria agora?',
+    title: tr("Qual peça você faria agora?", "¿Qué pieza tejerías ahora?"),
     choices: [
-      { label: 'Uma bolsa', categories: ['Bolsas'] },
-      { label: 'Um tapete ou peça para a casa', categories: ['Tapetes', 'Decoração', 'Cama, Mesa e Banho'] },
-      { label: 'Uma roupa de crochê', categories: ['Vestuário', 'Vestidos', 'Croppeds', 'Blusas e regatas', 'Conjuntos'] },
-      { label: 'Um amigurumi', categories: ['Amigurumis'] },
+      { label: tr("Uma bolsa", "Un bolso"), categories: ['Bolsas'] },
+      { label: tr("Um tapete ou peça para a casa", "Una alfombra o pieza para el hogar"), categories: ['Tapetes', 'Decoração', 'Cama, Mesa e Banho'] },
+      { label: tr("Uma roupa de crochê", "Una prenda de crochet"), categories: ['Vestuário', 'Vestidos', 'Croppeds', 'Blusas e regatas', 'Conjuntos'] },
+      { label: tr("Um amigurumi", "Un amigurumi"), categories: ['Amigurumis'] },
     ],
   },
   {
-    title: 'O que mais atrasa suas peças?',
+    title: tr("O que mais atrasa suas peças?", "¿Qué retrasa más tus proyectos?"),
     choices: [
-      { label: 'Escolher o fio e entender a receita', points: { aprender: 3 } },
-      { label: 'Perder a carreira ou esquecer onde parei', points: { organizar: 3 } },
-      { label: 'Ficar procurando as receitas que salvei', points: { organizar: 2 } },
-      { label: 'Fazer as contas para cobrar pela peça', points: { vender: 3 } },
+      { label: tr("Escolher o fio e entender a receita", "Elegir el hilo y entender el patrón"), points: { aprender: 3 } },
+      { label: tr("Perder a carreira ou esquecer onde parei", "Perder la cuenta de las vueltas u olvidar dónde me quedé"), points: { organizar: 3 } },
+      { label: tr("Ficar procurando as receitas que salvei", "Buscar los patrones que guardé"), points: { organizar: 2 } },
+      { label: tr("Fazer as contas para cobrar pela peça", "Calcular cuánto cobrar por la pieza"), points: { vender: 3 } },
     ],
   },
   {
-    title: 'O que mais ajudaria na sua próxima peça?',
+    title: tr("O que mais ajudaria na sua próxima peça?", "¿Qué te ayudaría más con tu próxima pieza?"),
     choices: [
-      { label: 'Uma lista de materiais e o passo a passo por escrito', points: { aprender: 2 } },
-      { label: 'Ouvir a etapa enquanto minhas mãos trabalham', points: { organizar: 2 } },
-      { label: 'Um contador para retomar do ponto em que parei', points: { organizar: 2 } },
-      { label: 'Uma conta que considere material e mão de obra', points: { vender: 2 } },
+      { label: tr("Uma lista de materiais e o passo a passo por escrito", "Una lista de materiales y las instrucciones escritas paso a paso"), points: { aprender: 2 } },
+      { label: tr("Ouvir a etapa enquanto minhas mãos trabalham", "Escuchar las instrucciones mientras tejo"), points: { organizar: 2 } },
+      { label: tr("Um contador para retomar do ponto em que parei", "Un contador para continuar donde me quedé"), points: { organizar: 2 } },
+      { label: tr("Uma conta que considere material e mão de obra", "Un cálculo que incluya materiales y mano de obra"), points: { vender: 2 } },
     ],
   },
   {
-    title: 'Qual é sua prioridade agora?',
+    title: tr("Qual é sua prioridade agora?", "¿Cuál es tu prioridad ahora?"),
     choices: [
-      { label: 'Começar uma peça que eu consiga terminar', points: { aprender: 5 } },
-      { label: 'Manter minhas receitas e meu progresso em ordem', points: { organizar: 5 } },
-      { label: 'Definir um preço para minhas peças com mais segurança', points: { vender: 5 } },
+      { label: tr("Começar uma peça que eu consiga terminar", "Empezar una pieza que pueda terminar"), points: { aprender: 5 } },
+      { label: tr("Manter minhas receitas e meu progresso em ordem", "Mantener mis patrones y mi progreso en orden"), points: { organizar: 5 } },
+      { label: tr("Definir um preço para minhas peças com mais segurança", "Fijar un precio para mis piezas con mayor confianza"), points: { vender: 5 } },
     ],
   },
 ];
 
 const profiles = {
   aprender: {
-    title: 'Faça sua próxima peça com um passo a passo',
-    tip: 'Comece por um modelo iniciante. Separe os materiais e leia a primeira etapa antes de pegar a agulha.',
+    title: tr("Faça sua próxima peça com um passo a passo", "Teje tu próxima pieza paso a paso"),
+    tip: tr("Comece por um modelo iniciante. Separe os materiais e leia a primeira etapa antes de pegar a agulha.", "Empieza con un modelo para principiantes. Prepara los materiales y lee el primer paso antes de tomar la aguja."),
     image: 'passo-a-passo',
-    features: ['Receitas por nível e tipo de peça', 'Lista de materiais e orientação por etapas', 'Leitura em áudio, conforme a voz disponível no aparelho'],
+    features: [tr("Receitas por nível e tipo de peça", "Patrones por nivel y tipo de pieza"), tr("Lista de materiais e orientação por etapas", "Lista de materiales e instrucciones paso a paso"), tr("Leitura em áudio, conforme a voz disponível no aparelho", "Lectura en audio según la voz disponible en el dispositivo")],
   },
   organizar: {
-    title: 'Retome suas peças de onde parou',
-    tip: 'Escolha uma receita para seguir nesta semana. Ao fazer uma pausa, registre a última carreira que concluiu.',
+    title: tr("Retome suas peças de onde parou", "Retoma tus piezas donde las dejaste"),
+    tip: tr("Escolha uma receita para seguir nesta semana. Ao fazer uma pausa, registre a última carreira que concluiu.", "Elige un patrón para esta semana. Cuando hagas una pausa, registra la última vuelta que terminaste."),
     image: 'contador',
-    features: ['Contador de carreiras na receita', 'Progresso e cronômetro da peça', 'Biblioteca com busca e receitas favoritas'],
+    features: [tr("Contador de carreiras na receita", "Contador de vueltas en el patrón"), tr("Progresso e cronômetro da peça", "Progreso y cronómetro de la pieza"), tr("Biblioteca com busca e receitas favoritas", "Biblioteca con búsqueda y patrones favoritos")],
   },
   vender: {
-    title: 'Calcule o valor da sua próxima peça',
-    tip: 'Antes de passar um orçamento, some fio, ferragens e embalagem. Registre as horas trabalhadas para incluir sua mão de obra.',
+    title: tr("Calcule o valor da sua próxima peça", "Calcula el precio de tu próxima pieza"),
+    tip: tr("Antes de passar um orçamento, some fio, ferragens e embalagem. Registre as horas trabalhadas para incluir sua mão de obra.", "Antes de dar un presupuesto, suma hilo, accesorios y empaque. Registra las horas trabajadas para incluir la mano de obra."),
     image: 'calculadora',
-    features: ['Calculadora com custos e horas trabalhadas', 'Estimativa de materiais antes de começar', 'Cronômetro para acompanhar o tempo da peça'],
+    features: [tr("Calculadora com custos e horas trabalhadas", "Calculadora de costos y horas trabajadas"), tr("Estimativa de materiais antes de começar", "Estimación de materiales antes de empezar"), tr("Cronômetro para acompanhar o tempo da peça", "Cronómetro para registrar el tiempo de la pieza")],
   },
 };
 
@@ -192,12 +193,12 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
       {question ? (
         <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 sm:px-8 sm:py-11 lg:grid-cols-[1.2fr_0.8fr]">
           <section className="min-w-0 rounded-3xl border border-[#edd0dc] bg-white px-5 py-6 shadow-sm sm:p-8" aria-labelledby="quiz-intro">
-            <h1 id="quiz-intro" className="font-display text-[28px] font-bold leading-tight sm:text-4xl">Seu próximo passo no crochê</h1>
-            <p className="mt-2 text-sm leading-relaxed text-[#604858] sm:text-base">Responda 5 perguntas rápidas e descubra como a Crochela pode ajudar na sua próxima peça. Sem cadastro.</p>
+            <h1 id="quiz-intro" className="font-display text-[28px] font-bold leading-tight sm:text-4xl">{tr("Seu próximo passo no crochê", "Tu próximo paso en el crochet")}</h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#604858] sm:text-base">{tr("Responda 5 perguntas rápidas e descubra como a Crochela pode ajudar na sua próxima peça. Sem cadastro.", "Responde 5 preguntas rápidas y descubre cómo Crochela puede ayudarte con tu próxima pieza. Sin registro.")}</p>
             <div className="mb-5 mt-6">
-              <p className="mb-2 text-sm font-semibold text-[#8e194b]">Pergunta {step + 1} de {questions.length}</p>
+              <p className="mb-2 text-sm font-semibold text-[#8e194b]">{tr('Pergunta','Pregunta')} {step + 1} de {questions.length}</p>
               <progress
-                aria-label="Progresso do quiz"
+                aria-label={tr("Progresso do quiz", "Progreso del cuestionario")}
                 value={step + 1}
                 max={questions.length}
                 className="block h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-[#b91d59] [&::-webkit-progress-bar]:bg-[#f8e4ed] [&::-webkit-progress-value]:bg-[#b91d59]"
@@ -218,13 +219,13 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             </div>
             {step > 0 && (
               <button type="button" onClick={() => setStep(step - 1)} className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-[#8e194b]">
-                <ArrowLeft aria-hidden="true" className="size-4" />Voltar
+                <ArrowLeft aria-hidden="true" className="size-4" />{tr("Voltar", "Volver")}
               </button>
             )}
           </section>
           <picture className="hidden h-full max-h-[620px] min-h-0 w-full lg:block">
             <source media="(min-width: 1024px)" srcSet={HERO_IMAGE} />
-            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Fios, agulhas e peças de crochê em um ateliê" loading="lazy" decoding="async" className="h-full max-h-[620px] min-h-0 w-full rounded-3xl object-cover" />
+            <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt={tr("Fios, agulhas e peças de crochê em um ateliê", "Hilos, agujas y piezas de crochet en un taller")} loading="lazy" decoding="async" className="h-full max-h-[620px] min-h-0 w-full rounded-3xl object-cover" />
           </picture>
         </main>
       ) : (
@@ -238,14 +239,14 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-3">
                   <img src={featuredRecipe.imageUrl} alt="" width={64} height={64} decoding="async" className="size-16 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#8e194b]">Receita sugerida no app</p>
+                    <p className="text-xs font-semibold text-[#8e194b]">{tr("Receita sugerida no app", "Patrón sugerido en la aplicación")}</p>
                     <p className="mt-1 text-sm font-bold leading-snug">{featuredRecipe.title}</p>
                     <p className="mt-1 text-xs text-[#604858]">{featuredRecipe.difficulty}</p>
                   </div>
                 </div>
               )}
 
-              <h2 className="mt-6 font-display text-xl font-bold">O que ajuda nesse caminho</h2>
+              <h2 className="mt-6 font-display text-xl font-bold">{tr("O que ajuda nesse caminho", "Lo que te ayudará en este camino")}</h2>
               <ul className="mt-3 space-y-2.5 text-sm text-[#604858] sm:text-base">
                 {result.features.map(feature => (
                   <li key={feature} className="flex gap-2">
@@ -255,24 +256,24 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
               </ul>
 
               <div className="mt-5 lg:hidden">
-                <img src={`/telas-app/${result.image}.webp`} alt="Tela da Crochela mostrando o recurso recomendado" width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
+                <img src={`/telas-app/${result.image}.webp`} alt={tr("Tela da Crochela mostrando o recurso recomendado", "Pantalla de Crochela con la función recomendada")} width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
               </div>
               <div className="mt-5">
                 {demoRecipe ? <SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /> : recipeLoadFailed ? (
-                  <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">Tentar carregar a demonstração novamente</button>
-                ) : <p className="text-sm text-[#604858]" role="status">Preparando a receita de demonstração…</p>}
+                  <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">{tr("Tentar carregar a demonstração novamente", "Volver a cargar la demostración")}</button>
+                ) : <p className="text-sm text-[#604858]" role="status">{tr("Preparando a receita de demonstração…", "Preparando el patrón de demostración…")}</p>}
               </div>
               <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
-                <summary className="cursor-pointer font-semibold text-[#8e194b]">Ver o aplicativo funcionando em vídeo</summary>
-                <video controls playsInline preload="none" poster="/demonstracao/crochela.webp" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-[#35152e]" aria-label="Demonstração da Crochela">
+                <summary className="cursor-pointer font-semibold text-[#8e194b]">{tr("Ver o aplicativo funcionando em vídeo", "Ver la aplicación en funcionamiento")}</summary>
+                <video controls playsInline preload="none" poster="/demonstracao/crochela.webp" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-[#35152e]" aria-label={tr("Demonstração da Crochela", "Demostración de Crochela")}>
                   <source src="/demonstracao/crochela.mp4" type="video/mp4" />
-                  <a href="/demonstracao/crochela.mp4">Abrir demonstração</a>
+                  <a href="/demonstracao/crochela.mp4">{tr("Abrir demonstração", "Abrir demostración")}</a>
                 </video>
               </details>
               <div className="mt-5 rounded-xl border border-[#edd0dc] bg-[#fff8fa] p-4">
-                <h2 className="font-bold">O que você recebe ao comprar</h2>
-                <p className="mt-1 text-sm leading-relaxed text-[#604858]">Acesso à Crochela com {recipes ? `${recipes.length} receitas` : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.</p>
-                <p className="mt-2 text-sm font-semibold text-[#8e194b]">Pagamento único · Sem mensalidade</p>
+                <h2 className="font-bold">{tr("O que você recebe ao comprar", "Qué recibes al comprar")}</h2>
+                <p className="mt-1 text-sm leading-relaxed text-[#604858]">{tr(`Acesso à Crochela com ${recipes ? recipes.length + ' receitas' : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.`, `Acceso a Crochela con ${recipes ? recipes.length + ' patrones' : 'patrones'} y herramientas de crochet desde el celular, tableta o computadora. Es una aplicación digital, no una pieza terminada.`)}</p>
+                <p className="mt-2 text-sm font-semibold text-[#8e194b]">{tr("Pagamento único · Sem mensalidade", "Pago único · Sin mensualidad")}</p>
               </div>
               <button
                 type="button"
@@ -283,11 +284,12 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 }}
                 className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
               >
-                Quero o Básico por {formatBRLFromCents(BASIC_PRICE_CENTS)}
+                {tr('Quero o Básico por','Quiero el básico por')} {formatBRLFromCents(BASIC_PRICE_CENTS)}
                 <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
               </button>
+              {language === 'es' && <p className="mt-3 text-sm">La aplicación, los patrones y el pago aún están en portugués. Los precios se muestran en BRL.</p>}
               {showPlans && (
-                <div ref={plansHeading} tabIndex={-1} aria-label="Planos da Crochela">
+                <div ref={plansHeading} tabIndex={-1} aria-label={tr("Planos da Crochela", "Planes de Crochela")}>
                   <PlanOffers
                     hrefFor={plan => funnelHref('/checkout?plan=' + plan)}
                     onChoose={plan => trackMeta('QuizCheckoutClick', { plan, value: planPrice(plan) / 100, currency: 'BRL' }, undefined, true)}
@@ -295,18 +297,18 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 </div>
               )}
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
-                <LockKeyhole aria-hidden="true" className="size-4" />Pagamento único pelo Mercado Pago
+                <LockKeyhole aria-hidden="true" className="size-4" />{tr("Pagamento único pelo Mercado Pago", "Pago único por Mercado Pago")}
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#8e194b]">
-                <a href={funnelHref('/#por-dentro')} className="py-2 underline">Ver o aplicativo por dentro</a>
+                <a href={funnelHref('/#por-dentro')} className="py-2 underline">{tr("Ver o aplicativo por dentro", "Conocer la aplicación por dentro")}</a>
                 <button type="button" onClick={restart} className="inline-flex cursor-pointer items-center gap-1 py-2">
-                  <RotateCcw aria-hidden="true" className="size-4" />Refazer o quiz
+                  <RotateCcw aria-hidden="true" className="size-4" />{tr("Refazer o quiz", "Repetir el cuestionario")}
                 </button>
               </div>
             </section>
             <img
               src={`/telas-app/${result.image}.webp`}
-              alt="Tela da Crochela no celular mostrando o recurso recomendado"
+              alt={tr("Tela da Crochela no celular mostrando o recurso recomendado", "Pantalla de Crochela en el celular con la función recomendada")}
               width={480}
               height={888}
               loading="lazy"
@@ -319,7 +321,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
 
       <footer className="mx-auto max-w-5xl px-4 pb-6 text-center sm:px-8">
         <button type="button" onClick={onOpenPrivacy} className="min-h-11 cursor-pointer text-xs text-[#604858] underline underline-offset-2">
-          Preferências de privacidade
+          {tr("Preferências de privacidade", "Preferencias de privacidad")}
         </button>
       </footer>
     </div>

@@ -1,3 +1,4 @@
+import { localizeRecipe, recipeLanguage } from '../data/localizeRecipe';
 import {ComfortControls,ReadingInstruction,useReadingComfort} from './ComfortControls';
 import {MaterialChecklist} from './MaterialChecklist';
 import {AssistantView} from './AssistantView';
@@ -53,7 +54,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
   localVoiceOnly = false,
   checkedMaterials = [],
   onToggleMaterial = ()=>{},
-  recipe,
+  recipe: sourceRecipe,
   isFavorite,
   isCompleted,
   currentStepNumber,
@@ -68,8 +69,10 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
   onChangeTimerSeconds,
   onOpenFullscreenCounter,
 }) => {
+  const recipe = localizeRecipe(sourceRecipe);
+  const speechLanguage = recipeLanguage(recipe.id);
   const { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
-    useSpeechReader(localVoiceOnly);
+    useSpeechReader(localVoiceOnly, speechLanguage);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [showQuickRef, setShowQuickRef] = useState(false);
   const {comfort,toggle}=useReadingComfort();
@@ -102,7 +105,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
     const step = recipe.steps[startIndex];
     if (!step) return;
     onChangeStep(step.number);
-    const text = spokenStep(step);
+    const text = spokenStep(step, speechLanguage);
     speak(`step-${step.number}`, text, rate, () => {
       if (startIndex + 1 < recipe.steps.length) {
         handleSpeakSequence(startIndex + 1);
@@ -502,7 +505,7 @@ export const RecipeDetailView: React.FC<RecipeDetailViewProps> = ({
       {/* Materiais, Glossário, Gráfico Verificado e Passos */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <aside className="lg:col-span-4 space-y-6">
-          <MaterialChecklist materials={recipe.materials} checked={checkedMaterials} onToggle={onToggleMaterial} title={recipe.title}/>
+          <MaterialChecklist materials={recipe.materials} checked={recipe.materials.filter((_,i)=>checkedMaterials.includes(sourceRecipe.materials[i]))} onToggle={item=>onToggleMaterial(sourceRecipe.materials[recipe.materials.indexOf(item)] ?? item)} title={recipe.title}/>
           <section className="rounded-2xl border border-[#EDD0DC] bg-[#FFF5F8] p-4 space-y-3"><h2 className="font-bold text-lg">Estou com dificuldade na minha peça</h2><p className="text-sm">Confira a contagem, a tensão do fio e a medida antes de desmanchar. Se necessário, volte ao último passo correto.</p><button type="button" onClick={()=>setHelpOpen(v=>!v)} aria-expanded={helpOpen} className="min-h-11 rounded-xl bg-[#1B5E4A] text-white font-semibold px-4">{helpOpen?'Fechar ajuda':'Preciso de ajuda'}</button>{helpOpen&&(localVoiceOnly?<button type="button" className="block underline min-h-11" onClick={()=>setShowQuickRef(true)}>Consultar pontos e medidas</button>:<AssistantView key={recipe.id} compact context={recipe.title+' · Passo '+activeStepNumber+' · '+(activeStep?.instruction??'')}/>)}</section>
 
           {recipe.stitchGlossary && recipe.stitchGlossary.length > 0 && (

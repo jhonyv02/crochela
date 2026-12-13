@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import React from 'react';
 import { Calculator, FolderHeart, Library, Menu, Shuffle, UserRound } from 'lucide-react';
 
@@ -22,9 +23,9 @@ interface HeaderProps {
 }
 
 const BOTTOM_NAV_ITEMS: { id: Extract<AppTab, 'receitas' | 'minhas-pecas' | 'ferramentas' | 'conta'>; label: string }[] = [
-  { id: 'receitas', label: 'Receitas' },
-  { id: 'ferramentas', label: 'Ferramentas' },
-  { id: 'minhas-pecas', label: 'Minhas peças' },
+  { id: 'receitas', label: tr("Receitas", "Patrones") },
+  { id: 'ferramentas', label: tr("Ferramentas", "Herramientas") },
+  { id: 'minhas-pecas', label: tr("Minhas peças", "Mis piezas") },
   { id: 'conta', label: 'Perfil' },
 ];
 
@@ -43,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenSidebar}
-              aria-label="Abrir menu lateral"
+              aria-label={tr("Abrir menu lateral", "Abrir menú lateral")}
               aria-expanded={isSidebarOpen}
               aria-controls="mobile-sidebar-drawer"
               className="min-h-[44px] min-w-[44px] -ml-2 inline-flex items-center justify-center rounded-xl text-[#35332D] hover:bg-[#EDE6D9] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
@@ -67,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
             >
               <Shuffle className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Receita surpresa</span>
+              <span>{tr("Receita surpresa", "Patrón sorpresa")}</span>
             </button>
           </div>
         </div>
@@ -75,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Menu inferior fixo com 4 abas: Início, Receitas, Minhas peças, Ferramentas (64px + 52px top = 116px <= 15%) */}
       <nav
-        aria-label="Menu inferior"
+        aria-label={tr("Menu inferior", "Menú inferior")}
         data-testid="mobile-bottom-nav"
         className="crochela-bottom-nav lg:hidden fixed left-3 right-3 z-40 h-[68px] bg-white/95 backdrop-blur-md border border-[#E4DDD0] rounded-3xl shadow-lg grid grid-cols-4 items-center px-1.5"
       >

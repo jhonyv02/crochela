@@ -1,3 +1,4 @@
+import { localizeRecipe, recipeLanguage } from '../data/localizeRecipe';
 import {ComfortControls,ReadingInstruction,useReadingComfort} from './ComfortControls';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -60,7 +61,7 @@ interface WakeLockSentinelLike {
 
 export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
   localVoiceOnly = false,
-  recipe,
+  recipe: sourceRecipe,
   currentStepNumber,
   rowCount,
   timerSeconds,
@@ -69,8 +70,10 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
   onChangeRowCount,
   onChangeTimerSeconds,
 }) => {
+  const recipe = localizeRecipe(sourceRecipe);
+  const speechLanguage = recipeLanguage(recipe.id);
   const { speakingId, rate, setRate, voices, voiceId, chooseVoice, voiceUnavailableNotice, clearVoiceNotice, speak, stop } =
-    useSpeechReader(localVoiceOnly);
+    useSpeechReader(localVoiceOnly, speechLanguage);
 
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [showTimerBox, setShowTimerBox] = useState(timerSeconds > 0);
@@ -174,9 +177,9 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
 
   const handleSpeakActiveStep = useCallback(() => {
     if (!activeStep) return;
-    const text = `Carreiras concluídas: ${rowCount}. ` + spokenStep(activeStep);
+    const text = `${speechLanguage === 'es' ? 'Vueltas completadas' : 'Carreiras concluídas'}: ${rowCount}. ` + spokenStep(activeStep, speechLanguage);
     speak(`exec-step-${activeStep.number}`, text, rate);
-  }, [activeStep, rate, rowCount, speak]);
+  }, [activeStep, rate, rowCount, speak, speechLanguage]);
 
   // Refs para o handler de voz sempre enxergar os valores atuais
   const rowCountRef = useRef(rowCount);

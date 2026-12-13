@@ -1,6 +1,12 @@
+import { applyDocumentLanguage, language, tr } from './i18n';
 import { captureAttribution, retryRevocation, trackMeta } from './tracking/browser';
 import { UTM_KEYS } from './tracking/shared';
 
+applyDocumentLanguage();
+if (language === 'es') {
+  document.title = 'Crochela — Patrones y herramientas de crochet';
+  document.querySelector('meta[name="description"]')?.setAttribute('content', 'Biblioteca de patrones de crochet paso a paso, audio, contador de vueltas, cronómetro y calculadoras.');
+}
 const route = window.location.pathname.replace(/\/+$/, '');
 const shell = document.getElementById('quiz-first-paint');
 
@@ -9,9 +15,9 @@ function showLoadError() {
   if (!root) return;
   root.replaceChildren();
   const message = document.createElement('p');
-  message.textContent = 'Não foi possível abrir a Crochela.';
+  message.textContent = tr('Não foi possível abrir a Crochela.','No se pudo abrir Crochela.');
   const retry = document.createElement('button');
-  retry.textContent = 'Tentar novamente';
+  retry.textContent = tr('Tentar novamente','Intentar de nuevo');
   retry.onclick = () => location.reload();
   root.append(message, retry);
 }
@@ -88,7 +94,7 @@ if (route === '/quiz' && shell) {
   soundButton.onclick = () => {
     sound = !sound;
     soundButton.setAttribute('aria-pressed', String(sound));
-    soundButton.textContent = sound ? 'Som do quiz: ligado' : 'Som do quiz: desligado';
+    soundButton.textContent = sound ? tr('Som do quiz: ligado','Sonido: activado') : tr('Som do quiz: desligado','Sonido: desactivado');
   };
 
   function playIntroSound() {
@@ -125,7 +131,7 @@ if (route === '/quiz' && shell) {
     launching = true;
     start.disabled = privacy.disabled = true;
     status.hidden = false;
-    status.textContent = 'Carregando…';
+    status.textContent = tr('Carregando…','Cargando…');
     if (started) { sendInitialPageView(); playIntroSound(); }
     loadQuizFonts();
     try {
@@ -135,7 +141,7 @@ if (route === '/quiz' && shell) {
     } catch {
       launching = false;
       start.disabled = privacy.disabled = false;
-      status.textContent = 'Não foi possível abrir. Toque para tentar novamente.';
+      status.textContent = tr('Não foi possível abrir. Toque para tentar novamente.','No se pudo abrir. Pulsa para intentarlo de nuevo.');
     }
   }
   start.onclick = () => { void launch(true); };
