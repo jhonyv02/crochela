@@ -107,6 +107,7 @@ function getProfile(answers: Choice[]): Profile {
 function funnelHref(path: string) {
   const source = new URLSearchParams(window.location.search);
   const target = new URL(path, window.location.origin);
+  if (language === 'es' || source.has('lang')) target.searchParams.set('lang', language);
   for (const key of [...UTM_KEYS, 'fbclid']) {
     const value = source.get(key);
     if (value && value.length <= (key === 'fbclid' ? 500 : 200)) target.searchParams.set(key, value);
@@ -275,7 +276,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 <p className="mt-1 text-sm leading-relaxed text-[#604858]">{tr(`Acesso à Crochela com ${recipes ? recipes.length + ' receitas' : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.`, `Acceso a Crochela con ${recipes ? recipes.length + ' patrones' : 'patrones'} y herramientas de crochet desde el celular, tableta o computadora. Es una aplicación digital, no una pieza terminada.`)}</p>
                 <p className="mt-2 text-sm font-semibold text-[#8e194b]">{tr("Pagamento único · Sem mensalidade", "Pago único · Sin mensualidad")}</p>
               </div>
-              <button
+              {language === 'es' ? <a href={funnelHref('/checkout?plan=complete')} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto">Ver acceso completo <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a> : <button
                 type="button"
                 aria-expanded={showPlans}
                 onClick={() => {
@@ -284,9 +285,9 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 }}
                 className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
               >
-                {language==='es'?'Ver acceso completo':`Quero o Básico por ${formatBRLFromCents(BASIC_PRICE_CENTS)}`}
+                {`Quero o Básico por ${formatBRLFromCents(BASIC_PRICE_CENTS)}`}
                 <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-              </button>
+              </button>}
               {language === 'es' && <p className="mt-3 text-sm">La traducción de la aplicación y los patrones está en curso. Consulta el precio internacional en Cakto.</p>}
               {showPlans && (
                 <div ref={plansHeading} tabIndex={-1} aria-label={tr("Planos da Crochela", "Planes de Crochela")}>
