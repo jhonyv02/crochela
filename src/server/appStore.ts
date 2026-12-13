@@ -167,6 +167,11 @@ export class SqliteAppStore {
         note TEXT NOT NULL DEFAULT '',
         updated_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS cakto_orders (
+        id TEXT PRIMARY KEY, reference TEXT NOT NULL, status TEXT NOT NULL,
+        currency TEXT NOT NULL, gross_cents INTEGER, fee_cents INTEGER, producer_cents INTEGER,
+        payment_method TEXT, country TEXT, updated_at TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS ai_usage (
         user_id TEXT NOT NULL,
         usage_date TEXT NOT NULL,
@@ -257,6 +262,46 @@ export class SqliteAppStore {
          ON CONFLICT(order_id) DO UPDATE SET payer_email_norm = excluded.payer_email_norm, updated_at = excluded.updated_at`
       )
       .run(orderId, emailNorm, now);
+  }
+
+  // Keep provider-specific financial data separate from BRL Mercado Pago orders.
+  applyCaktoOrder(input: {
+    id: string; reference: string; email: string; status: 'paid' | 'refunded' | 'chargedback' | 'refused' | 'waiting_payment';
+    grossCents: number | null; feeCents: number | null; producerCents: number | null;
+    currency: string; method: string | null; country: string | null;
+  }): void {
+    const key = 'cakto:' + input.id;
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const existing = this.db.prepare('SELECT status FROM cakto_orders WHERE id = ?').get(key) as {status:string} | undefined;
+      // Late or duplicate approval must not reinstate a refunded/disputed order.
+      if (existing && (['refunded','chargedback'].includes(existing.status) ||
+          (existing.status === 'paid' && ['refused','waiting_payment'].includes(input.status)))) {
+        this.db.exec('COMMIT');
+        return;
+      }
+      this.db.prepare(`
+        INSERT INTO cakto_orders (id,reference,status,currency,gross_cents,fee_cents,producer_cents,payment_method,country,updated_at)
+        VALUES (?,?,?,?,?,?,?,?,?,?)
+        ON CONFLICT(id) DO UPDATE SET status=excluded.status,
+          gross_cents=COALESCE(excluded.gross_cents,cakto_orders.gross_cents),
+          fee_cents=COALESCE(excluded.fee_cents,cakto_orders.fee_cents),
+          producer_cents=COALESCE(excluded.producer_cents,cakto_orders.producer_cents),
+          payment_method=COALESCE(excluded.payment_method,cakto_orders.payment_method),
+          country=COALESCE(excluded.country,cakto_orders.country),updated_at=excluded.updated_at
+      `).run(key,input.reference,input.status,input.currency,input.grossCents,input.feeCents,input.producerCents,input.method,input.country,new Date().toISOString());
+      if (input.status === 'paid') {
+        // Existing app entitlement workflow; no browser redirect can grant access.
+        this.recordApprovedEntitlement({orderId:key,externalReference:'cakto:'+input.reference,
+          mpPaymentId:null,payerEmail:input.email,environment:'production'});
+      } else if (input.status === 'refunded' || input.status === 'chargedback') {
+        this.db.prepare("UPDATE entitlements SET status='revoked' WHERE order_id=?").run(key);
+      }
+      this.db.exec('COMMIT');
+    } catch (err) {
+      this.db.exec('ROLLBACK');
+      throw err;
+    }
   }
 
   recordApprovedEntitlement(input: {

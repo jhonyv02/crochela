@@ -1,3 +1,4 @@
+import { isInternationalMarket, INTERNATIONAL_PRICE_CENTS } from '../internationalCheckout';
 import { language, tr } from '../i18n';
 import { PlanOffers } from './PlanOffers';
 import { planPrice } from '../plans';
@@ -194,9 +195,9 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             <h1 ref={node => { focusTarget.current = node; }} tabIndex={-1} className="font-display text-2xl font-bold leading-tight focus:outline-none sm:text-[28px]">{tr("Sua recomendação está pronta", "Tu recomendación está lista")}</h1>
             <p className="mt-4 leading-relaxed">{recommendations[answers[1]]}</p>
             <p className="mb-5 mt-3 leading-relaxed">{tr("A Crochela é o aplicativo para encontrar receitas, acompanhar suas carreiras e calcular o preço das suas peças pelo celular.", "Crochela es la aplicación para encontrar patrones, contar tus vueltas y calcular el precio de tus piezas desde tu celular.")}</p>
-            {language === 'es' && <p className="mb-3 text-sm">La aplicación, los patrones y el pago aún están en portugués. Los precios se muestran en BRL.</p>}
-            <PlanOffers hrefFor={plan=>funnelHref('/checkout?plan='+plan)} onChoose={plan=>trackMeta('QuizCheckoutClick',{content_ids:['crochela'],value:planPrice(plan)/100,currency:'BRL',plan},undefined,true)} />
-            <p className="mt-3 text-sm text-[#555c4a]">{tr("Pagamento único pelo Mercado Pago", "Pago único por Mercado Pago")}</p>
+            {language === 'es' && !isInternationalMarket && <p className="mb-3 text-sm">La aplicación, los patrones y el pago aún están en portugués. Los precios se muestran en BRL.</p>}
+            <PlanOffers hrefFor={plan=>funnelHref('/checkout?plan='+plan)} onChoose={plan=>trackMeta('QuizCheckoutClick',{content_ids:['crochela'],value:(isInternationalMarket?INTERNATIONAL_PRICE_CENTS:planPrice(plan))/100,currency:isInternationalMarket?'USD':'BRL',plan},undefined,true)} />
+            <p className="mt-3 text-sm text-[#555c4a]">{isInternationalMarket?tr("Pagamento único pela Cakto","Pago único por Cakto"):tr("Pagamento único pelo Mercado Pago", "Pago único por Mercado Pago")}</p>
           </section>
         ) : showingReply ? (
           <section className="mt-5 text-center">

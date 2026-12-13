@@ -1,3 +1,4 @@
+import { isInternationalMarket, INTERNATIONAL_PRICE_LABEL } from '../internationalCheckout';
 import { tr } from '../i18n';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
 import { Palette, BookOpen, Scissors, Recycle, Ruler, LifeBuoy, Heart, CalendarDays, Gift, Check, Lock, ArrowRight } from 'lucide-react';
@@ -16,7 +17,7 @@ const BONUSES = [
 const formatPrice = (cents: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
 
 export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { accessPriceCents: number | null; onCheckout: () => void; phase?: 'all' | 'bonuses' | 'offer' }) {
-  const estimatedTotal = accessPriceCents === null ? null : accessPriceCents + BONUSES.reduce((sum, item) => sum + item.referenceCents, 0);
+  const estimatedTotal = isInternationalMarket || accessPriceCents === null ? null : accessPriceCents + BONUSES.reduce((sum, item) => sum + item.referenceCents, 0);
   return (
     <section id={phase === "offer" ? "oferta" : "bonus"} className={`py-10 sm:py-14 border-b border-[#E5E2DC] ${phase === "offer" ? "bg-white" : "bg-[#F5F3EE]"}`} aria-label={phase === "offer" ? "Oferta de acesso à Crochela" : "Bônus planejados"}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -65,13 +66,13 @@ export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { 
               <li className="flex items-center gap-2.5 py-3">
                 <Check className="w-4 h-4 shrink-0 text-[#1B5E4A]" aria-hidden="true" />
                 <span className="flex-1 min-w-0 text-sm font-medium text-[#1F2421]">{tr("Acesso completo à Crochela", "Acceso completo a Crochela")}</span>
-                <span className="text-sm font-semibold tabular-nums whitespace-nowrap text-[#1F2421]">{accessPriceCents === null ? tr("Indisponível", "No disponible") : formatPrice(accessPriceCents)}</span>
+                <span className="text-sm font-semibold tabular-nums whitespace-nowrap text-[#1F2421]">{accessPriceCents === null ? tr("Indisponível", "No disponible") : (isInternationalMarket ? INTERNATIONAL_PRICE_LABEL : formatPrice(accessPriceCents))}</span>
               </li>
               {BONUSES.map(item => (
                 <li key={item.id} className="flex items-start gap-2.5 py-3">
                   <Gift className="w-4 h-4 shrink-0 mt-0.5 text-[#1B5E4A]" aria-hidden="true" />
                   <span className="flex-1 min-w-0 text-sm text-[#1F2421]">{item.title}<span className="block text-[10px] text-[#575D59]">{tr("Em preparação", "En preparación")}</span></span>
-                  <del className="text-sm text-[#575D59] tabular-nums whitespace-nowrap">{formatPrice(item.referenceCents)}</del>
+                  {!isInternationalMarket && <del className="text-sm text-[#575D59] tabular-nums whitespace-nowrap">{formatPrice(item.referenceCents)}</del>}
                 </li>
               ))}
             </ul>
@@ -89,7 +90,7 @@ export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { 
               {tr("QUERO MINHA CROCHELA", "QUIERO MI CROCHELA")} <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
             </button>
             <div className="mt-3"><PurchaseGuarantee compact /></div>
-            <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-[#575D59]"><Lock className="w-3.5 h-3.5" aria-hidden="true" /> {tr("Pagamento pelo Mercado Pago", "Pago por Mercado Pago")}</p>
+            <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-[#575D59]"><Lock className="w-3.5 h-3.5" aria-hidden="true" /> {isInternationalMarket?tr("Pagamento pela Cakto","Pago por Cakto"):tr("Pagamento pelo Mercado Pago", "Pago por Mercado Pago")}</p>
           </div>
         </div>
         <p className="mt-5 text-center text-xs text-[#575D59]">{tr("Imagem ilustrativa. A compra atual dá acesso aos conteúdos já disponíveis no aplicativo. Os bônus são conteúdos planejados, sem data de lançamento confirmada.", "Imagen ilustrativa. La compra actual da acceso a los contenidos ya disponibles en la aplicación. Los bonos son contenidos previstos, sin fecha de lanzamiento confirmada.")}</p>
