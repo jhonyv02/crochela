@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import React, { useEffect } from 'react';
 import {
   BookOpen,
@@ -34,22 +35,22 @@ interface SidebarProps {
 }
 
 const MAIN_ITEMS: { id: AppTab; label: string }[] = [
-  { id: 'inicio', label: 'Início' },
-  { id: 'receitas', label: 'Receitas' },
-  { id: 'jornada', label: 'Minha jornada e conquistas' },
-  { id: 'minhas-pecas', label: 'Minhas peças' },
-  { id: 'aprenda', label: 'Aprenda Crochê' },
-  { id: 'ferramentas', label: 'Ferramentas' },
-  { id: 'assistente', label: 'Assistente IA' },
-  { id: 'negocio', label: 'Meu Negócio' },
-  { id: 'extras', label: 'Meus Extras' },
-  { id: 'conta', label: 'Minha Conta e Backup' },
+  { id: 'inicio', label: tr("Início", "Inicio") },
+  { id: 'receitas', label: tr("Receitas", "Patrones") },
+  { id: 'jornada', label: tr("Minha jornada e conquistas", "Mi camino y logros") },
+  { id: 'minhas-pecas', label: tr("Minhas peças", "Mis piezas") },
+  { id: 'aprenda', label: tr("Aprenda Crochê", "Aprende crochet") },
+  { id: 'ferramentas', label: tr("Ferramentas", "Herramientas") },
+  { id: 'assistente', label: tr("Assistente IA", "Asistente IA") },
+  { id: 'negocio', label: tr("Meu Negócio", "Mi negocio") },
+  { id: 'extras', label: tr("Meus Extras", "Mis extras") },
+  { id: 'conta', label: tr("Minha Conta e Backup", "Mi cuenta y copia de seguridad") },
 ];
 
 const TOOL_SHORTCUTS: { id: ToolsSubTab; label: string }[] = [
-  { id: 'contador', label: 'Contador de carreiras' },
-  { id: 'preco', label: 'Calculadora de preço' },
-  { id: 'materiais', label: 'Calculadora de fios' },
+  { id: 'contador', label: tr("Contador de carreiras", "Contador de vueltas") },
+  { id: 'preco', label: tr("Calculadora de preço", "Calculadora de precios") },
+  { id: 'materiais', label: tr("Calculadora de fios", "Calculadora de hilos") },
 ];
 
 function getPrimaryIcon(id: AppTab) {
@@ -133,7 +134,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar menu lateral"
+            aria-label={tr("Fechar menu lateral", "Cerrar menú lateral")}
             className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-xl text-[#615B51] hover:text-[#35332D] hover:bg-[#F5F3EE] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -141,9 +142,9 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
         )}
       </div>
 
-      <nav aria-label="Menu lateral" className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <nav aria-label={tr("Menu lateral", "Menú lateral")} className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         <div className="space-y-1">
-          <p className="px-3 pb-1 text-xs font-semibold text-[#615B51]">Navegação</p>
+          <p className="px-3 pb-1 text-xs font-semibold text-[#615B51]">{tr("Navegação", "Navegación")}</p>
           {MAIN_ITEMS.map((item) => {
             const Icon = getPrimaryIcon(item.id);
             const isActive = !hasSelectedRecipe && activeTab === item.id;
@@ -192,7 +193,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
         </div>
 
         <div className="space-y-1 pt-4 border-t border-[#EDE6D9]">
-          <p className="px-3 pb-1 text-xs font-semibold text-[#615B51]">Ferramentas rápidas</p>
+          <p className="px-3 pb-1 text-xs font-semibold text-[#615B51]">{tr("Ferramentas rápidas", "Herramientas rápidas")}</p>
           {TOOL_SHORTCUTS.map((tool) => {
             const Icon = getToolIcon(tool.id);
             const isActive =
@@ -235,7 +236,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
             className="w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center gap-3 text-sm font-medium text-[#514E45] hover:bg-[#F5F3EE] hover:text-[#35332D] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-            <span className="truncate whitespace-nowrap">Página de vendas</span>
+            <span className="truncate whitespace-nowrap">{tr("Página de vendas", "Página de ventas")}</span>
           </a>
         </div>
       </nav>
@@ -250,7 +251,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({
           className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E]"
         >
           <Shuffle className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Receita surpresa</span>
+          <span>{tr("Receita surpresa", "Patrón sorpresa")}</span>
         </button>
       </div>
     </div>
@@ -308,7 +309,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           id="mobile-sidebar-drawer"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu lateral"
+          aria-label={tr("Menu lateral", "Menú lateral")}
           data-testid="mobile-sidebar-drawer"
           className="lg:hidden fixed inset-0 z-50 flex"
         >
