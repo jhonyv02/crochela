@@ -155,6 +155,11 @@ export class SqliteAppStore {
       CREATE INDEX IF NOT EXISTS idx_entitlements_ref ON entitlements (external_reference);
       CREATE INDEX IF NOT EXISTS idx_entitlements_mp_id ON entitlements (mp_payment_id);
 
+      CREATE TABLE IF NOT EXISTS cakto_revocations (
+        order_id TEXT PRIMARY KEY,
+        revoked_at TEXT NOT NULL
+      );
+
       CREATE TABLE IF NOT EXISTS user_sync_data (
         user_id TEXT PRIMARY KEY,
         payload_json TEXT NOT NULL,
@@ -257,6 +262,29 @@ export class SqliteAppStore {
          ON CONFLICT(order_id) DO UPDATE SET payer_email_norm = excluded.payer_email_norm, updated_at = excluded.updated_at`
       )
       .run(orderId, emailNorm, now);
+  }
+
+  // Cakto IDs use a separate namespace. A refund received before approval
+  // leaves a durable tombstone, so delayed approvals cannot restore access.
+  applyCaktoOrder(input: { id: string; refId: string; email?: string; revoked: boolean }): void {
+    const orderId = 'cakto:' + input.id;
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      if (input.revoked) {
+        this.db.prepare('INSERT OR IGNORE INTO cakto_revocations (order_id, revoked_at) VALUES (?, ?)').run(orderId, new Date().toISOString());
+        this.db.prepare("UPDATE entitlements SET status = 'revoked' WHERE order_id = ?").run(orderId);
+      } else if (!this.db.prepare('SELECT 1 FROM cakto_revocations WHERE order_id = ?').get(orderId)) {
+        const existing = this.db.prepare('SELECT 1 FROM entitlements WHERE order_id = ?').get(orderId);
+        if (!existing) this.recordApprovedEntitlement({
+          orderId, externalReference: 'cakto:' + input.refId,
+          mpPaymentId: null, payerEmail: input.email, environment: 'production',
+        });
+      }
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
   }
 
   recordApprovedEntitlement(input: {
@@ -411,10 +439,10 @@ export class SqliteAppStore {
       .prepare(
         `SELECT * FROM entitlements
          WHERE status = 'active'
-           AND (external_reference = ? OR mp_payment_id = ?)
+           AND (external_reference = ? OR mp_payment_id = ? OR (order_id LIKE 'cakto:%' AND external_reference = ?))
          LIMIT 1`
       )
-      .get(refTrim, refTrim) as SqlEntitlementRow | undefined;
+      .get(refTrim, refTrim, 'cakto:' + refTrim) as SqlEntitlementRow | undefined;
 
     if (!ent) return null;
 
