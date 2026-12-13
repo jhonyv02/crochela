@@ -1,4 +1,5 @@
-const benefits = ['Pagamento único','Sem mensalidade','Receitas passo a passo','Áudio em português','Contador de carreiras','Celular, tablet e computador','Calculadoras de crochê'];
+import { tr } from '../i18n';
+const benefits = [tr("Pagamento único", "Pago único"),tr("Sem mensalidade", "Sin mensualidad"),tr("Receitas passo a passo", "Patrones paso a paso"),tr("Áudio em português", "Audio en portugués"),tr("Contador de carreiras", "Contador de vueltas"),tr("Celular, tablet e computador", "Celular, tableta y computadora"),tr("Calculadoras de crochê", "Calculadoras de crochet")];
 export function SalesBenefitBand() {
   return <div className="bg-[#1F2421] text-white overflow-hidden py-2.5 text-xs sm:text-sm" aria-label={benefits.join(' · ')}>
     <div className="crochela-catalog-track motion-reduce:!animate-none">
