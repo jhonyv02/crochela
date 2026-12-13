@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import BAGS from '../data/bagCatalog.json';
 
 const midpoint = Math.ceil(BAGS.length / 2);
@@ -10,9 +11,9 @@ export function SalesCatalogMarquee() {
         <div className="text-center max-w-3xl mx-auto mb-6 space-y-2">
           <p className="text-xs font-bold tracking-widest uppercase text-[#1B5E4A]">Catálogo</p>
           <h2 id="catalog-title" className="font-display text-2xl sm:text-4xl font-bold text-[#1F2421]">
-            27 modelos de bolsas com receitas no aplicativo
+            {tr("27 modelos de bolsas com receitas no aplicativo", "27 modelos de bolsos con patrones en la aplicación")}
           </h2>
-          <p className="text-sm sm:text-base text-[#575D59]">Cada modelo tem uma receita autoral de referência com materiais, pontos, montagem e acabamento.</p>
+          <p className="text-sm sm:text-base text-[#575D59]">{tr("Cada modelo tem uma receita autoral de referência com materiais, pontos, montagem e acabamento.", "Cada modelo tiene un patrón original de referencia con materiales, puntos, montaje y acabado.")}</p>
         </div>
         <div data-testid="piece-showcase-marquee" className="crochela-catalog space-y-3">
           {rows.filter(row => row.length > 0).map((row, rowIndex) => {
