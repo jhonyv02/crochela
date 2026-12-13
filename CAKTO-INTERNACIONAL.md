@@ -20,4 +20,6 @@ Referência: https://ajuda.cakto.com.br/pt-br/articles/161-taxas-e-prazos-das-ve
 - Executar lint, build e testar quiz antigo, quiz novo, página de vendas, checkout brasileiro e internacional, acesso, reembolso, atribuição com consentimento e fluxo de pagamento aprovado.
 - As traduções existentes são português e espanhol; não anunciar outros idiomas como prontos.
  
-Não fazer merge nem deploy até os bloqueios serem resolvidos. O código deste rascunho prepara a oferta e o direcionamento; ainda não implementa o recebimento de webhook nem o financeiro da Cakto.
+Não fazer merge nem deploy até os bloqueios serem resolvidos. O rascunho agora contém o receptor autenticado de webhook V1/V2, persistência de pedidos Cakto em USD, taxas efetivas informadas no evento, comissão do produtor quando identificável e concessão/revogação de acesso no banco existente. Ainda não foi compilado, testado ou publicado. A tabela financeira ainda não está ligada ao painel administrativo, e a compra internacional ainda não está conectada à Meta CAPI.
+
+Variável adicional obrigatória: `CAKTO_PRODUCT_ID` = ID real do produto (UUID `data.product.id`), distinto do código da oferta ou checkout. O receptor falha fechado sem esse ID. O payload de teste oficial é genérico; pode retornar 200 com `matched:0` sem liberar acesso. Uma compra real controlada deve confirmar `matched:1`, taxa e acesso. Validar a segurança do cadastro/recuperação por e-mail antes de publicar. Documentação: https://docs.cakto.com.br/conceitos/webhooks.
