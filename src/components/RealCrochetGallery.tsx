@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { useState } from 'react';
 import photos from '../data/realCrochetPhotos.json';
 
@@ -10,10 +11,10 @@ function RealPhoto({ photo }: { photo: Photo }) {
     <figure className="overflow-hidden rounded-2xl border border-[#E5E2DC] bg-white shadow-sm">
       <div className="aspect-square bg-[#F5F3EE] overflow-hidden">
         {unavailable ? (
-          <p className="flex h-full items-center justify-center p-4 text-sm text-[#575D59] text-center">Fotografia temporariamente indisponível.</p>
+          <p className="flex h-full items-center justify-center p-4 text-sm text-[#575D59] text-center">{tr("Fotografia temporariamente indisponível.", "Fotografía temporalmente no disponible.")}</p>
         ) : (
           <img src={failed ? photo.original : '/real-crochet/' + photo.id + '.webp'}
-            alt={photo.title + ' — fotografia de uma peça artesanal'}
+            alt={photo.title + tr(" — fotografia de uma peça artesanal", " — fotografía de una pieza artesanal")}
             loading="lazy" decoding="async" width={600} height={600}
             referrerPolicy="no-referrer"
             onError={() => { if (failed) setUnavailable(true); else setFailed(true); }}
@@ -31,15 +32,15 @@ export function RealCrochetGallery() {
   return (
     <section id="inspiracao-croche-real" className="py-10 sm:py-14 bg-white border-b border-[#E5E2DC]" aria-labelledby="real-crochet-title">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <p className="text-xs font-bold tracking-wide text-[#1B5E4A]">INSPIRAÇÃO EM CROCHÊ</p>
-        <h2 id="real-crochet-title" className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#1F2421]">Inspiração: peças feitas à mão</h2>
-        <p className="mt-2 text-sm sm:text-base text-[#575D59] max-w-2xl">Referências de artesãos independentes para inspirar seus próprios projetos.</p>
+        <p className="text-xs font-bold tracking-wide text-[#1B5E4A]">{tr("INSPIRAÇÃO EM CROCHÊ", "INSPIRACIÓN EN CROCHET")}</p>
+        <h2 id="real-crochet-title" className="mt-2 font-display text-2xl sm:text-3xl font-bold text-[#1F2421]">{tr("Inspiração: peças feitas à mão", "Inspiración: piezas hechas a mano")}</h2>
+        <p className="mt-2 text-sm sm:text-base text-[#575D59] max-w-2xl">{tr("Referências de artesãos independentes para inspirar seus próprios projetos.", "Referencias de artesanos independientes para inspirar tus propios proyectos.")}</p>
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
           {photos.map(photo => <RealPhoto key={photo.id} photo={photo} />)}
         </div>
 
         <details className="mt-5 text-xs text-[#575D59]">
-          <summary className="cursor-pointer w-fit font-medium">Créditos e licenças das fotografias</summary>
+          <summary className="cursor-pointer w-fit font-medium">{tr("Créditos e licenças das fotografias", "Créditos y licencias de las fotografías")}</summary>
           <ul className="mt-3 space-y-2 leading-relaxed">
             {photos.map(photo => (
               <li key={photo.id} className="break-words">
