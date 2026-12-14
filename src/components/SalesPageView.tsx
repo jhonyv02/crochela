@@ -2,7 +2,7 @@ import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL } from '../paymentMarket';
 import { COMPLETE_PRICE_CENTS } from '../plans';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 import {
   BookOpen,
   Calculator,
@@ -25,11 +25,7 @@ import { SalesCatalogMarquee } from './SalesCatalogMarquee';
 import { SalesFashionMarquee } from './SalesFashionMarquee';
 import { RealCrochetGallery } from './RealCrochetGallery';
 import { SalesBonuses } from './SalesBonuses';
-import {
-  formatBRLFromCents,
-  MercadoPagoBrick,
-  type PublicCheckoutConfig,
-} from './MercadoPagoBrick';
+const formatBRLFromCents = (value:number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value/100);
 
 interface SalesPageViewProps {
   onBackToApp: () => void;
@@ -51,33 +47,6 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   isAuthenticated = false,
   hasPaidAccess = false,
 }) => {
-  const [config, setConfig] = useState<PublicCheckoutConfig | null>(null);
-  const [configLoading, setConfigLoading] = useState(true);
-  const [configError, setConfigError] = useState<string | null>(null);
-
-  const loadConfig = useCallback(async () => {
-    setConfigLoading(true);
-    setConfigError(null);
-    try {
-      const res = await fetch('/api/checkout/config?plan=complete', { cache: 'no-store' });
-      if (!res.ok) {
-        throw new Error(tr("Falha ao obter configuração do checkout.", "No se pudo obtener la configuración de pago."));
-      }
-      const json = (await res.json()) as PublicCheckoutConfig;
-      setConfig(json);
-    } catch (err) {
-      setConfigError(
-        err instanceof Error ? err.message : tr("Erro ao conectar ao servidor de checkout.", "Error al conectar con el servidor de pago.")
-      );
-    } finally {
-      setConfigLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (paymentMarket === 'br') void loadConfig();
-  }, [loadConfig]);
-
   const scrollToSection = (sectionId: string) => {
     const target = document.getElementById(sectionId);
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -86,22 +55,8 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
   const totalRecipes = RECIPES.length;
   const showcaseThumbs = RECIPES.slice(1, 4);
 
-  // Quando o servidor configurar preço real (amountCents), ele sempre prevalece sobre o preview do plano completo
-  const effectiveDisplayCents =
-    config === null
-      ? INITIAL_PREVIEW_CENTS
-      : config.priceSource === 'invalid'
-      ? null
-      : config.amountCents ?? config.displayAmountCents ?? INITIAL_PREVIEW_CENTS;
-
-  const priceDisplay =
-    effectiveDisplayCents !== null
-      ? formatBRLFromCents(effectiveDisplayCents)
-      : tr("Configuração de preço inválida", "Configuración de precio no válida");
-
-  const displayPriceOrFallback = paymentMarket === 'international' ? INTERNATIONAL_PRICE_LABEL : configLoading
-    ? formatBRLFromCents(INITIAL_PREVIEW_CENTS)
-    : priceDisplay;
+  const effectiveDisplayCents = INITIAL_PREVIEW_CENTS;
+  const displayPriceOrFallback = paymentMarket === 'international' ? INTERNATIONAL_PRICE_LABEL : formatBRLFromCents(effectiveDisplayCents);
 
   return (
     <div lang={language === 'es' ? 'es' : 'pt-BR'} className="min-h-screen flex flex-col bg-[#FAFAF8] text-[#1F2421]">
@@ -204,7 +159,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         <div id="experimentar" className="mx-auto max-w-3xl scroll-mt-16 px-4 py-8 sm:px-6">
           <SalesRecipeDemo recipe={RECIPES[0]} />
           <button type="button" onClick={onNavigateToCheckout} className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">{tr('Quero acesso completo por','Quiero acceso completo por')} {displayPriceOrFallback}<ArrowRight className="size-5" aria-hidden="true" /></button>
-          <p className="mt-2 text-center text-sm text-[#604858]">{paymentMarket==='international'?tr('Pagamento único pela Cakto · Sem mensalidade','Pago único por Cakto · Sin mensualidad'):tr('Pagamento único pelo Mercado Pago · Sem mensalidade','Pago único por Mercado Pago · Sin mensualidad')}</p>
+          <p className="mt-2 text-center text-sm text-[#604858]">{tr('Pagamento único pela Cakto · Sem mensalidade','Pago único por Cakto · Sin mensualidad')}</p>
         </div>
         <SalesAppGallery />
         <SalesBenefitBand />
