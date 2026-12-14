@@ -24,7 +24,7 @@ function showLoadError() {
   root.append(message, retry);
 }
 
-if (route === '/quiz' && shell) {
+if ((route === '/quiz' || route === '/quiz-latam') && shell) {
   let sound = true;
   let launching = false;
   let requested: ReturnType<typeof importApp> | undefined;
