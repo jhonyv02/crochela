@@ -1,5 +1,5 @@
 import { language, tr } from '../i18n';
-import { paymentMarket } from '../paymentMarket';
+import { paymentMarket, INTERNATIONAL_PRICE_LABEL, internationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
@@ -278,7 +278,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
                 <p className="mt-1 text-sm leading-relaxed text-[#604858]">{tr(`Acesso à Crochela com ${recipes ? recipes.length + ' receitas' : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.`, `Acceso a Crochela con ${recipes ? recipes.length + ' patrones' : 'patrones'} y herramientas de crochet desde el celular, tableta o computadora. Es una aplicación digital, no una pieza terminada.`)}</p>
                 <p className="mt-2 text-sm font-semibold text-[#8e194b]">{tr("Pagamento único · Sem mensalidade", "Pago único · Sin mensualidad")}</p>
               </div>
-              {paymentMarket === 'international' ? <a href={funnelHref('/checkout?plan=complete')} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto">{tr('Ver acesso completo','Ver acceso completo')} <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a> : <button
+              {paymentMarket === 'international' ? <a href={internationalCheckoutHref()} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto">{tr('Quero acesso completo por','Quiero acceso completo por')} {INTERNATIONAL_PRICE_LABEL} <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a> : <button
                 type="button"
                 aria-expanded={showPlans}
                 onClick={() => {
