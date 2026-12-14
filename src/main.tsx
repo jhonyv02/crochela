@@ -27,8 +27,8 @@ export function mount(options: EntryOptions = {}) {
     void import('./components/CrochelaNewQuizView').then(({ CrochelaQuizView: View }) => {
       root.render(<QuizEntry View={View} route={route} options={options} />);
     }).catch(showLoadError);
-  } else if (route === '/quiz') {
-    root.render(<QuizEntry View={CrochelaQuizView} route={route} options={options} />);
+  } else if (route === '/quiz' || route === '/quiz-latam') {
+    root.render(<QuizEntry View={CrochelaQuizView} route="/quiz" options={options} />);
   } else {
     void import('./App.tsx').then(({ default: App }) => {
       root.render(<App />);
