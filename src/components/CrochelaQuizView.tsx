@@ -165,7 +165,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   function select(choice: Choice) {
     if (!started.current) {
       started.current = true;
-      trackMeta('QuizStart', {}, undefined, true);
+      try { trackMeta('QuizStart', {}, undefined, true); } catch {}
     }
     setAnswers(previous => {
       const updated = [...previous];
@@ -174,7 +174,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
     });
     if (step === questions.length - 1 && !completed.current) {
       completed.current = true;
-      trackMeta('QuizComplete', {}, undefined, true);
+      try { trackMeta('QuizComplete', {}, undefined, true); } catch {}
     }
     setStep(step + 1);
   }
