@@ -1,4 +1,5 @@
 import { META_PIXEL_ID, UTM_KEYS } from './shared';
+const browserPixelIds = [META_PIXEL_ID, '2220594798669315'];
 const CONSENT = 'crochela_marketing_consent_v1';
 const ATTRIBUTION = 'crochela_attribution_v1';
 const CONSENT_ID = 'crochela_marketing_receipt_v1';
@@ -40,7 +41,14 @@ function initPixel(){
     n.queue=[];n.push=n;n.loaded=true;n.version='2.0';w.fbq=n;w._fbq=n;
     const script=document.createElement('script');script.async=true;script.src='https://connect.facebook.net/pt_BR/fbevents.js';document.head.appendChild(script);
   }
-  if(!initialized){w.fbq('consent','grant');w.fbq('set','autoConfig',false,META_PIXEL_ID);w.fbq('init',META_PIXEL_ID);initialized=true;}
+  if (!initialized) {
+    w.fbq('consent', 'grant');
+    for (const pixelId of browserPixelIds) {
+      w.fbq('set', 'autoConfig', false, pixelId);
+      w.fbq('init', pixelId);
+    }
+    initialized = true;
+  }
   return true;
 }
 function cookie(name:string){const raw=document.cookie.split('; ').find(s=>s.startsWith(`${name}=`))?.slice(name.length+1);try{return raw?decodeURIComponent(raw):undefined;}catch{return undefined;}}
@@ -67,7 +75,9 @@ export function trackMeta(name:string, data:Record<string,unknown>={}, id?:strin
     if(!browserPixelAllowed() || (id&&sent.has(id)))return;
     if(name==='PageView' && initialPageViewSent)return;
     if(!initPixel())return;
-    win().fbq?.(custom?'trackSingleCustom':'trackSingle',META_PIXEL_ID,name,data,...(id?[{eventID:id}]:[]));
+    for (const pixelId of browserPixelIds) {
+      win().fbq?.(custom ? 'trackSingleCustom' : 'trackSingle', pixelId, name, data, ...(id ? [{eventID: id}] : []));
+    }
     if(name==='PageView')initialPageViewSent=true;
     if(id)sent.add(id);
   }catch{/* analytics never blocks checkout */}

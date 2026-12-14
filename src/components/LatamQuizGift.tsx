@@ -84,7 +84,8 @@ export function LatamQuizGift({ gift, heading, onContinue }: {
       <img src={asset + '.webp'} alt="" width={640} height={640} decoding="async" className="mx-auto mt-4 w-full max-w-52 rounded-xl" />
       <p className="mt-3 font-bold">{gift.title}</p>
       <a href={asset + '.pdf'} download
-            className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#a71951] px-5 py-2 font-bold text-white hover:bg-[#861340]">
+        style={{ backgroundColor: '#8e194b', color: '#fff' }}
+            className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 font-bold no-underline hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-4">
             <Download size={18} aria-hidden="true" /> Descargar mi regalo gratis
       </a>
       <button type="button" onClick={onContinue}
