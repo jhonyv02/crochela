@@ -32,8 +32,14 @@ test('Cakto grouped webhook authenticates, deduplicates, captures fees and revok
     const checkoutUrl=url.replace('/api/webhooks/cakto','/api/cakto/checkout');
     delete process.env.CAKTO_CHECKOUT_URL;
     assert.deepEqual(await (await fetch(checkoutUrl)).json(),{url:'https://pay.cakto.com.br/3dbdkos_1461820'});
+    const redirectUrl=checkoutUrl.replace('/checkout','/redirect');
+    let redirected=await fetch(redirectUrl+'?utm_source=meta&utm_campaign=mexico',{redirect:'manual'});
+    assert.equal(redirected.status,302);
+    assert.equal(redirected.headers.get('location'),'https://pay.cakto.com.br/3dbdkos_1461820?utm_source=meta&utm_campaign=mexico');
     process.env.CAKTO_CHECKOUT_URL='https://example.test/';
     assert.deepEqual(await (await fetch(checkoutUrl)).json(),{url:null});
+    redirected=await fetch(redirectUrl,{redirect:'manual'});
+    assert.equal(redirected.headers.get('location'),'/checkout?market=international');
     process.env.CAKTO_CHECKOUT_URL='https://pay.cakto.com.br/test-checkout';
     assert.deepEqual(await (await fetch(checkoutUrl)).json(),{url:'https://pay.cakto.com.br/test-checkout'});
     delete process.env.CAKTO_CHECKOUT_URL;
@@ -60,7 +66,7 @@ test('Cakto grouped webhook authenticates, deduplicates, captures fees and revok
   }
 });
 
-import {countryMarket,resolvePaymentMarket} from '../src/paymentMarket.ts';
+import {countryMarket,resolvePaymentMarket,INTERNATIONAL_PRICE_CENTS,INTERNATIONAL_PRICE_LABEL} from '../src/paymentMarket.ts';
 test('Payment market is independent of language and works without geolocation',()=>{
   assert.equal(resolvePaymentMarket('MX',null,null,'BR'),'international');
   assert.equal(resolvePaymentMarket('BR',null,null,'MX'),'br');
@@ -71,6 +77,12 @@ test('Payment market is independent of language and works without geolocation',(
   assert.equal(resolvePaymentMarket(null,null,null,null),'br');
   assert.equal(resolvePaymentMarket('es',null,null,'BR'),'international');
   assert.equal(resolvePaymentMarket('pt',null,null,'BR'),'international');
+  assert.equal(resolvePaymentMarket(null,null,null,null,'es'),'international');
+  assert.equal(resolvePaymentMarket(null,null,null,'BR','es'),'br');
+  assert.equal(resolvePaymentMarket('MX',null,null,'BR','pt'),'international');
+  assert.equal(resolvePaymentMarket('BR',null,null,null,'es'),'br');
+  assert.equal(INTERNATIONAL_PRICE_CENTS,790);
+  assert.equal(INTERNATIONAL_PRICE_LABEL,'US$ 7,90');
   assert.equal(countryMarket('XX'),null);
   assert.equal(countryMarket('es-MX'),null);
 });

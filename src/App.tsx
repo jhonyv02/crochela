@@ -1,3 +1,4 @@
+import { paymentMarket, internationalCheckoutHref } from './paymentMarket';
 import {JourneyView} from './components/JourneyView';
 import { BASIC_RECIPE_COUNT, isBasicReference } from './plans';
 /**
@@ -315,7 +316,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
       <SalesPageView
         onBackToApp={() => navigateTo('/app')}
         onOpenPrivacy={onOpenPrivacy}
-        onNavigateToCheckout={() => {trackMeta('CheckoutClick',{content_ids:['crochela'],content_type:'product'},undefined,true);navigateTo('/checkout');}}
+        onNavigateToCheckout={() => {trackMeta('CheckoutClick',{content_ids:['crochela'],content_type:'product'},undefined,true);if(paymentMarket==='international')window.location.assign(internationalCheckoutHref());else navigateTo('/checkout');}}
         isAuthenticated={session.authenticated}
         hasPaidAccess={session.hasPaidAccess}
       />

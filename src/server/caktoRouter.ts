@@ -17,16 +17,28 @@ const statuses = {purchase_approved:'paid',refund:'refunded',chargeback:'charged
 export function createCaktoRouter(appStore: SqliteAppStore) {
   const router=express.Router();
   router.get('/api/webhooks/cakto',(_req,res)=>{res.setHeader('Cache-Control','no-store');res.json({ok:true,endpoint:'cakto',configured:Boolean(process.env.CAKTO_WEBHOOK_SECRET?.trim()&&process.env.CAKTO_PRODUCT_ID?.trim()&&Number(process.env.CAKTO_PRICE_CENTS??'790')===790&&(process.env.CAKTO_CURRENCY??'USD')==='USD')});});
-  // Expose only a validated public checkout link, never credentials.
+  // The JSON endpoint and direct redirect use the same validated configuration.
+  function configuredCheckout(): URL | null {
+    let url: URL;
+    try {url=new URL(process.env.CAKTO_CHECKOUT_URL?.trim() || 'https://pay.cakto.com.br/3dbdkos_1461820');}catch{return null;}
+    return process.env.CAKTO_WEBHOOK_SECRET?.trim() && process.env.CAKTO_PRODUCT_ID?.trim() &&
+      Number(process.env.CAKTO_PRICE_CENTS ?? '790')===790 &&
+      (process.env.CAKTO_CURRENCY ?? 'USD')==='USD' &&
+      url.protocol==='https:' && url.hostname==='pay.cakto.com.br' && !url.username && !url.password ? url : null;
+  }
   router.get('/api/cakto/checkout',(_req,res)=>{
     res.setHeader('Cache-Control','no-store');
-    let url: URL | undefined;
-    try {url=new URL(process.env.CAKTO_CHECKOUT_URL?.trim() || 'https://pay.cakto.com.br/3dbdkos_1461820');}catch{}
-    const ready=Boolean(process.env.CAKTO_WEBHOOK_SECRET?.trim() &&
-      process.env.CAKTO_PRODUCT_ID?.trim() && Number(process.env.CAKTO_PRICE_CENTS ?? '790')===790 &&
-      (process.env.CAKTO_CURRENCY ?? 'USD')==='USD' && url &&
-      url.protocol==='https:' && url.hostname==='pay.cakto.com.br' && !url.username && !url.password);
-    res.json({url:ready?url!.href:null});
+    res.json({url:configuredCheckout()?.href ?? null});
+  });
+  router.get('/api/cakto/redirect',(req,res)=>{
+    res.setHeader('Cache-Control','no-store');
+    const url=configuredCheckout();
+    if(!url){res.redirect(302,'/checkout?market=international');return;}
+    for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid']){
+      const value=req.query[key];
+      if(typeof value==='string'&&value.length<=500)url.searchParams.set(key,value);
+    }
+    res.redirect(302,url.href);
   });
   router.post('/api/webhooks/cakto',express.raw({type:'application/json',limit:'256kb'}),(req,res)=>{
     const secret=process.env.CAKTO_WEBHOOK_SECRET?.trim();

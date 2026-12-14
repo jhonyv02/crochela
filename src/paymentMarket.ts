@@ -1,3 +1,7 @@
+import { language } from './i18n.ts';
+
+export const INTERNATIONAL_PRICE_CENTS = 790;
+export const INTERNATIONAL_PRICE_LABEL = 'US$ '+(INTERNATIONAL_PRICE_CENTS/100).toFixed(2).replace('.',',');
 export type PaymentMarket = 'br' | 'international';
 
 export function countryMarket(country: unknown): PaymentMarket | null {
@@ -7,12 +11,12 @@ export function countryMarket(country: unknown): PaymentMarket | null {
   return code === 'BR' ? 'br' : 'international';
 }
 
-export function resolvePaymentMarket(campaignCountry: unknown, campaignMarket: unknown, savedMarket: unknown, detectedCountry: unknown): PaymentMarket {
+export function resolvePaymentMarket(campaignCountry: unknown, campaignMarket: unknown, savedMarket: unknown, detectedCountry: unknown, localeHint: unknown = null): PaymentMarket {
   const parse = (value: unknown) => value === 'br' || value === 'international' ? value : null;
-  return countryMarket(campaignCountry) ?? parse(campaignMarket) ?? parse(savedMarket) ?? countryMarket(detectedCountry) ?? 'br';
+  return countryMarket(campaignCountry) ?? parse(campaignMarket) ?? parse(savedMarket) ?? countryMarket(detectedCountry) ?? (localeHint === 'es' ? 'international' : 'br');
 }
 
-const STORAGE_KEY = 'crochela:payment-market';
+const STORAGE_KEY = 'crochela:payment-market-v2';
 let campaignCountry: string | null = null;
 let campaignMarket: string | null = null;
 let stored: string | null = null;
@@ -22,7 +26,7 @@ if (typeof window !== 'undefined') {
   campaignMarket = params.get('market');
   try { stored = window.sessionStorage.getItem(STORAGE_KEY); } catch {}
 }
-export let paymentMarket: PaymentMarket = resolvePaymentMarket(campaignCountry, campaignMarket, stored, null);
+export let paymentMarket: PaymentMarket = resolvePaymentMarket(campaignCountry, campaignMarket, stored, null, language);
 export let marketKnown = Boolean(countryMarket(campaignCountry) || campaignMarket === 'br' || campaignMarket === 'international' || stored === 'br' || stored === 'international');
 function saveMarket(value: PaymentMarket) {
   try { window.sessionStorage.setItem(STORAGE_KEY, value); } catch {}
@@ -31,7 +35,7 @@ if (typeof window !== 'undefined' && marketKnown) saveMarket(paymentMarket);
 
 // Only payment routing uses this lookup. No translation or external geolocation API.
 // If the hosting proxy does not expose a country or the request fails, keep the
-// Brazilian default and offer an explicit payment-country correction at checkout.
+// locale-based fallback and offer an explicit payment-country correction at checkout.
 let ready: Promise<void> | undefined;
 export function initializePaymentMarket(): Promise<void> {
   if (ready) return ready;
@@ -54,6 +58,16 @@ export function initializePaymentMarket(): Promise<void> {
   return ready;
 }
 
+// Redirect through the server's validated checkout URL, without rendering an intermediate payment page.
+export function internationalCheckoutHref(): string {
+  const params = new URLSearchParams(window.location.search);
+  const target = new URL('/api/cakto/redirect', window.location.origin);
+  for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid']) {
+    const value = params.get(key);
+    if (value && value.length <= 500) target.searchParams.set(key, value);
+  }
+  return target.pathname + target.search;
+}
 export function marketCheckoutHref(market: PaymentMarket): string {
   const target = new URL(window.location.href);
   target.pathname = '/checkout';
