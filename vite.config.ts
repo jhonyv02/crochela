@@ -53,7 +53,7 @@ export default defineConfig(() => {
           // Large Studio sales banner is fetched on demand, not during PWA installation.
           globIgnores: ['**/studio/banner.png', '**/quiz-regalos/**', '**/node_modules/**/*'],
           // Marketing quiz must use the latest server HTML, even in an installed PWA.
-          navigateFallbackDenylist: [/^\/api\//, /^\/quiz(?:-novo)?\/?(?:\?|$)/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/quiz(?:-novo|-latam)?\/?(?:\?|$)/],
         },
         devOptions: {
           enabled: true,
