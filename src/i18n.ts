@@ -11,7 +11,7 @@ export function resolveLanguage(preferred: string | null, stored: string | null,
 }
 function currentLanguage(): CrochelaLanguage {
   if (typeof window === 'undefined') return 'pt';
-  const requested = new URLSearchParams(window.location.search).get('lang');
+  const requested = /^\/quiz-latam\/?$/.test(window.location.pathname) ? 'es' : new URLSearchParams(window.location.search).get('lang');
   let stored: string | null = null;
   try { stored = window.sessionStorage.getItem('crochela:language'); } catch {}
   const selected = resolveLanguage(requested, stored, navigator.languages?.length ? navigator.languages : [navigator.language]);
