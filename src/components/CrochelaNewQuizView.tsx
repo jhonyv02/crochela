@@ -199,7 +199,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             <p className="mb-5 mt-3 leading-relaxed">{tr("A Crochela é o aplicativo para encontrar receitas, acompanhar suas carreiras e calcular o preço das suas peças pelo celular.", "Crochela es la aplicación para encontrar patrones, contar tus vueltas y calcular el precio de tus piezas desde tu celular.")}</p>
             {language === 'es' && <p className="mb-3 text-sm">La traducción de la aplicación y los patrones está en curso. Consulta el precio en la página de pago.</p>}
             <PlanOffers hrefFor={plan=>funnelHref('/checkout?plan='+plan)} onChoose={plan=>trackMeta('QuizCheckoutClick',{content_ids:['crochela'],...(paymentMarket==='international'?{}:{value:planPrice(plan)/100,currency:'BRL'}),plan},undefined,true)} />
-            <p className="mt-3 text-sm text-[#555c4a]">{paymentMarket==='international'?tr('Pagamento único pela Cakto','Pago único por Cakto'):tr('Pagamento único pelo Mercado Pago','Pago único por Mercado Pago')}</p>
+            <p className="mt-3 text-sm text-[#555c4a]">{tr('Pagamento único pela Cakto','Pago único por Cakto')}</p>
           </section>
         ) : showingReply ? (
           <section className="mt-5 text-center">
