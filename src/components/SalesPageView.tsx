@@ -204,7 +204,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
         <div id="experimentar" className="mx-auto max-w-3xl scroll-mt-16 px-4 py-8 sm:px-6">
           <SalesRecipeDemo recipe={RECIPES[0]} />
           <button type="button" onClick={onNavigateToCheckout} className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">{paymentMarket==='international'?tr('Ver preço e acessar','Ver precio y acceder'):tr('Quero acesso completo por','Quiero acceso completo por')} {displayPriceOrFallback}<ArrowRight className="size-5" aria-hidden="true" /></button>
-          <p className="mt-2 text-center text-sm text-[#604858]">{tr("Pagamento único pelo Mercado Pago · Sem mensalidade", "Pago único · Sin mensualidad")}</p>
+          <p className="mt-2 text-center text-sm text-[#604858]">{paymentMarket==='international'?tr('Pagamento único pela Cakto · Sem mensalidade','Pago único por Cakto · Sin mensualidad'):tr('Pagamento único pelo Mercado Pago · Sem mensalidade','Pago único por Mercado Pago · Sin mensualidad')}</p>
         </div>
         <SalesAppGallery />
         <SalesBenefitBand />
