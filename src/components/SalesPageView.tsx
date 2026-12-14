@@ -1,4 +1,5 @@
 import { language, tr } from '../i18n';
+import { paymentMarket } from '../paymentMarket';
 import { COMPLETE_PRICE_CENTS } from '../plans';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -98,7 +99,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
       ? formatBRLFromCents(effectiveDisplayCents)
       : tr("Configuração de preço inválida", "Configuración de precio no válida");
 
-  const displayPriceOrFallback = language === 'es' ? '' : configLoading
+  const displayPriceOrFallback = paymentMarket === 'international' ? '' : configLoading
     ? formatBRLFromCents(INITIAL_PREVIEW_CENTS)
     : priceDisplay;
 
@@ -128,7 +129,7 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
               className="min-h-[40px] px-3 sm:px-4 py-2 rounded-xl bg-[#b91d59] text-white text-xs sm:text-sm font-semibold hover:bg-[#a2174c] whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5"
             >
               <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{tr('Pagar','Ver precio')} {displayPriceOrFallback}</span>
+              <span>{paymentMarket==='international'?tr('Ver preço','Ver precio'):tr('Pagar','Pagar')} {displayPriceOrFallback}</span>
             </button>
           </div>
         </div>
@@ -178,9 +179,9 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
             <div className="flex w-full max-w-2xl flex-col items-center gap-3">
               <p className="text-base sm:text-lg leading-relaxed text-[#604858]">{tr(`Escolha entre ${totalRecipes} receitas, siga o passo a passo, conte suas carreiras e calcule quanto cobrar pelas suas peças. Tudo no celular, sem mensalidade.`, `Elige entre ${totalRecipes} patrones, sigue las instrucciones paso a paso, cuenta tus vueltas y calcula cuánto cobrar por tus piezas. Todo en tu celular, sin mensualidad.`)}</p>
               <div className="flex flex-col gap-2 w-full max-w-md">
-                {language === 'es' && <p className="text-xs text-[#604858]">Vista de venta en español. La traducción de la aplicación, los patrones y el audio sigue en curso. Consulta el precio internacional en Cakto.</p>}
+                {language === 'es' && <p className="text-xs text-[#604858]">Vista de venta en español. La traducción de la aplicación, los patrones y el audio sigue en curso. Consulta el precio en la página de pago.</p>}
                 <button type="button" onClick={onNavigateToCheckout} className="min-h-[54px] px-4 py-3 rounded-xl bg-[#b91d59] hover:bg-[#a2174c] shadow-lg shadow-pink-900/10 text-white font-bold text-base inline-flex items-center justify-center gap-2 cursor-pointer">
-                  <span>{tr('Quero liberar agora por','Ver precio y acceder')} {displayPriceOrFallback}</span><ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true"/>
+                  <span>{paymentMarket==='international'?tr('Ver preço e acessar','Ver precio y acceder'):tr('Quero liberar agora por','Quiero acceder ahora por')} {displayPriceOrFallback}</span><ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true"/>
                 </button>
                 <a href="#experimentar" onClick={(event) => { event.preventDefault(); scrollToSection('experimentar'); }} className="min-h-[44px] px-4 py-2 rounded-xl border border-[#d9a9be] bg-white/70 text-[#8e194b] text-sm font-bold inline-flex items-center justify-center gap-2">
                   <Images className="w-4 h-4" aria-hidden="true" />
@@ -195,14 +196,14 @@ export const SalesPageView: React.FC<SalesPageViewProps> = ({
               ))}
             </div>
             <div className="grid w-full grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
-              {[[String(totalRecipes),tr("Receitas", "Patrones")],[tr("Áudio", "Audio"),tr("Passo a passo", "Paso a paso")],['+1',tr("Contador de carreiras", "Contador de vueltas")],[language==='es'?'✓':displayPriceOrFallback,'Pagamento único']].map(([value,label])=><div key={label} className="rounded-xl bg-white/80 border border-[#edd0dc] p-3 text-center"><p className="font-bold text-[#a71951] text-lg" data-testid={label==='Pagamento único'?'sales-hero-price':undefined}>{value}</p><p className="text-xs text-[#604858]">{label === 'Pagamento único' ? tr('Pagamento único','Pago único') : label}</p></div>)}
+              {[[String(totalRecipes),tr("Receitas", "Patrones")],[tr("Áudio", "Audio"),tr("Passo a passo", "Paso a paso")],['+1',tr("Contador de carreiras", "Contador de vueltas")],[paymentMarket==='international'?'✓':displayPriceOrFallback,'Pagamento único']].map(([value,label])=><div key={label} className="rounded-xl bg-white/80 border border-[#edd0dc] p-3 text-center"><p className="font-bold text-[#a71951] text-lg" data-testid={label==='Pagamento único'?'sales-hero-price':undefined}>{value}</p><p className="text-xs text-[#604858]">{label === 'Pagamento único' ? tr('Pagamento único','Pago único') : label}</p></div>)}
             </div>
           </div>
         </section>
 
         <div id="experimentar" className="mx-auto max-w-3xl scroll-mt-16 px-4 py-8 sm:px-6">
           <SalesRecipeDemo recipe={RECIPES[0]} />
-          <button type="button" onClick={onNavigateToCheckout} className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">{tr('Quero acesso completo por','Ver precio y acceder')} {displayPriceOrFallback}<ArrowRight className="size-5" aria-hidden="true" /></button>
+          <button type="button" onClick={onNavigateToCheckout} className="mt-4 flex min-h-[54px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 font-bold text-white hover:bg-[#a2174c]">{paymentMarket==='international'?tr('Ver preço e acessar','Ver precio y acceder'):tr('Quero acesso completo por','Quiero acceso completo por')} {displayPriceOrFallback}<ArrowRight className="size-5" aria-hidden="true" /></button>
           <p className="mt-2 text-center text-sm text-[#604858]">{tr("Pagamento único pelo Mercado Pago · Sem mensalidade", "Pago único · Sin mensualidad")}</p>
         </div>
         <SalesAppGallery />
