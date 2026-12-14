@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { Download, Gift, Volume2, VolumeX } from 'lucide-react';
+import type { Ref } from 'react';
+import { ArrowRight, Download } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { language } from '../i18n';
 import { countryMarket, detectedPaymentCountry, paymentMarket } from '../paymentMarket';
@@ -30,7 +30,11 @@ export function isSpanishLatamQuiz(
 
 const colors = ['#a71951', '#ee8199', '#efb449', '#7d9c55', '#bd6046'];
 
-function playConfettiPop() {
+export function playConfettiPop() {
+  try { playPop(); } catch { /* Audio is optional. */ }
+}
+
+function playPop() {
   if (!window.AudioContext) return;
   const context = new AudioContext();
   const buffer = context.createBuffer(1, Math.floor(context.sampleRate * .24), context.sampleRate);
@@ -49,34 +53,22 @@ function playConfettiPop() {
   void context.resume().catch(close);
 }
 
-export function LatamQuizGift({ gift, initialSound }: {
+export function LatamQuizGift({ gift, heading, onContinue }: {
   gift: (typeof latamQuizGifts)[keyof typeof latamQuizGifts];
-  initialSound: boolean;
+  heading: Ref<HTMLHeadingElement>;
+  onContinue: () => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const [sound, setSound] = useState(initialSound);
   const reduceMotion = useReducedMotion();
-  const download = useRef<HTMLAnchorElement>(null);
   const asset = '/quiz-regalos/' + gift.file;
-
-  function reveal() {
-    if (sound) {
-      try { playConfettiPop(); } catch { /* Audio is optional. */ }
-    }
-    setOpen(true);
-    requestAnimationFrame(() => download.current?.focus({ preventScroll: true }));
-  }
 
   return (
     <section className="relative mt-5 rounded-2xl border border-[#edd0dc] bg-[#fff5f8] p-5 text-center" aria-labelledby="quiz-gift-title">
       <div role="status">
-        <h2 id="quiz-gift-title" className="font-display text-2xl font-bold text-[#78163e]">
-          {open ? '¡Felicidades! Este regalo es tuyo' : '¡Tienes un regalo!'}
+        <h2 id="quiz-gift-title" ref={heading} tabIndex={-1} className="font-display text-2xl font-bold text-[#78163e]">
+          ¡Felicidades! Este regalo es tuyo
         </h2>
       </div>
-      {open ? (
-        <>
-          {!reduceMotion && (
+      {!reduceMotion && (
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
               {Array.from({ length: 30 }, (_, index) => (
                 <motion.span key={index}
@@ -89,27 +81,16 @@ export function LatamQuizGift({ gift, initialSound }: {
               ))}
             </div>
           )}
-          <img src={asset + '.webp'} alt="" width={640} height={640} decoding="async" className="mx-auto mt-4 w-full max-w-52 rounded-xl" />
-          <p className="mt-3 font-bold">{gift.title}</p>
-          <a ref={download} href={asset + '.pdf'} download
+      <img src={asset + '.webp'} alt="" width={640} height={640} decoding="async" className="mx-auto mt-4 w-full max-w-52 rounded-xl" />
+      <p className="mt-3 font-bold">{gift.title}</p>
+      <a href={asset + '.pdf'} download
             className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#a71951] px-5 py-2 font-bold text-white hover:bg-[#861340]">
             <Download size={18} aria-hidden="true" /> Descargar mi regalo gratis
-          </a>
-        </>
-      ) : (
-        <>
-          <p className="mt-2 text-sm text-[#604858]">Elegimos una guía para ayudarte con tu próximo proyecto.</p>
-          <button type="button" onClick={reveal}
-            className="mt-4 inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#a71951] px-5 py-2 font-bold text-white hover:bg-[#861340]">
-            <Gift size={18} aria-hidden="true" /> Abrir mi regalo
-          </button>
-          <button type="button" onClick={() => setSound(!sound)} aria-pressed={sound}
-            className="mx-auto mt-2 flex min-h-11 cursor-pointer items-center gap-2 px-2 text-sm text-[#604858]">
-            {sound ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-            {sound ? 'Sonido activado' : 'Sonido desactivado'}
-          </button>
-        </>
-      )}
+      </a>
+      <button type="button" onClick={onContinue}
+        className="mx-auto mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 font-semibold text-[#8e194b]">
+        Continuar a la siguiente pregunta <ArrowRight size={18} aria-hidden="true" />
+      </button>
     </section>
   );
 }

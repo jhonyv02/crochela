@@ -1,4 +1,4 @@
-import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts } from './LatamQuizGift';
+import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts, playConfettiPop } from './LatamQuizGift';
 import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, internationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
@@ -121,6 +121,7 @@ function funnelHref(path: string) {
 
 export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpenPrivacy: () => void; initialSound?: boolean }) {
   const [step, setStep] = useState(0);
+  const [revealedGift, setRevealedGift] = useState<Choice['gift']>();
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [showPlans, setShowPlans] = useState(false);
   const plansHeading = useRef<HTMLDivElement>(null);
@@ -132,7 +133,6 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const heading = useRef<HTMLHeadingElement>(null);
   const question = questions[step];
   const result = profiles[getProfile(answers)];
-  const gift = answers[2]?.gift;
   const categories = answers[1]?.categories;
   const matchingRecipes = !question && categories && recipes ? recipes.filter(recipe =>
     categories.includes(recipe.category) ||
@@ -163,7 +163,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
       heading.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [step]);
+  }, [step, revealedGift]);
 
   function select(choice: Choice) {
     if (!started.current) {
@@ -178,6 +178,11 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
     if (step === questions.length - 1 && !completed.current) {
       completed.current = true;
       try { trackMeta('QuizComplete', {}, undefined, true); } catch {}
+    }
+    if (choice.gift && isSpanishLatamQuiz()) {
+      if (initialSound) playConfettiPop();
+      setRevealedGift(choice.gift);
+      return;
     }
     setStep(step + 1);
   }
@@ -196,7 +201,14 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
         </div>
       </header>
 
-      {question ? (
+      {revealedGift ? (
+        <main className="mx-auto max-w-xl px-4 py-7 sm:px-8 sm:py-11">
+          <LatamQuizGift gift={latamQuizGifts[revealedGift]} heading={heading} onContinue={() => {
+            setRevealedGift(undefined);
+            setStep(step + 1);
+          }} />
+        </main>
+      ) : question ? (
         <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 sm:px-8 sm:py-11 lg:grid-cols-[1.2fr_0.8fr]">
           <section className="min-w-0 rounded-3xl border border-[#edd0dc] bg-white px-5 py-6 shadow-sm sm:p-8" aria-labelledby="quiz-intro">
             <h1 id="quiz-intro" className="font-display text-[28px] font-bold leading-tight sm:text-4xl">{tr("Seu próximo passo no crochê", "Tu próximo paso en el crochet")}</h1>
@@ -241,7 +253,6 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               <h1 ref={heading} tabIndex={-1} id="quiz-result" className="font-display text-[30px] font-bold leading-tight focus:outline-none sm:text-4xl">{result.title}</h1>
               <p className="mt-3 text-base leading-relaxed text-[#604858]">{result.tip}</p>
 
-              {gift && isSpanishLatamQuiz() && <LatamQuizGift gift={latamQuizGifts[gift]} initialSound={initialSound} />}
 
               {featuredRecipe && (
                 <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-3">
