@@ -38,6 +38,14 @@ async function startServer() {
   const sessionSecret =
     process.env.CROCHETECA_SESSION_SECRET?.trim() || crypto.randomBytes(32).toString('hex');
 
+  // Country is a routing hint only, never an authorization or payment validation.
+  app.get('/api/payment-market', (req,res) => {
+    res.setHeader('Cache-Control','no-store');
+    const header = process.env.CROCHELA_COUNTRY_HEADER?.trim().toLowerCase() || 'cf-ipcountry';
+    const raw = /^[a-z0-9-]+$/.test(header) ? req.get(header) : undefined;
+    const country = raw?.trim().toUpperCase();
+    res.json({country:country && /^[A-Z]{2}$/.test(country) && !['XX','ZZ','EU','AP','AA','OO','T1'].includes(country) ? country : null});
+  });
   app.use(createCaktoRouter(appStore));
   app.use(
     createCheckoutRouter({
