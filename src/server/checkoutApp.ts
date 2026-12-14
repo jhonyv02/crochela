@@ -251,6 +251,7 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
   });
 
   router.get('/api/checkout/config', (req: Request, res: Response) => {
+    if(options.disableNewMercadoPagoOrders){res.setHeader('Cache-Control','no-store');res.status(410).json({error:'Novas compras somente pela Cakto.',checkout:'/checkout'});return;}
     const config = getConfig();
     res.setHeader('Cache-Control', 'no-store');
     const requested = req.query.plan;
