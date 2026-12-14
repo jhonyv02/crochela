@@ -59,3 +59,18 @@ test('Cakto grouped webhook authenticates, deduplicates, captures fees and revok
     await new Promise(resolve=>server.close(resolve));store.close();
   }
 });
+
+import {countryMarket,resolvePaymentMarket} from '../src/paymentMarket.ts';
+test('Payment market is independent of language and works without geolocation',()=>{
+  assert.equal(resolvePaymentMarket('MX',null,null,'BR'),'international');
+  assert.equal(resolvePaymentMarket('BR',null,null,'MX'),'br');
+  assert.equal(resolvePaymentMarket(null,'international',null,'BR'),'international');
+  assert.equal(resolvePaymentMarket(null,'br','international','MX'),'br');
+  assert.equal(resolvePaymentMarket(null,null,null,'CO'),'international');
+  assert.equal(resolvePaymentMarket(null,null,null,'BR'),'br');
+  assert.equal(resolvePaymentMarket(null,null,null,null),'br');
+  assert.equal(resolvePaymentMarket('es',null,null,'BR'),'international');
+  assert.equal(resolvePaymentMarket('pt',null,null,'BR'),'international');
+  assert.equal(countryMarket('XX'),null);
+  assert.equal(countryMarket('es-MX'),null);
+});

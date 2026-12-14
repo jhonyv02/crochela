@@ -1,8 +1,10 @@
+import { initializePaymentMarket } from './paymentMarket';
 import { applyDocumentLanguage, language, tr } from './i18n';
 import { captureAttribution, retryRevocation, trackMeta } from './tracking/browser';
 import { UTM_KEYS } from './tracking/shared';
 
 applyDocumentLanguage();
+const marketReady = initializePaymentMarket();
 if (language === 'es') {
   document.title = 'Crochela — Patrones y herramientas de crochet';
   document.querySelector('meta[name="description"]')?.setAttribute('content', 'Biblioteca de patrones de crochet paso a paso, audio, contador de vueltas, cronómetro y calculadoras.');
@@ -47,8 +49,7 @@ if (route === '/quiz' && shell) {
     if (value && value.length <= (key === 'fbclid' ? 500 : 200)) target.searchParams.set(key, value);
   }
   home.href = target.pathname + target.search;
-  retryRevocation();
-  captureAttribution();
+  try { retryRevocation(); captureAttribution(); } catch { /* Tracking cannot block the quiz. */ }
   // Let the critical image finish and allow the first paint before starting
   // the heavy third-party SDK. Bound the delay and never wait for quiz answers.
   let pageViewQueued = false;
@@ -64,7 +65,7 @@ if (route === '/quiz' && shell) {
     pageViewQueued = true;
     window.clearTimeout(deadline);
     if (idleHandle !== undefined) idleWindow.cancelIdleCallback?.(idleHandle);
-    trackMeta('PageView');
+    try { trackMeta('PageView'); } catch {}
   }
   function afterHero() {
     if (pageViewQueued) return;
@@ -135,9 +136,9 @@ if (route === '/quiz' && shell) {
     if (started) { sendInitialPageView(); playIntroSound(); }
     loadQuizFonts();
     try {
-      const app = await getApp();
+      const [app] = await Promise.all([getApp(),marketReady]);
       app.mount({ started, sound, privacy: !started });
-      if (started) trackMeta('QuizStart', {}, undefined, true);
+      if (started) { try { trackMeta('QuizStart', {}, undefined, true); } catch {} }
     } catch {
       launching = false;
       start.disabled = privacy.disabled = false;
@@ -151,5 +152,5 @@ if (route === '/quiz' && shell) {
   start.addEventListener('pointerenter', () => { void getApp().catch(() => {}); }, {once:true});
   start.addEventListener('focus', () => { void getApp().catch(() => {}); }, {once:true});
 } else {
-  void import('./main').then(app => app.mount()).catch(showLoadError);
+  void Promise.all([import('./main'),marketReady]).then(([app]) => app.mount()).catch(showLoadError);
 }

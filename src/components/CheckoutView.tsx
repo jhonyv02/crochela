@@ -1,4 +1,5 @@
 import { language, tr } from '../i18n';
+import { paymentMarket, marketCheckoutHref } from '../paymentMarket';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
 import { PlanOffers } from './PlanOffers';
 import { isCrochelaPlan } from '../plans';
@@ -15,27 +16,39 @@ interface CheckoutViewProps {
  onRegisterWithOrder?: (payload:{name:string;email:string;password:string;orderId:string;orderToken?:string})=>Promise<void>;
  onLoginWithOrder?: (payload:{email:string;password:string;orderId:string;orderToken?:string})=>Promise<void>;
 }
+function PaymentCountryLinks(){
+  return <nav aria-label={tr('País de pagamento','País de pago')} className="rounded-xl border bg-white p-3 text-center text-sm">
+    <p className="mb-2 font-semibold">{tr('País de pagamento','País de pago')}</p>
+    <div className="flex justify-center gap-4"><a aria-current={paymentMarket==='br'?'true':undefined} href={marketCheckoutHref('br')} className={paymentMarket==='br'?'font-bold underline':'underline'}>{tr('Brasil (R$)','Brasil (R$)')}</a><a aria-current={paymentMarket==='international'?'true':undefined} href={marketCheckoutHref('international')} className={paymentMarket==='international'?'font-bold underline':'underline'}>{tr('Outros países','Otros países')}</a></div>
+  </nav>;
+}
 function InternationalCheckout({onNavigate,onOpenPrivacy}:Pick<CheckoutViewProps,'onNavigate'|'onOpenPrivacy'>){
   const [url,setUrl]=useState<string|null>(null);
   const [loading,setLoading]=useState(true);
+  const [retry,setRetry]=useState(0);
   useEffect(()=>{
     let active=true;
-    fetch('/api/cakto/checkout',{cache:'no-store'}).then(async res=>{if(!res.ok)throw Error('Unavailable');return res.json();}).then(data=>{
+    setLoading(true); setUrl(null);
+    const controller=new AbortController();
+    const timer=window.setTimeout(()=>controller.abort(),8000);
+    fetch('/api/cakto/checkout',{cache:'no-store',signal:controller.signal}).then(async res=>{if(!res.ok)throw Error('Unavailable');return res.json();}).then(data=>{
       if(!active)return;
       try{const target=new URL(data.url);if(target.protocol==='https:'&&target.hostname==='pay.cakto.com.br'&&!target.username&&!target.password)setUrl(target.href);}catch{}
-    }).catch(()=>{}).finally(()=>{if(active)setLoading(false);});
-    return ()=>{active=false;};
-  },[]);
+    }).catch(()=>{}).finally(()=>{clearTimeout(timer);if(active)setLoading(false);});
+    return ()=>{active=false;clearTimeout(timer);controller.abort();};
+  },[retry]);
   return <main className="min-h-screen bg-[#F7F7F5] p-5"><section className="mx-auto max-w-lg rounded-3xl border bg-white p-6 space-y-5 text-center">
-    <button type="button" onClick={()=>onNavigate('/')} className="underline text-sm">Volver</button>
+    <button type="button" onClick={()=>onNavigate('/')} className="underline text-sm">{tr("Voltar","Volver")}</button>
     <h1 className="font-display text-3xl font-bold text-[#1B5E4A]">Crochela</h1>
-    <h2 className="text-xl font-bold">Acceso completo</h2>
-    <p>Pago único, sin mensualidades. Consulta el precio y los medios de pago disponibles en Cakto.</p>
-    <p className="text-sm text-[#575D59]">La traducción de los patrones, el audio y la aplicación todavía está en curso.</p>
-    {loading?<p role="status">Cargando el pago seguro…</p>:url?<a href={url} className="block rounded-xl bg-[#1B5E4A] p-4 font-bold text-white">Continuar al pago en Cakto</a>:<p role="status">El pago internacional aún no está disponible.</p>}
-    <p className="text-sm">Después de pagar, usa el correo de compra y el código del pedido para recuperar tu acceso.</p>
-    <button type="button" onClick={()=>onNavigate('/app')} className="block w-full underline font-semibold">Ya compré. Acceder a mi cuenta</button>
-    <button type="button" onClick={onOpenPrivacy} className="text-xs underline">Preferencias de privacidad</button>
+    <h2 className="text-xl font-bold">{tr("Acesso completo","Acceso completo")}</h2>
+    <PaymentCountryLinks/>
+    <p>{tr("Pagamento único, sem mensalidades. Consulte o preço e os meios de pagamento na Cakto.","Pago único, sin mensualidades. Consulta el precio y los medios de pago disponibles en Cakto.")}</p>
+    <p className="text-sm text-[#575D59]">{tr("A tradução das receitas, do áudio e do aplicativo ainda está em andamento.","La traducción de los patrones, el audio y la aplicación todavía está en curso.")}</p>
+    {loading?<p role="status">{tr("Carregando pagamento seguro…","Cargando el pago seguro…")}</p>:url?<a href={url} className="block rounded-xl bg-[#1B5E4A] p-4 font-bold text-white">{tr("Continuar para pagamento na Cakto","Continuar al pago en Cakto")}</a>:<p role="status">{tr("O pagamento internacional ainda está indisponível.","El pago internacional aún no está disponible.")}</p>}
+    {!loading&&!url&&<button type="button" onClick={()=>setRetry(n=>n+1)} className="underline font-semibold">{tr('Tentar novamente','Intentar de nuevo')}</button>}
+    <p className="text-sm">{tr("Após pagar, use o e-mail da compra e o código do pedido para recuperar seu acesso.","Después de pagar, usa el correo de compra y el código del pedido para recuperar tu acceso.")}</p>
+    <button type="button" onClick={()=>onNavigate('/app')} className="block w-full underline font-semibold">{tr("Já comprei. Acessar minha conta","Ya compré. Acceder a mi cuenta")}</button>
+    <button type="button" onClick={onOpenPrivacy} className="text-xs underline">{tr("Preferências de privacidade","Preferencias de privacidad")}</button>
   </section></main>;
 }
 export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPrivacy,...auth})=>{
@@ -43,8 +56,8 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPriv
  const plan=isCrochelaPlan(requestedPlan)?requestedPlan:null;
  const [config,setConfig]=useState<PublicCheckoutConfig|null>(null),[loadingConfig,setLoadingConfig]=useState(true),[configError,setConfigError]=useState<string|null>(null);
  const loadConfig=useCallback(async()=>{setLoadingConfig(true);setConfigError(null);try{const res=await fetch('/api/checkout/config?plan='+encodeURIComponent(plan??'complete'),{cache:'no-store'});if(!res.ok)throw Error(tr("Falha ao carregar configuração do pagamento.", "No se pudo cargar la configuración de pago."));setConfig(await res.json());}catch(e){setConfigError(e instanceof Error?e.message:tr("Erro de conexão.", "Error de conexión."));}finally{setLoadingConfig(false);}},[plan]);
- useEffect(()=>{if(plan&&language!=='es')void loadConfig();},[loadConfig,plan]);
-  if(language==='es')return <InternationalCheckout onNavigate={onNavigate} onOpenPrivacy={onOpenPrivacy}/>;
+ useEffect(()=>{if(plan&&paymentMarket==='br')void loadConfig();},[loadConfig,plan]);
+  if(paymentMarket==='international')return <InternationalCheckout onNavigate={onNavigate} onOpenPrivacy={onOpenPrivacy}/>;
   return (
     <div className="min-h-screen bg-[#F7F7F5] text-[#1F2421]">
       <header className="bg-white border-b border-[#E5E2DC]">
@@ -55,6 +68,7 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPriv
         </div>
       </header>
       <main className="max-w-[700px] mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-5">
+        <PaymentCountryLinks/>
         {language === 'es' && <p className="rounded-xl bg-white p-3 text-sm">El pago se procesa en reales brasileños (BRL); el formulario y el contenido de la aplicación aún están en portugués.</p>}
         {!plan ? <PlanOffers hrefFor={chosen=>{const url=new URL(window.location.href);url.searchParams.set('plan',chosen);return url.pathname+url.search;}}/> : <MercadoPagoBrick config={config} configLoading={loadingConfig} configError={configError} onRetryConfig={loadConfig} onBackToApp={()=>onNavigate('/app')} {...auth} enableExtras totalRecipesCount={RECIPES.length}/>}
         {plan && <PurchaseGuarantee />}
