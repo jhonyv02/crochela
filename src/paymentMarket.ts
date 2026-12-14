@@ -1,7 +1,7 @@
-import { language } from './i18n';
+import { language } from './i18n.ts';
 
 export const INTERNATIONAL_PRICE_CENTS = 790;
-export const INTERNATIONAL_PRICE_LABEL = 'US$ 7,90';
+export const INTERNATIONAL_PRICE_LABEL = 'US$ '+(INTERNATIONAL_PRICE_CENTS/100).toFixed(2).replace('.',',');
 export type PaymentMarket = 'br' | 'international';
 
 export function countryMarket(country: unknown): PaymentMarket | null {
