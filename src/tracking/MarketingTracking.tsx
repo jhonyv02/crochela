@@ -1,7 +1,29 @@
+import { isSpanishLatamQuiz } from '../components/LatamQuizGift';
 import { isCrochelaPlan, planPrice } from '../plans';
 import { useEffect, useRef, useState } from 'react';
 import { automaticPixel, captureAttribution, getConsent, retryRevocation, setConsent, trackMeta } from './browser';
 import { MAIN_PRODUCT_ID } from './shared';
+
+type Clarity = ((...args: unknown[]) => void) & { q?: unknown[][] };
+
+function syncQuizClarity(allowed: boolean) {
+  const browser = window as Window & { clarity?: Clarity };
+  if (!allowed && !browser.clarity) return;
+  if (!browser.clarity) {
+    const queue: unknown[][] = [];
+    const clarity: Clarity = (...args) => { queue.push(args); };
+    clarity.q = queue;
+    browser.clarity = clarity;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.clarity.ms/tag/x66lira5yq';
+    document.head.appendChild(script);
+  }
+  browser.clarity('consentv2', {
+    ad_Storage: 'denied',
+    analytics_Storage: allowed ? 'granted' : 'denied',
+  });
+}
 
 const product = { content_ids: [MAIN_PRODUCT_ID], content_type: 'product' };
 
@@ -9,6 +31,7 @@ export function MarketingTracking({ route, editing, onClose }: { route: string; 
   const [consent, setChoice] = useState(getConsent);
   const lastRoute = useRef('');
   const isQuiz = route === '/quiz' || route === '/quiz-novo';
+  const clarityQuiz = route === '/quiz' && isSpanishLatamQuiz();
   const publicPage = route === '/' || route === '/checkout' || isQuiz;
 
   useEffect(() => {
@@ -27,6 +50,11 @@ export function MarketingTracking({ route, editing, onClose }: { route: string; 
     if (route === '/checkout' && isCrochelaPlan(selected)) trackMeta('InitiateCheckout', {...product,value:planPrice(selected)/100,currency:'BRL',plan:selected});
   }, [route, consent, publicPage, isQuiz]);
 
+  useEffect(() => {
+    if (!clarityQuiz) return;
+    syncQuizClarity(consent === 'yes');
+  }, [clarityQuiz, consent]);
+
   function choose(value: 'yes' | 'no') {
     setConsent(value);
     setChoice(value);
@@ -41,6 +69,7 @@ export function MarketingTracking({ route, editing, onClose }: { route: string; 
       className="fixed bottom-3 left-3 right-3 z-[100] max-w-[27rem] rounded-2xl border border-[#ded8dc] bg-white p-3 text-sm text-[#1F2421] shadow-lg sm:w-[27rem]"
     >
       <p>{automaticPixel ? 'O Pixel da Meta é usado para medir anúncios e compras. Você pode desativar esse rastreamento. A autorização adicional permite enviar dados de atribuição e e-mail protegido por hash à Meta.' : 'Usamos cookies opcionais da Meta para medir anúncios e compras. Ao aceitar, dados de atribuição e seu e-mail protegido por hash podem ser enviados à Meta.'}</p>
+      {clarityQuiz && <p className="mt-2" lang="es">Con tu permiso, Microsoft Clarity registra interacciones con el cuestionario, como clics y desplazamientos, para entender dónde se interrumpe.</p>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => choose('yes')} className="rounded-xl bg-[#1B5E4A] px-3 py-2 text-white">{automaticPixel ? 'Autorizar dados adicionais' : 'Aceitar opcionais'}</button>
         <button type="button" onClick={() => choose('no')} className="rounded-xl border px-3 py-2">{automaticPixel ? 'Desativar rastreamento' : 'Recusar'}</button>
