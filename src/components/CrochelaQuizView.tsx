@@ -1,3 +1,4 @@
+import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts } from './LatamQuizGift';
 import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, internationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +19,7 @@ type Choice = {
   label: string;
   points?: Partial<Record<Profile, number>>;
   categories?: RecipeCategory[];
+  gift?: keyof typeof latamQuizGifts;
 };
 
 const questions: { title: string; choices: Choice[] }[] = [
@@ -42,10 +44,10 @@ const questions: { title: string; choices: Choice[] }[] = [
   {
     title: tr("O que mais atrasa suas peças?", "¿Qué retrasa más tus proyectos?"),
     choices: [
-      { label: tr("Escolher o fio e entender a receita", "Elegir el hilo y entender el patrón"), points: { aprender: 3 } },
-      { label: tr("Perder a carreira ou esquecer onde parei", "Perder la cuenta de las vueltas u olvidar dónde me quedé"), points: { organizar: 3 } },
-      { label: tr("Ficar procurando as receitas que salvei", "Buscar los patrones que guardé"), points: { organizar: 2 } },
-      { label: tr("Fazer as contas para cobrar pela peça", "Calcular cuánto cobrar por la pieza"), points: { vender: 3 } },
+      { label: tr("Escolher o fio e entender a receita", "Elegir el hilo y entender el patrón"), gift: 'hilo', points: { aprender: 3 } },
+      { label: tr("Perder a carreira ou esquecer onde parei", "Perder la cuenta de las vueltas u olvidar dónde me quedé"), gift: 'vueltas', points: { organizar: 3 } },
+      { label: tr("Ficar procurando as receitas que salvei", "Buscar los patrones que guardé"), gift: 'patrones', points: { organizar: 2 } },
+      { label: tr("Fazer as contas para cobrar pela peça", "Calcular cuánto cobrar por la pieza"), gift: 'precios', points: { vender: 3 } },
     ],
   },
   {
@@ -117,7 +119,7 @@ function funnelHref(path: string) {
   return target.pathname + target.search + target.hash;
 }
 
-export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
+export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpenPrivacy: () => void; initialSound?: boolean }) {
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [showPlans, setShowPlans] = useState(false);
@@ -130,6 +132,7 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
   const heading = useRef<HTMLHeadingElement>(null);
   const question = questions[step];
   const result = profiles[getProfile(answers)];
+  const gift = answers[2]?.gift;
   const categories = answers[1]?.categories;
   const matchingRecipes = !question && categories && recipes ? recipes.filter(recipe =>
     categories.includes(recipe.category) ||
@@ -237,6 +240,8 @@ export function CrochelaQuizView({ onOpenPrivacy }: { onOpenPrivacy: () => void 
             <section aria-labelledby="quiz-result">
               <h1 ref={heading} tabIndex={-1} id="quiz-result" className="font-display text-[30px] font-bold leading-tight focus:outline-none sm:text-4xl">{result.title}</h1>
               <p className="mt-3 text-base leading-relaxed text-[#604858]">{result.tip}</p>
+
+              {gift && isSpanishLatamQuiz() && <LatamQuizGift gift={latamQuizGifts[gift]} initialSound={initialSound} />}
 
               {featuredRecipe && (
                 <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-3">

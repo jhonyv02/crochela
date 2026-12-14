@@ -27,6 +27,7 @@ if (typeof window !== 'undefined') {
   try { stored = window.sessionStorage.getItem(STORAGE_KEY); } catch {}
 }
 export let paymentMarket: PaymentMarket = resolvePaymentMarket(campaignCountry, campaignMarket, stored, null, language);
+export let detectedPaymentCountry: string | null = null;
 export let marketKnown = Boolean(countryMarket(campaignCountry) || campaignMarket === 'br' || campaignMarket === 'international' || stored === 'br' || stored === 'international');
 function saveMarket(value: PaymentMarket) {
   try { window.sessionStorage.setItem(STORAGE_KEY, value); } catch {}
@@ -51,7 +52,7 @@ export function initializePaymentMarket(): Promise<void> {
         .then(data => {
           if (finished) return;
           const detected = countryMarket(data?.country);
-          if (detected) { paymentMarket = detected; marketKnown = true; saveMarket(detected); }
+          if (detected) { detectedPaymentCountry = data.country.trim().toUpperCase(); paymentMarket = detected; marketKnown = true; saveMarket(detected); }
         }).catch(() => {}).finally(finish);
     } catch { finish(); }
   });
