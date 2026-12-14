@@ -1,4 +1,5 @@
-import { language, tr } from '../i18n';
+import { tr } from '../i18n';
+import { paymentMarket } from '../paymentMarket';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
 import { Palette, BookOpen, Scissors, Recycle, Ruler, LifeBuoy, Heart, CalendarDays, Gift, Check, Lock, ArrowRight } from 'lucide-react';
 
@@ -16,7 +17,7 @@ const BONUSES = [
 const formatPrice = (cents: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
 
 export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { accessPriceCents: number | null; onCheckout: () => void; phase?: 'all' | 'bonuses' | 'offer' }) {
-  const estimatedTotal = language === 'es' || accessPriceCents === null ? null : accessPriceCents + BONUSES.reduce((sum, item) => sum + item.referenceCents, 0);
+  const estimatedTotal = paymentMarket === 'international' || accessPriceCents === null ? null : accessPriceCents + BONUSES.reduce((sum, item) => sum + item.referenceCents, 0);
   return (
     <section id={phase === "offer" ? "oferta" : "bonus"} className={`py-10 sm:py-14 border-b border-[#E5E2DC] ${phase === "offer" ? "bg-white" : "bg-[#F5F3EE]"}`} aria-label={phase === "offer" ? "Oferta de acesso à Crochela" : "Bônus planejados"}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -65,13 +66,13 @@ export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { 
               <li className="flex items-center gap-2.5 py-3">
                 <Check className="w-4 h-4 shrink-0 text-[#1B5E4A]" aria-hidden="true" />
                 <span className="flex-1 min-w-0 text-sm font-medium text-[#1F2421]">{tr("Acesso completo à Crochela", "Acceso completo a Crochela")}</span>
-                <span className="text-sm font-semibold tabular-nums whitespace-nowrap text-[#1F2421]">{language==='es'?'Consultar en Cakto':accessPriceCents === null ? tr("Indisponível", "No disponible") : formatPrice(accessPriceCents)}</span>
+                <span className="text-sm font-semibold tabular-nums whitespace-nowrap text-[#1F2421]">{paymentMarket==='international'?tr('Consultar na Cakto','Consultar en Cakto'):accessPriceCents === null ? tr("Indisponível", "No disponible") : formatPrice(accessPriceCents)}</span>
               </li>
               {BONUSES.map(item => (
                 <li key={item.id} className="flex items-start gap-2.5 py-3">
                   <Gift className="w-4 h-4 shrink-0 mt-0.5 text-[#1B5E4A]" aria-hidden="true" />
                   <span className="flex-1 min-w-0 text-sm text-[#1F2421]">{item.title}<span className="block text-[10px] text-[#575D59]">{tr("Em preparação", "En preparación")}</span></span>
-                  {language!=='es'&&<del className="text-sm text-[#575D59] tabular-nums whitespace-nowrap">{formatPrice(item.referenceCents)}</del>}
+                  {paymentMarket!=='international'&&<del className="text-sm text-[#575D59] tabular-nums whitespace-nowrap">{formatPrice(item.referenceCents)}</del>}
                 </li>
               ))}
             </ul>
@@ -83,9 +84,9 @@ export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { 
           <div className="bg-[#EAF2EB] px-5 sm:px-8 py-7 text-center">
             <p className="text-base sm:text-lg font-bold text-[#1F2421]">{tr("Comece hoje com a Crochela", "Comienza hoy con Crochela")}</p>
             <p className="mt-2 text-sm text-[#575D59]">{tr("Acesso aos conteúdos disponíveis por apenas", "Acceso a los contenidos disponibles")}</p>
-            {language==='es'?<p className="mt-3 font-bold">Consulta el precio en Cakto</p>:accessPriceCents !== null ? <p className="mt-1 text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-[#1B5E4A]" data-testid="bonus-offer-price">{formatPrice(accessPriceCents)}</p> : <p className="mt-2 text-sm text-[#9B3F38]">{tr("Preço temporariamente indisponível", "Precio temporalmente no disponible")}</p>}
+            {paymentMarket==='international'?<p className="mt-3 font-bold">{tr('Consulte o preço na Cakto','Consulta el precio en Cakto')}</p>:accessPriceCents !== null ? <p className="mt-1 text-5xl sm:text-6xl font-extrabold tracking-tight tabular-nums text-[#1B5E4A]" data-testid="bonus-offer-price">{formatPrice(accessPriceCents)}</p> : <p className="mt-2 text-sm text-[#9B3F38]">{tr("Preço temporariamente indisponível", "Precio temporalmente no disponible")}</p>}
             <p className="mt-2 text-sm font-semibold text-[#1F2421]">{tr("Pagamento único. Sem mensalidade.", "Pago único. Sin mensualidad.")}</p>
-            <button type="button" onClick={onCheckout} disabled={language!=='es' && accessPriceCents === null} className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl min-h-[52px] px-4 py-3 bg-[#1B5E4A] text-white font-bold text-sm sm:text-base hover:bg-[#144838] disabled:opacity-50 disabled:cursor-not-allowed">
+            <button type="button" onClick={onCheckout} disabled={paymentMarket!=='international' && accessPriceCents === null} className="mt-5 w-full flex items-center justify-center gap-2 rounded-xl min-h-[52px] px-4 py-3 bg-[#1B5E4A] text-white font-bold text-sm sm:text-base hover:bg-[#144838] disabled:opacity-50 disabled:cursor-not-allowed">
               {tr("QUERO MINHA CROCHELA", "QUIERO MI CROCHELA")} <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
             </button>
             <div className="mt-3"><PurchaseGuarantee compact /></div>
