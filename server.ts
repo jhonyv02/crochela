@@ -96,9 +96,12 @@ async function startServer() {
       index: false,
       setHeaders(res, file) {
         const relative = path.relative(distDir, file).split(path.sep).join('/');
+        if (/^quiz-regalos\/[a-z-]+\.pdf$/.test(relative)) {
+          res.attachment(path.basename(file));
+        }
         if (/^assets\/.+-[A-Za-z0-9_-]{8,}\.[A-Za-z0-9]+$/.test(relative)) {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        } else if (/^(quiz-presentes|telas-app|demonstracao)\//.test(relative) &&
+        } else if (/^(quiz-presentes|quiz-regalos|telas-app|demonstracao)\//.test(relative) &&
                    /\.(webp|avif|png|jpe?g|svg)$/i.test(relative)) {
           res.setHeader('Cache-Control', 'public, max-age=604800');
         } else {
