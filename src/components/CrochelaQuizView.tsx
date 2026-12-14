@@ -1,3 +1,5 @@
+import { QuizResultPreview } from './QuizResultPreview';
+import { localizeRecipe, localizeDifficulty } from '../data/localizeRecipe';
 import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts, playConfettiPop } from './LatamQuizGift';
 import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, internationalCheckoutHref } from '../paymentMarket';
@@ -88,7 +90,7 @@ const profiles = {
     image: 'calculadora',
     features: [tr("Calculadora com custos e horas trabalhadas", "Calculadora de costos y horas trabajadas"), tr("Estimativa de materiais antes de começar", "Estimación de materiales antes de empezar"), tr("Cronômetro para acompanhar o tempo da peça", "Cronómetro para registrar el tiempo de la pieza")],
   },
-};
+} as const;
 
 function getProfile(answers: Choice[]): Profile {
   const scores = { aprender: 0, organizar: 0, vender: 0 };
@@ -139,6 +141,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
     (categories.includes('Bolsas') && recipe.title.startsWith('Bolsa '))
   ) : [];
   const featuredRecipe = matchingRecipes.find(recipe => recipe.difficulty === 'Iniciante') ?? matchingRecipes[0];
+  const localizedFeaturedRecipe = featuredRecipe && localizeRecipe(featuredRecipe);
   const demoRecipe = featuredRecipe ?? recipes?.[0];
   const shouldLoadRecipes = step >= 2;
   const showResult = !question;
@@ -254,13 +257,13 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               <p className="mt-3 text-base leading-relaxed text-[#604858]">{result.tip}</p>
 
 
-              {featuredRecipe && (
+              {localizedFeaturedRecipe && (
                 <div className="mt-5 flex items-center gap-3 rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-3">
-                  <img src={featuredRecipe.imageUrl} alt="" width={64} height={64} decoding="async" className="size-16 shrink-0 rounded-xl object-cover" />
+                  <img src={localizedFeaturedRecipe.imageUrl} alt="" width={64} height={64} decoding="async" className="size-16 shrink-0 rounded-xl object-cover" />
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#8e194b]">{tr("Receita sugerida no app", "Patrón sugerido en la aplicación")}</p>
-                    <p className="mt-1 text-sm font-bold leading-snug">{featuredRecipe.title}</p>
-                    <p className="mt-1 text-xs text-[#604858]">{featuredRecipe.difficulty}</p>
+                    <p className="mt-1 text-sm font-bold leading-snug">{localizedFeaturedRecipe.title}</p>
+                    <p className="mt-1 text-xs text-[#604858]">{localizeDifficulty(localizedFeaturedRecipe.difficulty)}</p>
                   </div>
                 </div>
               )}
@@ -275,7 +278,9 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               </ul>
 
               <div className="mt-5 lg:hidden">
+                {language === 'es' ? <QuizResultPreview name={result.image} className="mx-auto w-full max-w-[250px]" /> : (
                 <img src={`/telas-app/${result.image}.webp`} alt={tr("Tela da Crochela mostrando o recurso recomendado", "Pantalla de Crochela con la función recomendada")} width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
+                )}
               </div>
               <div className="mt-5">
                 {demoRecipe ? <SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /> : recipeLoadFailed ? (
@@ -325,6 +330,9 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                 </button>
               </div>
             </section>
+            {language === 'es' ? (
+              <QuizResultPreview name={result.image} className="mx-auto hidden w-full max-w-[270px] lg:block" />
+            ) : (
             <img
               src={`/telas-app/${result.image}.webp`}
               alt={tr("Tela da Crochela no celular mostrando o recurso recomendado", "Pantalla de Crochela en el celular con la función recomendada")}
@@ -334,6 +342,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               decoding="async"
               className="mx-auto hidden w-full max-w-[270px] rounded-2xl border border-[#edd0dc] lg:block"
             />
+            )}
           </div>
         </main>
       )}

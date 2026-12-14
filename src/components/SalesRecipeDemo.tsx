@@ -40,7 +40,7 @@ export function SalesRecipeDemo({ recipe: sourceRecipe }: { recipe: Recipe }) {
           <button type="button" onClick={() => setRows(n => n + 1)} className="flex min-h-11 items-center gap-1 rounded-lg bg-[#b91d59] px-4 font-bold text-white"><Plus className="size-5" aria-hidden="true" />{tr("1 carreira", "1 vuelta")}</button>
         </div>
       </div>
-      <p className="mt-3 text-xs leading-relaxed text-[#604858]">Foto de referência; tamanho e acabamento podem variar conforme fio, tensão e execução. {recipe.needsTechnicalReview ? tr("Esta receita está em revisão técnica. ", "Este patrón está en revisión técnica. ") + (recipe.reviewNote ?? '') : ''}</p>
+      <p className="mt-3 text-xs leading-relaxed text-[#604858]">{tr("Foto de referência; tamanho e acabamento podem variar conforme fio, tensão e execução. ", "Foto de referencia. El tamaño y el acabado pueden variar según el hilo, la tensión y la técnica. ")}{recipe.needsTechnicalReview ? tr("Esta receita está em revisão técnica. ", "Este patrón está en revisión técnica. ") + (recipe.reviewNote ?? '') : ''}</p>
     </section>
   );
 }
