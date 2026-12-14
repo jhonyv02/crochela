@@ -1,5 +1,5 @@
 import { language, tr } from '../i18n';
-import { paymentMarket, marketCheckoutHref } from '../paymentMarket';
+import { paymentMarket, marketCheckoutHref, INTERNATIONAL_PRICE_LABEL } from '../paymentMarket';
 import { PurchaseGuarantee } from './PurchaseGuarantee';
 import { PlanOffers } from './PlanOffers';
 import { isCrochelaPlan } from '../plans';
@@ -42,6 +42,7 @@ function InternationalCheckout({onNavigate,onOpenPrivacy}:Pick<CheckoutViewProps
     <h1 className="font-display text-3xl font-bold text-[#1B5E4A]">Crochela</h1>
     <h2 className="text-xl font-bold">{tr("Acesso completo","Acceso completo")}</h2>
     <PaymentCountryLinks/>
+    <p className="text-3xl font-bold">{INTERNATIONAL_PRICE_LABEL}</p>
     <p>{tr("Pagamento único, sem mensalidades. Consulte o preço e os meios de pagamento na Cakto.","Pago único, sin mensualidades. Consulta el precio y los medios de pago disponibles en Cakto.")}</p>
     <p className="text-sm text-[#575D59]">{tr("A tradução das receitas, do áudio e do aplicativo ainda está em andamento.","La traducción de los patrones, el audio y la aplicación todavía está en curso.")}</p>
     {loading?<p role="status">{tr("Carregando pagamento seguro…","Cargando el pago seguro…")}</p>:url?<a href={url} className="block rounded-xl bg-[#1B5E4A] p-4 font-bold text-white">{tr("Continuar para pagamento na Cakto","Continuar al pago en Cakto")}</a>:<p role="status">{tr("O pagamento internacional ainda está indisponível.","El pago internacional aún no está disponible.")}</p>}
