@@ -90,7 +90,7 @@ export function SalesBonuses({ accessPriceCents, onCheckout, phase = 'all' }: { 
               {tr("QUERO MINHA CROCHELA", "QUIERO MI CROCHELA")} <ArrowRight className="w-5 h-5 shrink-0" aria-hidden="true" />
             </button>
             <div className="mt-3"><PurchaseGuarantee compact /></div>
-            <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-[#575D59]"><Lock className="w-3.5 h-3.5" aria-hidden="true" /> {tr("Pagamento pelo Mercado Pago", "Pago por Cakto")}</p>
+            <p className="mt-3 inline-flex items-center justify-center gap-1.5 text-xs text-[#575D59]"><Lock className="w-3.5 h-3.5" aria-hidden="true" /> {paymentMarket==='international'?tr('Pagamento pela Cakto','Pago por Cakto'):tr('Pagamento pelo Mercado Pago','Pago por Mercado Pago')}</p>
           </div>
         </div>
         <p className="mt-5 text-center text-xs text-[#575D59]">{tr("Imagem ilustrativa. A compra atual dá acesso aos conteúdos já disponíveis no aplicativo. Os bônus são conteúdos planejados, sem data de lançamento confirmada.", "Imagen ilustrativa. La compra actual da acceso a los contenidos ya disponibles en la aplicación. Los bonos son contenidos previstos, sin fecha de lanzamiento confirmada.")}</p>
