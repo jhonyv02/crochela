@@ -22,8 +22,9 @@ let campaignMarket: string | null = null;
 let stored: string | null = null;
 if (typeof window !== 'undefined') {
   const params = new URLSearchParams(window.location.search);
-  campaignCountry = params.get('country');
-  campaignMarket = params.get('market');
+  const dedicatedLatamQuiz = /^\/quiz-latam\/?$/.test(window.location.pathname);
+  campaignCountry = dedicatedLatamQuiz ? null : params.get('country');
+  campaignMarket = dedicatedLatamQuiz ? 'international' : params.get('market');
   try { stored = window.sessionStorage.getItem(STORAGE_KEY); } catch {}
 }
 export let paymentMarket: PaymentMarket = resolvePaymentMarket(campaignCountry, campaignMarket, stored, null, language);

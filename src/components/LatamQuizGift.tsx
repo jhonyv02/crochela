@@ -18,13 +18,15 @@ export function isSpanishLatamQuiz(
   locales = navigator.languages?.length ? navigator.languages : [navigator.language],
 ) {
   if (language !== 'es') return false;
+  if (typeof window !== 'undefined' && /^\/quiz-latam\/?$/.test(window.location.pathname)) return true;
   const campaignCountry = params.get('country')?.trim().toUpperCase();
   if (campaignCountry && countryMarket(campaignCountry)) return latamCountries.has(campaignCountry);
   if (params.get('region') === 'latam') return true;
   if (paymentMarket !== 'international') return false;
   if (detectedPaymentCountry) return latamCountries.has(detectedPaymentCountry);
   const spanishLocale = locales.find(locale => /^es(?:-|$)/i.test(locale));
-  const region = spanishLocale?.split('-').at(-1)?.toUpperCase();
+  const localeParts = spanishLocale?.split('-');
+  const region = localeParts?.[localeParts.length - 1]?.toUpperCase();
   return region === '419' || latamCountries.has(region ?? '');
 }
 

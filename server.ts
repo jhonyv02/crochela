@@ -117,8 +117,10 @@ async function startServer() {
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {
         res.setHeader('Cache-Control', 'no-cache');
-        if (/^\/quiz(?:-novo)?\/?$/.test(req.path)) {
-          const quizHero = /^\/quiz\/?$/.test(req.path) ? (optimizedQuizHero ?? originalHero) : originalHero;
+        if (/^\/quiz(?:-novo|-latam)?\/?$/.test(req.path)) {
+          res.setHeader('Cache-Control', 'no-store, max-age=0');
+          res.setHeader('CDN-Cache-Control', 'no-store');
+          const quizHero = /^\/quiz(?:-latam)?\/?$/.test(req.path) ? (optimizedQuizHero ?? originalHero) : originalHero;
           // Let the browser discover the LCP image directly in the HTML,
           // before React and the rest of the quiz JavaScript execute.
           const html = fs.readFileSync(indexFile, 'utf8')
