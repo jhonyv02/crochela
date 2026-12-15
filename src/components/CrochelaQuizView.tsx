@@ -287,13 +287,16 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                   <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">{tr("Tentar carregar a demonstração novamente", "Volver a cargar la demostración")}</button>
                 ) : <p className="text-sm text-[#604858]" role="status">{tr("Preparando a receita de demonstração…", "Preparando el patrón de demostración…")}</p>}
               </div>
-              <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
-                <summary className="cursor-pointer font-semibold text-[#8e194b]">{tr("Ver o aplicativo funcionando em vídeo", "Ver la aplicación en funcionamiento")}</summary>
-                <video controls playsInline preload="none" poster="/demonstracao/crochela.webp" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-[#35152e]" aria-label={tr("Demonstração da Crochela", "Demostración de Crochela")}>
-                  <source src="/demonstracao/crochela.mp4" type="video/mp4" />
-                  <a href="/demonstracao/crochela.mp4">{tr("Abrir demonstração", "Abrir demostración")}</a>
-                </video>
-              </details>
+              {/* Keep the Portuguese video out of international offers until the Spanish version is ready. */}
+              {language !== 'es' && paymentMarket !== 'international' && (
+                <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
+                  <summary className="cursor-pointer font-semibold text-[#8e194b]">{tr("Ver o aplicativo funcionando em vídeo", "Ver la aplicación en funcionamiento")}</summary>
+                  <video controls playsInline preload="none" poster="/demonstracao/crochela.webp" className="mx-auto mt-3 w-full max-w-[260px] rounded-xl bg-[#35152e]" aria-label={tr("Demonstração da Crochela", "Demostración de Crochela")}>
+                    <source src="/demonstracao/crochela.mp4" type="video/mp4" />
+                    <a href="/demonstracao/crochela.mp4">{tr("Abrir demonstração", "Abrir demostración")}</a>
+                  </video>
+                </details>
+              )}
               <div className="mt-5 rounded-xl border border-[#edd0dc] bg-[#fff8fa] p-4">
                 <h2 className="font-bold">{tr("O que você recebe ao comprar", "Qué recibes al comprar")}</h2>
                 <p className="mt-1 text-sm leading-relaxed text-[#604858]">{tr(`Acesso à Crochela com ${recipes ? recipes.length + ' receitas' : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.`, `Acceso a Crochela con ${recipes ? recipes.length + ' patrones' : 'patrones'} y herramientas de crochet desde el celular, tableta o computadora. Es una aplicación digital, no una pieza terminada.`)}</p>
