@@ -40,6 +40,7 @@ export interface PublicOrderView {
 
 export interface CheckoutRouterOptions {
   store: OrderStore;
+  disableNewMercadoPagoOrders?: boolean;
   mpClient?: MercadoPagoClient;
   getConfig?: () => CheckoutConfig;
   sessionSecret?: string;
@@ -250,6 +251,7 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
   });
 
   router.get('/api/checkout/config', (req: Request, res: Response) => {
+    if(options.disableNewMercadoPagoOrders){res.setHeader('Cache-Control','no-store');res.status(410).json({error:'Novas compras somente pela Cakto.',checkout:'/checkout'});return;}
     const config = getConfig();
     res.setHeader('Cache-Control', 'no-store');
     const requested = req.query.plan;
@@ -260,6 +262,7 @@ export function createCheckoutRouter(options: CheckoutRouterOptions): Router {
   });
 
   router.post('/api/checkout/orders', async (req: Request, res: Response) => {
+    if(options.disableNewMercadoPagoOrders){res.setHeader('Cache-Control','no-store');res.status(410).json({error:'Novas compras somente pela Cakto.',checkout:'/checkout'});return;}
     const config = getConfig();
     res.setHeader('Cache-Control', 'no-store');
 

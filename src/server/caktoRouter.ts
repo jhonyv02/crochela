@@ -16,24 +16,38 @@ const statuses = {purchase_approved:'paid',refund:'refunded',chargeback:'charged
 
 export function createCaktoRouter(appStore: SqliteAppStore) {
   const router=express.Router();
-  router.get('/api/webhooks/cakto',(_req,res)=>{res.setHeader('Cache-Control','no-store');res.json({ok:true,endpoint:'cakto',configured:Boolean(process.env.CAKTO_WEBHOOK_SECRET?.trim()&&process.env.CAKTO_PRODUCT_ID?.trim()&&Number(process.env.CAKTO_PRICE_CENTS??'790')===790&&(process.env.CAKTO_CURRENCY??'USD')==='USD')});});
-  // The JSON endpoint and direct redirect use the same validated configuration.
-  function configuredCheckout(): URL | null {
+  // Independent products, prices and currencies; never trust the buyer's route as payment proof.
+  function offerConfig(market: 'br'|'international') {
+    const br=market==='br';
+    const productId=(br?process.env.CAKTO_BR_PRODUCT_ID:process.env.CAKTO_PRODUCT_ID)?.trim();
+    const price=br?2790:790;
+    const currency=br?'BRL':'USD';
+    const configuredPrice=Number(br?(process.env.CAKTO_BR_PRICE_CENTS??'2790'):(process.env.CAKTO_PRICE_CENTS??'790'));
+    const configuredCurrency=br?'BRL':(process.env.CAKTO_CURRENCY??'USD');
+    if(!productId || configuredPrice!==price || configuredCurrency!==currency)return null;
+    return {productId,price,currency};
+  }
+  function configuredCheckout(market: 'br'|'international'): URL | null {
+    const config=offerConfig(market);
     let url: URL;
-    try {url=new URL(process.env.CAKTO_CHECKOUT_URL?.trim() || 'https://pay.cakto.com.br/3dbdkos_1461820');}catch{return null;}
-    return process.env.CAKTO_WEBHOOK_SECRET?.trim() && process.env.CAKTO_PRODUCT_ID?.trim() &&
-      Number(process.env.CAKTO_PRICE_CENTS ?? '790')===790 &&
-      (process.env.CAKTO_CURRENCY ?? 'USD')==='USD' &&
+    try{url=new URL(market==='br'?(process.env.CAKTO_BR_CHECKOUT_URL?.trim()||''):(process.env.CAKTO_CHECKOUT_URL?.trim()||'https://pay.cakto.com.br/3dbdkos_1461820'));}catch{return null;}
+    return process.env.CAKTO_WEBHOOK_SECRET?.trim() && config &&
       url.protocol==='https:' && url.hostname==='pay.cakto.com.br' && !url.username && !url.password ? url : null;
   }
-  router.get('/api/cakto/checkout',(_req,res)=>{
+  router.get('/api/webhooks/cakto',(_req,res)=>{
     res.setHeader('Cache-Control','no-store');
-    res.json({url:configuredCheckout()?.href ?? null});
+    const secret=Boolean(process.env.CAKTO_WEBHOOK_SECRET?.trim());
+    res.json({ok:true,endpoint:'cakto',configured:secret&&Boolean(offerConfig('international')),brConfigured:secret&&Boolean(offerConfig('br'))});
+  });
+  router.get('/api/cakto/checkout',(req,res)=>{
+    res.setHeader('Cache-Control','no-store');
+    res.json({url:configuredCheckout(req.query.market==='br'?'br':'international')?.href??null});
   });
   router.get('/api/cakto/redirect',(req,res)=>{
     res.setHeader('Cache-Control','no-store');
-    const url=configuredCheckout();
-    if(!url){res.redirect(302,'/checkout?market=international');return;}
+    const market=req.query.market==='br'?'br':'international';
+    const url=configuredCheckout(market);
+    if(!url){res.redirect(302,'/checkout?market='+market);return;}
     for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid']){
       const value=req.query[key];
       if(typeof value==='string'&&value.length<=500)url.searchParams.set(key,value);
@@ -42,10 +56,8 @@ export function createCaktoRouter(appStore: SqliteAppStore) {
   });
   router.post('/api/webhooks/cakto',express.raw({type:'application/json',limit:'256kb'}),(req,res)=>{
     const secret=process.env.CAKTO_WEBHOOK_SECRET?.trim();
-    const productId=process.env.CAKTO_PRODUCT_ID?.trim();
-    const price=Number(process.env.CAKTO_PRICE_CENTS ?? '790');
-    const currency=process.env.CAKTO_CURRENCY ?? 'USD';
-    if(!secret || !productId || price!==790 || currency!=='USD'){res.status(503).json({error:'Cakto not configured'});return;}
+    const configs=[offerConfig('international'),offerConfig('br')].filter(c=>c!==null);
+    if(!secret || configs.length===0){res.status(503).json({error:'Cakto not configured'});return;}
     if(!Buffer.isBuffer(req.body)){res.sendStatus(400);return;}
     let payload: Record<string,unknown>;
     try{payload=obj(JSON.parse(req.body.toString('utf8')));}catch{res.sendStatus(400);return;}
@@ -64,11 +76,15 @@ export function createCaktoRouter(appStore: SqliteAppStore) {
     const orders: Parameters<SqliteAppStore['applyCaktoOrder']>[0][]=[];
     for(const raw of items){
       const d=obj(raw),product=obj(d.product),offer=obj(d.offer),customer=obj(d.customer);
-      if(product.id!==productId || d.offer_type!=='main')continue;
+      const candidates=configs.filter(c=>c.productId===product.id);
+      if(!candidates.length || d.offer_type!=='main')continue;
+      const config=candidates.find(c=>c.currency===d.currency);
+      if(!config){res.sendStatus(422);return;}
+      const {price,currency}=config;
       matched++;
       const id=str(d.id),reference=str(d.refId)||id,email=str(customer.email).trim().toLowerCase();
       const grossCents=cents(d.amount);
-      if(!/^[A-Za-z0-9_-]{1,128}$/.test(id)||!reference||reference.length>128||d.currency!==currency||offer.currency!==currency||cents(offer.price)!==price){res.sendStatus(422);return;}
+      if(!/^[A-Za-z0-9_-]{1,128}$/.test(id)||!reference||reference.length>128||d.currency!==currency||(offer.currency!=null&&offer.currency!==currency)||cents(offer.price)!==price){res.sendStatus(422);return;}
       if(status==='paid'&&(d.status!=='paid'||grossCents===null||grossCents<price||!/^\S+@\S+\.\S+$/.test(email)||email.length>254||d.smart_installment||d.subscription)){res.sendStatus(422);return;}
       if(status==='refunded'&&d.status!=='refunded'){res.sendStatus(422);return;}
       if(status==='chargedback'&&!['chargedback','MED'].includes(str(d.status))){res.sendStatus(422);return;}

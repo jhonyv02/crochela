@@ -33,6 +33,23 @@ test('Cakto grouped webhook authenticates, deduplicates, captures fees and revok
     delete process.env.CAKTO_CHECKOUT_URL;
     assert.deepEqual(await (await fetch(checkoutUrl)).json(),{url:'https://pay.cakto.com.br/3dbdkos_1461820'});
     const redirectUrl=checkoutUrl.replace('/checkout','/redirect');
+    const brProductId='22222222-2222-4222-8222-222222222222';
+    delete process.env.CAKTO_BR_PRODUCT_ID;
+    delete process.env.CAKTO_BR_CHECKOUT_URL;
+    assert.deepEqual(await (await fetch(checkoutUrl+'?market=br')).json(),{url:null});
+    assert.equal((await fetch(redirectUrl+'?market=br',{redirect:'manual'})).headers.get('location'),'/checkout?market=br');
+    process.env.CAKTO_BR_PRODUCT_ID=brProductId;
+    process.env.CAKTO_BR_CHECKOUT_URL='https://pay.cakto.com.br/test-br';
+    assert.deepEqual(await (await fetch(checkoutUrl+'?market=br')).json(),{url:'https://pay.cakto.com.br/test-br'});
+    assert.equal((await fetch(redirectUrl+'?market=br&utm_source=meta',{redirect:'manual'})).headers.get('location'),'https://pay.cakto.com.br/test-br?utm_source=meta');
+    const brData={...data,id:'test-br-order',refId:'BRTESTREF',currency:'BRL',amount:27.9,product:{id:brProductId},offer:{price:27.9},customer:{email:'brbuyer@example.test'}};
+    assert.equal((await post('purchase_approved',[{...brData,amount:7.9}])).status,422);
+    assert.equal((await post('purchase_approved',[{...brData,currency:'USD'}])).status,422);
+    assert.equal((await post('purchase_approved',[{...brData,offer:{price:27.9,currency:'USD'}}])).status,422);
+    assert.equal((await post('purchase_approved',[brData])).status,200);
+    assert.ok(store.findApprovedEntitlementForRecovery('brbuyer@example.test','BRTESTREF'));
+    assert.equal((await post('refund',[{...brData,status:'refunded'}])).status,200);
+    assert.equal(store.findApprovedEntitlementForRecovery('brbuyer@example.test','BRTESTREF'),null);
     let redirected=await fetch(redirectUrl+'?utm_source=meta&utm_campaign=mexico',{redirect:'manual'});
     assert.equal(redirected.status,302);
     assert.equal(redirected.headers.get('location'),'https://pay.cakto.com.br/3dbdkos_1461820?utm_source=meta&utm_campaign=mexico');
@@ -62,6 +79,8 @@ test('Cakto grouped webhook authenticates, deduplicates, captures fees and revok
     assert.equal((await post('purchase_approved',[data])).status,200);
     assert.equal(store.getActiveEntitlementForUser(user.id)?.orderId,'other-order');
   }finally{
+    delete process.env.CAKTO_BR_PRODUCT_ID;
+    delete process.env.CAKTO_BR_CHECKOUT_URL;
     await new Promise(resolve=>server.close(resolve));store.close();
   }
 });

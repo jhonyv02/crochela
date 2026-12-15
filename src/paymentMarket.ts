@@ -61,15 +61,18 @@ export function initializePaymentMarket(): Promise<void> {
 }
 
 // Redirect through the server's validated checkout URL, without rendering an intermediate payment page.
-export function internationalCheckoutHref(): string {
+export function caktoCheckoutHref(): string {
   const params = new URLSearchParams(window.location.search);
   const target = new URL('/api/cakto/redirect', window.location.origin);
+  target.searchParams.set('market',paymentMarket);
   for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid']) {
     const value = params.get(key);
     if (value && value.length <= 500) target.searchParams.set(key, value);
   }
   return target.pathname + target.search;
 }
+// Backwards-compatible name for older links.
+export const internationalCheckoutHref = caktoCheckoutHref;
 export function marketCheckoutHref(market: PaymentMarket): string {
   const target = new URL(window.location.href);
   target.pathname = '/checkout';

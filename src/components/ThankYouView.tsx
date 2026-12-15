@@ -78,7 +78,7 @@ export const ThankYouView: React.FC<ThankYouViewProps> = ({ onNavigate }) => {
 
         <div className="flex items-center justify-center gap-2 text-xs text-[#575D59]">
           <ShieldCheck className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
-          <span>Compra 100% segura processada pelo Mercado Pago. Suporte disponível.</span>
+          <span>Confira seu pedido e acesse sua conta. Suporte disponível.</span>
         </div>
       </main>
 

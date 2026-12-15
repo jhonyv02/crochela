@@ -50,6 +50,7 @@ async function startServer() {
   app.use(
     createCheckoutRouter({
       store,
+      disableNewMercadoPagoOrders:true,
       sessionSecret,
       onOrderCreated: ({ order, payerEmail, marketing, request }) => {
         appStore.recordPendingOrderEmail(order.id, payerEmail);

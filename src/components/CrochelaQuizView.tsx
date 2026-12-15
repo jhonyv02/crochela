@@ -9,8 +9,7 @@ import { trackMeta } from '../tracking/browser';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
 import { UTM_KEYS } from '../tracking/shared';
 import type { Recipe, RecipeCategory } from '../types/crochet';
-import { PlanOffers } from './PlanOffers';
-import { BASIC_PRICE_CENTS, planPrice } from '../plans';
+import { COMPLETE_PRICE_CENTS } from '../plans';
 
 // Keep checkout implementation and recipe catalogue out of the initial quiz bundle.
 const formatBRLFromCents = (amount: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount / 100);
@@ -124,8 +123,6 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const [step, setStep] = useState(0);
   const [revealedGift, setRevealedGift] = useState<Choice['gift']>();
   const [answers, setAnswers] = useState<Choice[]>([]);
-  const [showPlans, setShowPlans] = useState(false);
-  const plansHeading = useRef<HTMLDivElement>(null);
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
   const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -156,9 +153,6 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
     return () => { active = false; };
   }, [shouldLoadRecipes, showResult, recipes, retryCount]);
 
-  useEffect(() => {
-    if (showPlans) plansHeading.current?.focus();
-  }, [showPlans]);
 
   useEffect(() => {
     if (started.current) {
@@ -191,7 +185,6 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
 
   function restart() {
     setAnswers([]);
-    setShowPlans(false);
     setStep(0);
   }
 
@@ -324,29 +317,10 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                 <p className="mt-1 text-sm leading-relaxed text-[#604858]">{tr(`Acesso à Crochela com ${recipes ? recipes.length + ' receitas' : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.`, `Acceso a Crochela con ${recipes ? recipes.length + ' patrones' : 'patrones'} y herramientas de crochet desde el celular, tableta o computadora. Es una aplicación digital, no una pieza terminada.`)}</p>
                 <p className="mt-2 text-sm font-semibold text-[#8e194b]">{tr("Pagamento único · Sem mensalidade", "Pago único · Sin mensualidad")}</p>
               </div>
-              {paymentMarket === 'international' ? <a href={internationalCheckoutHref()} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto">{tr('Quero acesso completo por','Quiero acceso completo por')} {INTERNATIONAL_PRICE_LABEL} <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a> : <button
-                type="button"
-                aria-expanded={showPlans}
-                onClick={() => {
-                  if (showPlans) plansHeading.current?.focus();
-                  else setShowPlans(true);
-                }}
-                className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto"
-              >
-                {tr('Quero o Básico por','Quiero el básico por')} {formatBRLFromCents(BASIC_PRICE_CENTS)}
-                <ArrowRight aria-hidden="true" className="size-5 shrink-0" />
-              </button>}
-              {language === 'es' && <p className="mt-3 text-sm">La traducción de la aplicación y los patrones está en curso. Consulta el precio en la página de pago.</p>}
-              {showPlans && (
-                <div ref={plansHeading} tabIndex={-1} aria-label={tr("Planos da Crochela", "Planes de Crochela")}>
-                  <PlanOffers
-                    hrefFor={plan => funnelHref('/checkout?plan=' + plan)}
-                    onChoose={plan => trackMeta('QuizCheckoutClick', { plan, ...(paymentMarket==='international'?{}:{value:planPrice(plan)/100,currency:'BRL'}) }, undefined, true)}
-                  />
-                </div>
-              )}
+              <a href={internationalCheckoutHref()} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b91d59] px-4 py-3 text-center font-bold text-white hover:bg-[#a2174c] sm:w-auto">{tr('Quero acesso completo por','Quiero acceso completo por')} {paymentMarket==='international'?INTERNATIONAL_PRICE_LABEL:formatBRLFromCents(COMPLETE_PRICE_CENTS)} <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a>
+              {language === 'es' && <p className="mt-3 text-sm">La traducción de la aplicación y los patrones está en curso.</p>}
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
-                <LockKeyhole aria-hidden="true" className="size-4" />{paymentMarket==='international'?tr('Pagamento único pela Cakto','Pago único por Cakto'):tr('Pagamento único pelo Mercado Pago','Pago único por Mercado Pago')}
+                <LockKeyhole aria-hidden="true" className="size-4" />{tr('Pagamento único pela Cakto','Pago único por Cakto')}
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#8e194b]">
                 <a href={language === 'es' ? '#por-dentro' : funnelHref('/#por-dentro')} className="py-2 underline">{tr("Ver o aplicativo por dentro", "Conocer la aplicación por dentro")}</a>
