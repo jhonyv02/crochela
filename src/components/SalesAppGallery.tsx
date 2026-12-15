@@ -1,4 +1,5 @@
-import { tr } from '../i18n';
+import { language, tr } from '../i18n';
+import { paymentMarket } from '../paymentMarket';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
@@ -154,28 +155,30 @@ export function SalesAppGallery() {
             </button>
           </div>
         </div>
-        <figure className="mx-auto mb-8 w-full max-w-[320px]">
-          <figcaption className="mb-2 text-center text-sm font-semibold text-[#604858]">
-            Demonstração do aplicativo · 1 min e 34 s
-          </figcaption>
-          <video
-            aria-label="Demonstração em vídeo da Crochela"
-            className="aspect-[9/16] w-full rounded-2xl bg-[#35152e]"
-            controls
-            playsInline
-            preload="none"
-            poster="/demonstracao/crochela.webp"
-            width={540}
-            height={960}
-          >
-            <source src="/demonstracao/crochela.mp4" type="video/mp4" />
-            <a href="/demonstracao/crochela.mp4">Abra o vídeo da Crochela</a>
-          </video>
-        </figure>
+        {language !== 'es' && paymentMarket !== 'international' && (
+          <figure className="mx-auto mb-8 w-full max-w-[320px]">
+            <figcaption className="mb-2 text-center text-sm font-semibold text-[#604858]">
+              Demonstração do aplicativo · 1 min e 34 s
+            </figcaption>
+            <video
+              aria-label="Demonstração em vídeo da Crochela"
+              className="aspect-[9/16] w-full rounded-2xl bg-[#35152e]"
+              controls
+              playsInline
+              preload="none"
+              poster="/demonstracao/crochela.webp"
+              width={540}
+              height={960}
+            >
+              <source src="/demonstracao/crochela.mp4" type="video/mp4" />
+              <a href="/demonstracao/crochela.mp4">Abra o vídeo da Crochela</a>
+            </video>
+          </figure>
+        )}
         <ul
           id="app-gallery-track"
           ref={trackRef}
-          aria-label="Telas do aplicativo Crochela"
+          aria-label={tr("Telas do aplicativo Crochela", "Capturas reales de Crochela")}
           aria-describedby="app-gallery-hint"
           tabIndex={0}
           onKeyDown={handleKeyDown}
