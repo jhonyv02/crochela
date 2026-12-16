@@ -281,6 +281,12 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                   <img src={`/telas-app/${result.image}.webp`} alt={tr("Tela da Crochela mostrando o recurso recomendado", "Pantalla de Crochela con la función recomendada")} width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
                 </div>
               )}
+              {language === 'es' && demoRecipe?.title === 'Bolsa Tote Alça de Madeira' && (
+                <figure className="mt-5 rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-3 text-center sm:p-4">
+                  <img src="/quiz-regalos/bolsa-tote-mockup.png" alt="Mockup ilustrativo del patrón de bolso de crochet con asa de madera" width={900} height={900} loading="lazy" decoding="async" className="mx-auto h-auto w-full max-w-[420px]" onError={event => { event.currentTarget.closest('figure')?.setAttribute('hidden', ''); }} />
+                  <figcaption className="mt-2 text-xs leading-relaxed text-[#604858]">Vista ilustrativa. La prueba es digital en la app; no incluye un libro adicional, dispositivos ni una pieza física.</figcaption>
+                </figure>
+              )}
               <div className="mt-5">
                 {demoRecipe ? <SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /> : recipeLoadFailed ? (
                   <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">{tr("Tentar carregar a demonstração novamente", "Volver a cargar la demostración")}</button>
