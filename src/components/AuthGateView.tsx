@@ -52,9 +52,9 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAF8] flex flex-col items-center justify-center p-6 text-center space-y-3">
-        <div className="w-9 h-9 rounded-full border-2 border-[#1B5E4A] border-t-transparent animate-spin" />
-        <p className="text-sm font-semibold text-[#575D59]">{tr("Verificando seu acesso à Crochela...", "Verificando tu acceso a Crochela…")}</p>
+      <div className="min-h-screen bg-[#FFF9F3] flex flex-col items-center justify-center p-6 text-center space-y-3">
+        <div className="w-9 h-9 rounded-full border-2 border-[#AD526F] border-t-transparent animate-spin" />
+        <p className="text-sm font-semibold text-[#786B72]">{tr("Verificando seu acesso à Crochela...", "Verificando tu acceso a Crochela…")}</p>
       </div>
     );
   }
@@ -93,14 +93,14 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-[#1F2421] flex flex-col">
-      <header className="border-b border-[#E5E2DC] bg-white">
+    <div className="min-h-screen bg-[#FFF9F3] text-[#352A30] flex flex-col">
+      <header className="border-b border-[#EBDDE2] bg-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <span className="font-display text-xl font-bold text-[#1B5E4A]">Crochela</span>
+          <span className="font-display text-xl font-bold text-[#78374F]">Crochela</span>
           <button
             type="button"
             onClick={onGoToSalesPage}
-            className="min-h-[44px] px-3 py-2 rounded-xl text-sm font-semibold text-[#1B5E4A] hover:bg-[#F1EFEA] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[44px] px-3 py-2 rounded-xl text-sm font-semibold text-[#78374F] hover:bg-[#F7E4E9] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>Página de compra</span>
@@ -110,15 +110,15 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
         <div
-          className="w-full max-w-md bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-6 shadow-xs"
+          className="w-full max-w-md bg-white rounded-3xl border border-[#EBDDE2] p-6 sm:p-8 space-y-6 shadow-xs"
           data-testid="auth-gate-card"
         >
           <div className="space-y-2">
-            <div className="w-11 h-11 rounded-2xl bg-[#EBF4F0] text-[#1B5E4A] flex items-center justify-center">
+            <div className="w-11 h-11 rounded-2xl bg-[#F7E4E9] text-[#78374F] flex items-center justify-center">
               <Lock className="w-5 h-5" aria-hidden="true" />
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421]">{tr("Acesse sua Crochela", "Entra a Crochela")}</h1>
-            <p className="text-sm text-[#575D59] leading-relaxed">{tr("Área exclusiva para quem já garantiu o acesso. Entre com seu e-mail e senha ou recupere com o código do pedido.", "Área exclusiva para quienes ya compraron el acceso. Entra con tu correo y contraseña o recupéralo con el código del pedido.")}</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#78374F]">{tr("Acesse sua Crochela", "Entra a Crochela")}</h1>
+            <p className="text-sm text-[#786B72] leading-relaxed">{tr("Área exclusiva para quem já garantiu o acesso. Entre com seu e-mail e senha ou recupere com o código do pedido.", "Área exclusiva para quienes ya compraron el acceso. Entra con tu correo y contraseña o recupéralo con el código del pedido.")}</p>
           </div>
 
           {session.authenticated && !session.hasPaidAccess && (
@@ -143,7 +143,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
           <div
             role="tablist"
             aria-label={tr("Escolha como entrar", "Elige cómo entrar")}
-            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F1EFEA]"
+            className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F7E4E9]"
           >
             <button
               type="button"
@@ -154,7 +154,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                 setError(null);
               }}
               className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                mode === 'login' ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59]'
+                mode === 'login' ? 'bg-white text-[#78374F] shadow-xs' : 'text-[#786B72]'
               }`}
             >{tr("Entrar", "Iniciar sesión")}</button>
             <button
@@ -166,7 +166,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                 setError(null);
               }}
               className={`min-h-[44px] px-3 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                mode === 'recover' ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59]'
+                mode === 'recover' ? 'bg-white text-[#78374F] shadow-xs' : 'text-[#786B72]'
               }`}
             >{tr("Recuperar acesso", "Recuperar acceso")}</button>
           </div>
@@ -182,7 +182,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={tr("voce@email.com", "tu@correo.com")}
-                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base"
+                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-base"
                 />
               </div>
 
@@ -195,7 +195,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={tr("Sua senha", "Tu contraseña")}
-                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base"
+                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-base"
                 />
               </div>
 
@@ -208,7 +208,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-[#1B5E4A] text-white text-base font-bold hover:bg-[#144838] cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-[#AD526F] text-white text-base font-bold hover:bg-[#78374F] cursor-pointer disabled:opacity-60"
               >
                 {submitting ? tr("Entrando...", "Iniciando sesión…") : tr("Entrar no aplicativo", "Entrar a la aplicación")}
               </button>
@@ -224,7 +224,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={tr("voce@email.com", "tu@correo.com")}
-                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base"
+                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-base"
                 />
               </div>
 
@@ -237,7 +237,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                   value={referenceOrPaymentId}
                   onChange={(e) => setReferenceOrPaymentId(e.target.value)}
                   placeholder={tr("Ex: código Cakto ou nº Mercado Pago", "Ej.: código de Cakto o n.º de Mercado Pago")}
-                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base font-mono"
+                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-base font-mono"
                 />
               </div>
 
@@ -249,7 +249,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={tr("Ex: Ana Paula", "Ej.: Ana Paula")}
-                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base"
+                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-base"
                 />
               </div>
 
@@ -266,7 +266,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="••••••"
-                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-base"
+                  className="w-full min-h-[48px] px-3.5 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-base"
                 />
               </div>
 
@@ -279,7 +279,7 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-[#1B5E4A] text-white text-base font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full min-h-[52px] px-5 py-3 rounded-xl bg-[#AD526F] text-white text-base font-bold hover:bg-[#78374F] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <KeyRound className="w-4 h-4" aria-hidden="true" />
                 <span>{submitting ? tr("Validando pedido...", "Validando el pedido…") : tr("Recuperar e entrar", "Recuperar acceso y entrar")}</span>
@@ -287,15 +287,15 @@ export const AuthGateView: React.FC<AuthGateViewProps> = ({
             </form>
           )}
 
-          <div className="pt-4 border-t border-[#EFECE6] space-y-3">
-            <p className="text-xs text-[#575D59] flex items-start gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#1B5E4A] shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="pt-4 border-t border-[#EBDDE2] space-y-3">
+            <p className="text-xs text-[#786B72] flex items-start gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#78374F] shrink-0 mt-0.5" aria-hidden="true" />
               <span>{tr("Ainda não comprou o seu acesso? Faça o pagamento único no checkout oficial e desbloqueie imediatamente.", "¿Todavía no compraste el acceso? Haz un solo pago en la página oficial y actívalo de inmediato.")}</span>
             </p>
             <button
               type="button"
               onClick={onGoToSalesPage}
-              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#1B5E4A]/40 bg-[#F0F7F4] text-[#1B5E4A] text-sm font-bold hover:bg-[#E1F0EA] inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl border border-[#AD526F]/40 bg-[#F7E4E9] text-[#78374F] text-sm font-bold hover:bg-[#F7E4E9] inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <ShoppingBag className="w-4 h-4" aria-hidden="true" />
               <span>{tr("Ir para página de compra", "Ir a la página de compra")}</span>

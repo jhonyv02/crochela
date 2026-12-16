@@ -170,13 +170,13 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
   };
 
   return (
-    <section className={compact ? "rounded-2xl bg-[#FAFAF8] p-3 space-y-4" : "max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6"}>
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E5E2DC] pb-5">
+    <section className={compact ? "rounded-2xl bg-[#FFF9F3] p-3 space-y-4" : "max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6"}>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#EBDDE2] pb-5">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#78374F]">
             {tr("Assistente de Crochê", "Asistente de crochet")}
           </h1>
-          <p className="mt-1 text-sm sm:text-base text-[#575D59]">
+          <p className="mt-1 text-sm sm:text-base text-[#786B72]">
             Tire dúvidas por texto ou envie uma foto da sua peça para identificar erros, pontos,
             abreviações e fios. A análise pode não identificar todos os erros; confira as medidas e os pontos da receita.
           </p>
@@ -185,7 +185,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
         {!statusLoading && status && (
           <span
             data-testid="ai-quota-badge"
-            className="text-xs font-semibold text-[#1B5E4A] tabular-nums shrink-0"
+            className="text-xs font-semibold text-[#78374F] tabular-nums shrink-0"
           >
             {tr('Perguntas restantes hoje:','Preguntas restantes hoy:')} {status.remainingToday} / {status.dailyLimit}
           </span>
@@ -207,7 +207,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
 
       {/* Perguntas rápidas */}
       <div className="space-y-2.5">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#575D59]">
+        <p className="text-xs font-bold uppercase tracking-wide text-[#786B72]">
           {tr("Perguntas rápidas", "Preguntas rápidas")}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -217,7 +217,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
               type="button"
               disabled={sending}
               onClick={() => void handleSend(q)}
-              className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-white text-xs sm:text-sm font-semibold text-[#1F2421] hover:border-[#1B5E4A] hover:bg-[#F0F7F4] cursor-pointer disabled:opacity-60 text-left"
+              className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-white text-xs sm:text-sm font-semibold text-[#352A30] hover:border-[#AD526F] hover:bg-[#F7E4E9] cursor-pointer disabled:opacity-60 text-left"
             >
               {q}
             </button>
@@ -231,22 +231,22 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
           {history.map((turn) => (
             <div
               key={turn.id}
-              className="bg-white rounded-3xl border border-[#E5E2DC] p-5 space-y-3"
+              className="bg-white rounded-3xl border border-[#EBDDE2] p-5 space-y-3"
             >
-              <div className="space-y-2 border-b border-[#EFECE6] pb-3">
-                <p className="text-xs font-bold text-[#1B5E4A]">{tr("Sua dúvida", "Tu pregunta")}</p>
-                <p className="text-sm sm:text-base font-semibold text-[#1F2421]">{turn.question}</p>
+              <div className="space-y-2 border-b border-[#EBDDE2] pb-3">
+                <p className="text-xs font-bold text-[#78374F]">{tr("Sua dúvida", "Tu pregunta")}</p>
+                <p className="text-sm sm:text-base font-semibold text-[#352A30]">{turn.question}</p>
                 {turn.photoPreview && (
                   <img
                     src={turn.photoPreview}
                     alt={tr("Foto enviada da peça de crochê", "Foto de la pieza de crochet enviada")}
-                    className="w-36 h-36 object-cover rounded-2xl border border-[#E5E2DC]"
+                    className="w-36 h-36 object-cover rounded-2xl border border-[#EBDDE2]"
                   />
                 )}
               </div>
 
               {turn.answer ? (
-                <div className="space-y-2 text-sm sm:text-base text-[#1F2421] leading-relaxed whitespace-pre-line">
+                <div className="space-y-2 text-sm sm:text-base text-[#352A30] leading-relaxed whitespace-pre-line">
                   {turn.answer}
                 </div>
               ) : turn.error ? (
@@ -254,8 +254,8 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
                   {turn.error}
                 </p>
               ) : (
-                <p className="text-sm text-[#575D59] inline-flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
+                <p className="text-sm text-[#786B72] inline-flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-[#78374F]" aria-hidden="true" />
                   <span>{tr("Analisando sua dúvida de crochê...", "Analizando tu pregunta de crochet...")}</span>
                 </p>
               )}
@@ -270,7 +270,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
           e.preventDefault();
           void handleSend();
         }}
-        className="bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-4"
+        className="bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-4"
       >
         <div>
           <label htmlFor={fieldId+"-question"} className="block text-sm font-semibold mb-1.5">
@@ -282,7 +282,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ex: Estou na carreira 5 de um tapete redondo e a borda começou a embabadar. O que faço?"
-            className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm sm:text-base"
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm sm:text-base"
           />
         </div>
 
@@ -291,7 +291,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
             <img
               src={selectedPhoto.dataUrl}
               alt="Prévia da foto da peça"
-              className="w-16 h-16 rounded-xl object-cover border border-[#E5E2DC]"
+              className="w-16 h-16 rounded-xl object-cover border border-[#EBDDE2]"
             />
             <button
               type="button"
@@ -309,9 +309,9 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
         <div className="flex flex-col sm:flex-row gap-2.5">
           <label
             htmlFor={fieldId+"-photo"}
-            className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm font-semibold text-[#1F2421] hover:bg-[#F1EFEA] inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="min-h-[48px] px-4 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm font-semibold text-[#352A30] hover:bg-[#F7E4E9] inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Camera className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
+            <Camera className="w-4 h-4 text-[#78374F]" aria-hidden="true" />
             <span>{selectedPhoto ? 'Trocar foto da peça' : 'Enviar foto da peça'}</span>
           </label>
           <input
@@ -325,7 +325,7 @@ export const AssistantView: React.FC<{context?:string;compact?:boolean}> = ({con
           <button
             type="submit"
             disabled={sending || question.trim().length < 2}
-            className="flex-1 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+            className="flex-1 min-h-[48px] px-5 py-2.5 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
             <span>{sending ? 'Respondendo...' : 'Perguntar para a Assistente'}</span>

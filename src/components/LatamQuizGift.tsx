@@ -30,7 +30,7 @@ export function isSpanishLatamQuiz(
   return region === '419' || latamCountries.has(region ?? '');
 }
 
-const colors = ['#a71951', '#ee8199', '#efb449', '#7d9c55', '#bd6046'];
+const colors = ['#78374F', '#D6AA68', '#AD526F', '#71967C', '#F7E4E9'];
 
 export function playConfettiPop() {
   try { playPop(); } catch { /* Audio is optional. */ }
@@ -64,9 +64,9 @@ export function LatamQuizGift({ gift, heading, onContinue }: {
   const asset = '/quiz-regalos/' + gift.file;
 
   return (
-    <section className="relative mt-5 rounded-2xl border border-[#edd0dc] bg-[#fff5f8] p-5 text-center" aria-labelledby="quiz-gift-title">
+    <section className="relative mt-5 rounded-2xl border border-[#EBDDE2] bg-[#F7E4E9] p-5 text-center" aria-labelledby="quiz-gift-title">
       <div role="status">
-        <h2 id="quiz-gift-title" ref={heading} tabIndex={-1} className="font-display text-2xl font-bold text-[#78163e]">
+        <h2 id="quiz-gift-title" ref={heading} tabIndex={-1} className="font-display text-2xl font-bold text-[#78374F]">
           ¡Felicidades! Este regalo es tuyo
         </h2>
       </div>
@@ -86,12 +86,12 @@ export function LatamQuizGift({ gift, heading, onContinue }: {
       <img src={asset + '.webp'} alt="" width={640} height={640} decoding="async" className="mx-auto mt-4 w-full max-w-52 rounded-xl" />
       <p className="mt-3 font-bold">{gift.title}</p>
       <a href={asset + '.pdf'} download
-        style={{ backgroundColor: '#8e194b', color: '#fff' }}
+        style={{ backgroundColor: '#78374F', color: '#fff' }}
             className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-3 font-bold no-underline hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-4">
             <Download size={18} aria-hidden="true" /> Descargar mi regalo gratis
       </a>
       <button type="button" onClick={onContinue}
-        className="mx-auto mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 font-semibold text-[#8e194b]">
+        className="mx-auto mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-2 px-3 font-semibold text-[#78374F]">
         Continuar a la siguiente pregunta <ArrowRight size={18} aria-hidden="true" />
       </button>
     </section>

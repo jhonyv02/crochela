@@ -82,13 +82,13 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
 }) => {
   const displayRecipe = recipeDisplayCopy(recipe);
   return (
-    <article className="group bg-white rounded-2xl border border-[#E4DDD0] overflow-hidden flex flex-col transition-transform duration-150 hover:-translate-y-0.5">
-      <div className="relative aspect-square sm:aspect-[4/3] bg-[#F1ECE1] overflow-hidden">
+    <article className="group bg-white rounded-2xl border border-[#EBDDE2] overflow-hidden flex flex-col transition-transform duration-150 hover:-translate-y-0.5">
+      <div className="relative aspect-square sm:aspect-[4/3] bg-[#F7E4E9] overflow-hidden">
         <button
           type="button"
           onClick={() => onOpenRecipe(recipe.id)}
           aria-label={tr(`Abrir receita ${recipe.title}`, `Abrir patrón ${displayRecipe.title}`)}
-          className="w-full h-full block text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#48634E]"
+          className="w-full h-full block text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#AD526F]"
         >
           <RecipeImage
             src={recipe.imageUrl}
@@ -108,10 +108,10 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
               : tr(`Salvar ${recipe.title} nas favoritas`, `Guardar ${displayRecipe.title} en favoritos`)
           }
           aria-pressed={isFavorite}
-          className={`absolute top-2 right-2 sm:top-3 sm:right-3 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center transition-colors shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#48634E] ${
+          className={`absolute top-2 right-2 sm:top-3 sm:right-3 min-h-[44px] min-w-[44px] rounded-full flex items-center justify-center transition-colors shadow-sm cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#AD526F] ${
             isFavorite
-              ? 'bg-[#48634E] text-white'
-              : 'bg-white/95 text-[#35332D] hover:bg-white'
+              ? 'bg-[#AD526F] text-white'
+              : 'bg-white/95 text-[#352A30] hover:bg-white'
           }`}
         >
           <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} aria-hidden="true" />
@@ -121,16 +121,16 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
       <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-2">
         <div>
           {/* Unboxed metadata with typographic separators (Zero-Pill Discipline) */}
-          <p className="hidden sm:block text-xs font-medium text-[#615B51] leading-relaxed">
+          <p className="hidden sm:block text-xs font-medium text-[#786B72] leading-relaxed">
             <span>{localizeRecipeCategory(recipe.category)}</span>
             <span aria-hidden="true"> · </span>
             <span
               className={
                 recipe.difficulty === 'Iniciante'
-                  ? 'text-[#48634E] font-semibold'
+                  ? 'text-[#78374F] font-semibold'
                   : recipe.difficulty === 'Intermediário'
                     ? 'text-[#9A5B13] font-semibold'
-                    : 'text-[#35332D] font-semibold'
+                    : 'text-[#352A30] font-semibold'
               }
             >
               {localizeDifficulty(recipe.difficulty)}
@@ -139,24 +139,24 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
             <span className="tabular-nums">{formatTimeMinutes(recipe.estimatedMinutes)}</span>
           </p>
 
-          <h3 className="text-sm sm:text-lg font-semibold text-[#35332D] leading-snug">
+          <h3 className="text-sm sm:text-lg font-semibold text-[#78374F] leading-snug">
             <button
               type="button"
               onClick={() => onOpenRecipe(recipe.id)}
-              className="text-left hover:text-[#48634E] transition-colors cursor-pointer"
+              className="text-left hover:text-[#78374F] transition-colors cursor-pointer"
             >
               {displayRecipe.title}
             </button>
           </h3>
 
-          <p className="mt-2 inline-block sm:hidden text-xs font-semibold rounded-full bg-[#EEF2E8] text-[#48634E] px-2 py-1">{localizeDifficulty(recipe.difficulty)}</p>
-          <p className="hidden sm:block mt-2 text-sm text-[#615B51] line-clamp-2">{displayRecipe.summary}</p>
+          <p className="mt-2 inline-block sm:hidden text-xs font-semibold rounded-full bg-[#F7E4E9] text-[#78374F] px-2 py-1">{localizeDifficulty(recipe.difficulty)}</p>
+          <p className="hidden sm:block mt-2 text-sm text-[#786B72] line-clamp-2">{displayRecipe.summary}</p>
         </div>
 
-        <div className="pt-3 border-t border-[#EDE6D9] space-y-3">
-          <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 text-xs text-[#615B51]">
+        <div className="pt-3 border-t border-[#EBDDE2] space-y-3">
+          <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 text-xs text-[#786B72]">
             <span>
-              {tr('Fio:', 'Hilo:')} <strong className="font-medium text-[#35332D]">{displayRecipe.yarn}</strong>
+              {tr('Fio:', 'Hilo:')} <strong className="font-medium text-[#352A30]">{displayRecipe.yarn}</strong>
             </span>
             <span className="tabular-nums">
               {recipe.steps.length} {recipe.steps.length === 1 ? tr('passo', 'paso') : tr('passos', 'pasos')} ·{' '}
@@ -165,7 +165,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           </div>
 
           {(savedRows > 0 || savedStep > 0 || isCompleted) && (
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#48634E]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#78374F]">
               {savedStep > 0 && (
                 <span className="tabular-nums">
                   {tr('Passo', 'Paso')} {Math.min(savedStep, recipe.steps.length)}/{recipe.steps.length}
@@ -188,7 +188,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
           <button
             type="button"
             onClick={() => onOpenRecipe(recipe.id)}
-            className="w-full min-h-[44px] px-2 sm:px-4 py-2 rounded-xl bg-[#F1ECE1] text-[#35332D] text-xs sm:text-sm font-semibold hover:bg-[#48634E] hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full min-h-[44px] px-2 sm:px-4 py-2 rounded-xl bg-[#F7E4E9] text-[#352A30] text-xs sm:text-sm font-semibold hover:bg-[#78374F] hover:text-white transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>{savedStep > 0 || savedRows > 0 ? 'Continuar' : tr('Ver receita', 'Ver patrón')}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

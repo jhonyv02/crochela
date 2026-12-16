@@ -32,16 +32,16 @@ export function QuizResultPreview({ name, className }: { name: QuizPreviewName; 
   const preview = previews[name];
   return (
     <figure className={className}>
-      <div className="overflow-hidden rounded-2xl border border-[#edd0dc] bg-[#f8f6ee] text-[#334b36]">
-        <div className="border-b border-[#dfe4d8] bg-white px-4 py-3 font-display text-base font-bold">Crochela</div>
+      <div className="overflow-hidden rounded-2xl border border-[#EBDDE2] bg-[#FFF9F3] text-[#78374F]">
+        <div className="border-b border-[#EBDDE2] bg-white px-4 py-3 font-display text-base font-bold">Crochela</div>
         <div className="space-y-3 p-3">
           <p className="text-sm font-bold">{preview.heading}</p>
-          <div className="rounded-xl border border-[#dfe4d8] bg-white p-3">
+          <div className="rounded-xl border border-[#EBDDE2] bg-white p-3">
             <p className="text-xs font-semibold">{preview.label}</p>
             <p className="my-2 font-display text-xl font-bold leading-tight">{preview.value}</p>
             <p className="text-xs leading-relaxed">{preview.caption}</p>
           </div>
-          <dl className="divide-y divide-[#e4e8df] rounded-xl bg-[#edf1e8] px-3 text-xs">
+          <dl className="divide-y divide-[#EBDDE2] rounded-xl bg-[#F7E4E9] px-3 text-xs">
             {preview.items.map(([label, value]) => (
               <div key={label} className="flex flex-wrap justify-between gap-x-2 gap-y-1 py-2">
                 <dt>{label}</dt><dd className="font-bold tabular-nums">{value}</dd>
@@ -55,7 +55,7 @@ export function QuizResultPreview({ name, className }: { name: QuizPreviewName; 
           ))}
         </div>
       </div>
-      <figcaption className="mt-2 text-center text-xs text-[#604858]">Vista ilustrativa de la aplicación</figcaption>
+      <figcaption className="mt-2 text-center text-xs text-[#786B72]">Vista ilustrativa de la aplicación</figcaption>
     </figure>
   );
 }

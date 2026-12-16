@@ -342,7 +342,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   // Primeira entrada: pergunta leve e pulável sobre como usa o crochê
   if (!progress.onboardingCompleted && !autostartSkipOnboarding) {
     return (
-      <div className="min-h-screen bg-[#FAFAF8] text-[#1F2421]">
+      <div className="min-h-screen bg-[#FFF9F3] text-[#352A30]">
         <OnboardingView
           userName={session.user?.name}
           onSelectGoal={handleSelectOnboardingGoal}
@@ -353,7 +353,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   }
 
   return (
-    <div className="crochela-workspace min-h-screen flex flex-col lg:flex-row bg-[#FAFAF8] text-[#1F2421]">
+    <div className="crochela-workspace min-h-screen flex flex-col lg:flex-row bg-[#FFF9F3] text-[#352A30]">
       <Sidebar
         activeTab={activeTab}
         activeToolsSubTab={activeToolsSubTab}
@@ -388,10 +388,10 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
         )}
 
         <main className="flex-1 pb-28 lg:pb-12">
-          {isBasic && <div className="m-3 rounded-xl border border-[#edd0dc] bg-[#fff5f8] p-3 text-sm flex flex-wrap items-center justify-between gap-2"><span>{tr("Você está no Crochela Básico · 32 receitas iniciais", "Tienes Crochela Básico · 32 patrones iniciales")}</span><a href="/checkout?plan=complete" className="font-bold underline text-[#8e194b]">{tr("Conhecer o Completo", "Ver el plan Completo")}</a></div>}
+          {isBasic && <div className="m-3 rounded-xl border border-[#EBDDE2] bg-[#F7E4E9] p-3 text-sm flex flex-wrap items-center justify-between gap-2"><span>{tr("Você está no Crochela Básico · 32 receitas iniciais", "Tienes Crochela Básico · 32 patrones iniciales")}</span><a href="/checkout?plan=complete" className="font-bold underline text-[#78374F]">{tr("Conhecer o Completo", "Ver el plan Completo")}</a></div>}
           {!selectedRecipe && (activeTab==='inicio'||activeTab==='receitas') && <section className="mx-auto max-w-6xl px-4 pt-4 space-y-3">
-            {lastRecipe&&!progress.completed.includes(lastRecipe.id)&&<button type="button" onClick={()=>{handleOpenRecipe(lastRecipe.id);setIsCrochetingMode(true)}} className="w-full flex items-center gap-3 rounded-2xl border border-[#CDE0D5] bg-white p-3 text-left"><img src={lastRecipe.imageUrl} alt="" className="size-16 rounded-lg object-cover"/><span className="min-w-0 flex-1"><span className="block font-bold text-[#1B5E4A]">{tr("Continue de onde parou", "Retoma donde te quedaste")}</span><span className="block text-sm">{recipeDisplayCopy(lastRecipe).title}{tr(" · Passo ", " · Paso ")}{lastRecipeStep}{tr(" · Carreira ", " · Vuelta ")}{lastRecipeRows}</span></span><span className="font-bold text-[#1B5E4A]">Continuar ›</span></button>}
-            <button type="button" onClick={()=>handleSelectTab('jornada')} className="w-full flex flex-wrap gap-2 items-center justify-between rounded-2xl border border-[#EDD0DC] bg-[#FFF5F8] p-4 text-left"><span><span className="block font-bold text-[#8E194B]">{tr('Minha jornada e conquistas', 'Mi camino y logros')}</span><span className="block text-sm text-[#604858]">{tr('Seu desafio de 7 dias, álbum de peças e opinião.', 'Tu reto de 7 días, álbum de proyectos y comentarios.')}</span></span><span className="font-bold text-[#8E194B]">{tr('Abrir ›', 'Abrir ›')}</span></button>
+            {lastRecipe&&!progress.completed.includes(lastRecipe.id)&&<button type="button" onClick={()=>{handleOpenRecipe(lastRecipe.id);setIsCrochetingMode(true)}} className="w-full flex items-center gap-3 rounded-2xl border border-[#EBDDE2] bg-white p-3 text-left"><img src={lastRecipe.imageUrl} alt="" className="size-16 rounded-lg object-cover"/><span className="min-w-0 flex-1"><span className="block font-bold text-[#78374F]">{tr("Continue de onde parou", "Retoma donde te quedaste")}</span><span className="block text-sm">{recipeDisplayCopy(lastRecipe).title}{tr(" · Passo ", " · Paso ")}{lastRecipeStep}{tr(" · Carreira ", " · Vuelta ")}{lastRecipeRows}</span></span><span className="font-bold text-[#78374F]">Continuar ›</span></button>}
+            <button type="button" onClick={()=>handleSelectTab('jornada')} className="w-full flex flex-wrap gap-2 items-center justify-between rounded-2xl border border-[#EBDDE2] bg-[#F7E4E9] p-4 text-left"><span><span className="block font-bold text-[#78374F]">{tr('Minha jornada e conquistas', 'Mi camino y logros')}</span><span className="block text-sm text-[#352A30]">{tr('Seu desafio de 7 dias, álbum de peças e opinião.', 'Tu reto de 7 días, álbum de proyectos y comentarios.')}</span></span><span className="font-bold text-[#78374F]">{tr('Abrir ›', 'Abrir ›')}</span></button>
           </section>}
           {selectedRecipe && isCrochetingMode ? (
             <CrochetingModeView
@@ -517,7 +517,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
           ) : activeTab === 'extras' ? (
             <ExtrasView />
           ) : activeTab === 'assistente' ? (
-            isBasic ? <section className="mx-auto max-w-lg p-6 text-center space-y-4"><h2 className="font-bold text-xl">{tr("Assistente exclusivo do Crochela Completo", "Asistente exclusivo del plan Crochela Completo")}</h2><p>{tr("Desbloqueie todas as coleções, voz neural e assistente de IA com o plano completo.", "Accede a todas las colecciones, la voz neuronal y el asistente de IA con el plan Completo.")}</p><a href="/checkout?plan=complete" className="block rounded-xl bg-[#b91d59] p-3 font-bold text-white">{tr("Conhecer o plano completo", "Ver el plan Completo")}</a></section> : <AssistantView />
+            isBasic ? <section className="mx-auto max-w-lg p-6 text-center space-y-4"><h2 className="font-bold text-xl text-[#78374F]">{tr("Assistente exclusivo do Crochela Completo", "Asistente exclusivo del plan Crochela Completo")}</h2><p>{tr("Desbloqueie todas as coleções, voz neural e assistente de IA com o plano completo.", "Accede a todas las colecciones, la voz neuronal y el asistente de IA con el plan Completo.")}</p><a href="/checkout?plan=complete" className="block rounded-xl bg-[#AD526F] p-3 font-bold text-white">{tr("Conhecer o plano completo", "Ver el plan Completo")}</a></section> : <AssistantView />
           ) : (
             <AboutAccessView
               user={session.user}
@@ -531,10 +531,10 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
           )}
         </main>
 
-        <footer className="hidden lg:block border-t border-[#E5E2DC] bg-white pb-8 pt-8 px-4 sm:px-6 lg:px-8">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#575D59]">
+        <footer className="hidden lg:block border-t border-[#EBDDE2] bg-white pb-8 pt-8 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm text-[#786B72]">
             <div>
-              <span className="font-display font-bold text-[#1B5E4A] text-base">Crochela</span>
+              <span className="font-display font-bold text-[#78374F] text-base">Crochela</span>
               <span className="mx-2" aria-hidden="true">
                 ·
               </span>
@@ -546,27 +546,27 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
               <button
                 type="button"
                 onClick={() => handleSelectTab('inicio')}
-                className="hover:text-[#1F2421] cursor-pointer"
+                className="hover:text-[#352A30] cursor-pointer"
               >{tr("Início", "Inicio")}</button>
               <button
                 type="button"
                 onClick={() => handleSelectTab('receitas')}
-                className="hover:text-[#1F2421] cursor-pointer"
+                className="hover:text-[#352A30] cursor-pointer"
               >{tr("Receitas", "Patrones")}</button>
               <button
                 type="button"
                 onClick={() => handleSelectTab('minhas-pecas')}
-                className="hover:text-[#1F2421] cursor-pointer"
+                className="hover:text-[#352A30] cursor-pointer"
               >{tr("Minhas peças", "Mis piezas")}</button>
               <button
                 type="button"
                 onClick={() => handleSelectTab('aprenda')}
-                className="hover:text-[#1F2421] cursor-pointer"
+                className="hover:text-[#352A30] cursor-pointer"
               >{tr("Aprenda Crochê", "Aprende crochet")}</button>
               <button
                 type="button"
                 onClick={() => handleSelectTab('negocio')}
-                className="hover:text-[#1F2421] cursor-pointer"
+                className="hover:text-[#352A30] cursor-pointer"
               >{tr("Meu Negócio", "Mi negocio")}</button>
               <a
                 href="/"
@@ -574,7 +574,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
                   e.preventDefault();
                   navigateTo('/');
                 }}
-                className="hover:text-[#1F2421] font-medium text-[#1B5E4A]"
+                className="hover:text-[#352A30] font-medium text-[#78374F]"
               >{tr("Página de vendas", "Página de compra")}</a>
             </div>
           </div>

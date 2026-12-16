@@ -45,15 +45,15 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8">
       <div
-        className="w-full max-w-2xl bg-white rounded-3xl border border-[#E5E2DC] p-6 sm:p-8 space-y-6 shadow-xs"
+        className="w-full max-w-2xl bg-white rounded-3xl border border-[#EBDDE2] p-6 sm:p-8 space-y-6 shadow-xs"
         data-testid="onboarding-screen"
       >
         <div className="space-y-2">
-          <p className="text-sm font-semibold text-[#1B5E4A]">
+          <p className="text-sm font-semibold text-[#78374F]">
             {firstName ? tr(`Que bom ter você aqui, ${firstName}!`, `¡Qué gusto tenerte aquí, ${firstName}!`) : tr("Boas-vindas à Crochela", "Te damos la bienvenida a Crochela")}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] text-balance">{tr("Como você utiliza o crochê?", "¿Para qué haces crochet?")}</h1>
-          <p className="text-sm sm:text-base text-[#575D59] leading-relaxed">{tr("Escolha a opção que mais combina com você hoje. Todas as áreas continuam livres para acessar quando quiser.", "Elige la opción que mejor te represente hoy. Podrás entrar a las demás áreas cuando quieras.")}</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#78374F] text-balance">{tr("Como você utiliza o crochê?", "¿Para qué haces crochet?")}</h1>
+          <p className="text-sm sm:text-base text-[#786B72] leading-relaxed">{tr("Escolha a opção que mais combina com você hoje. Todas as áreas continuam livres para acessar quando quiser.", "Elige la opción que mejor te represente hoy. Podrás entrar a las demás áreas cuando quieras.")}</p>
         </div>
 
         <div className="space-y-3">
@@ -64,20 +64,20 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
                 key={option.id}
                 type="button"
                 onClick={() => onSelectGoal(option.id)}
-                className="w-full min-h-[76px] p-4 sm:p-5 rounded-2xl border border-[#E5E2DC] bg-[#FAFAF8] hover:border-[#1B5E4A] hover:bg-[#F0F7F4] text-left flex items-center justify-between gap-4 transition-colors cursor-pointer"
+                className="w-full min-h-[76px] p-4 sm:p-5 rounded-2xl border border-[#EBDDE2] bg-[#FFF9F3] hover:border-[#AD526F] hover:bg-[#F7E4E9] text-left flex items-center justify-between gap-4 transition-colors cursor-pointer"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl bg-white border border-[#E5E2DC] text-[#1B5E4A] flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-white border border-[#EBDDE2] text-[#78374F] flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <span className="block text-base font-bold text-[#1F2421]">{option.title}</span>
-                    <span className="mt-0.5 block text-sm text-[#575D59] leading-snug">
+                    <span className="block text-base font-bold text-[#352A30]">{option.title}</span>
+                    <span className="mt-0.5 block text-sm text-[#786B72] leading-snug">
                       {option.description}
                     </span>
                   </div>
                 </div>
-                <ArrowRight className="w-5 h-5 text-[#1B5E4A] shrink-0" aria-hidden="true" />
+                <ArrowRight className="w-5 h-5 text-[#78374F] shrink-0" aria-hidden="true" />
               </button>
             );
           })}
@@ -87,7 +87,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
           <button
             type="button"
             onClick={onSkip}
-            className="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-[#575D59] hover:text-[#1F2421] hover:bg-[#F1EFEA] cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-[#786B72] hover:text-[#352A30] hover:bg-[#F7E4E9] cursor-pointer"
           >{tr("Pular apresentação", "Omitir presentación")}</button>
         </div>
       </div>

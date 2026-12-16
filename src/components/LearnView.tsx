@@ -87,12 +87,12 @@ function VideoLessons() {
   const [completed, setCompleted] = useState<string[]>([]);
   return (
     <div className="space-y-5">
-      <div className="rounded-3xl bg-[#F0F7F4] border border-[#E5E2DC] p-5 space-y-2">
-        <h2 className="font-display text-2xl font-bold text-[#1F2421]">{tr("Videoaulas de crochê", "Videos para aprender crochet")}</h2>
-        <p className="text-base text-[#575D59]">{tr("Aprenda os pontos assistindo a demonstrações reais. Escolha uma aula e acompanhe com sua agulha e seu fio.", "Aprende los puntos con demostraciones reales. Elige una lección y sigue el video con tu aguja e hilo.")}</p>
-        <p className="text-sm font-semibold text-[#1B5E4A]" role="status">{completed.length} de {VIDEO_LESSONS.length}{tr(" aulas concluídas nesta sessão", " lecciones completadas en esta sesión")}</p>
-        <progress className="w-full accent-[#1B5E4A]" max={VIDEO_LESSONS.length} value={completed.length} aria-label={tr("Progresso das videoaulas", "Progreso de las lecciones en video")} />
-        <p className="text-xs text-[#575D59]">{tr("Vídeos de terceiros com licença aberta, disponibilizados sem alterações. A conexão com a internet é necessária.", "Videos de terceros con licencia abierta, sin modificaciones. Se requiere conexión a internet.")}</p>
+      <div className="rounded-3xl bg-[#F7E4E9] border border-[#EBDDE2] p-5 space-y-2">
+        <h2 className="font-display text-2xl font-bold text-[#78374F]">{tr("Videoaulas de crochê", "Videos para aprender crochet")}</h2>
+        <p className="text-base text-[#786B72]">{tr("Aprenda os pontos assistindo a demonstrações reais. Escolha uma aula e acompanhe com sua agulha e seu fio.", "Aprende los puntos con demostraciones reales. Elige una lección y sigue el video con tu aguja e hilo.")}</p>
+        <p className="text-sm font-semibold text-[#78374F]" role="status">{completed.length} de {VIDEO_LESSONS.length}{tr(" aulas concluídas nesta sessão", " lecciones completadas en esta sesión")}</p>
+        <progress className="w-full accent-[#71967C]" max={VIDEO_LESSONS.length} value={completed.length} aria-label={tr("Progresso das videoaulas", "Progreso de las lecciones en video")} />
+        <p className="text-xs text-[#786B72]">{tr("Vídeos de terceiros com licença aberta, disponibilizados sem alterações. A conexão com a internet é necessária.", "Videos de terceros con licencia abierta, sin modificaciones. Se requiere conexión a internet.")}</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {VIDEO_LESSONS.map((lesson, index) => {
@@ -101,23 +101,23 @@ function VideoLessons() {
           const license = 'https://creativecommons.org/licenses/' + lesson.license + '/4.0/';
           const done = completed.includes(lesson.id);
           return (
-            <article key={lesson.id} className="bg-white border border-[#E5E2DC] rounded-3xl p-5 space-y-3">
-              <p className="text-sm font-semibold text-[#1B5E4A]">{tr("Aula ", "Lección ")}{index + 1} · {lesson.duration}{done ? tr(" · Concluída", " · Completada") : ''}</p>
-              <h3 className="font-display font-bold text-xl text-[#1F2421]">{lesson.title}</h3>
-              <p className="text-sm text-[#575D59]">{lesson.description}</p>
+            <article key={lesson.id} className="bg-white border border-[#EBDDE2] rounded-3xl p-5 space-y-3">
+              <p className="text-sm font-semibold text-[#78374F]">{tr("Aula ", "Lección ")}{index + 1} · {lesson.duration}{done ? tr(" · Concluída", " · Completada") : ''}</p>
+              <h3 className="font-display font-bold text-xl text-[#78374F]">{lesson.title}</h3>
+              <p className="text-sm text-[#786B72]">{lesson.description}</p>
               {selected === lesson.id ? (
                 <video key={lesson.id} controls playsInline preload="metadata" src={media} className="w-full aspect-video bg-black rounded-xl" aria-label={lesson.title} onEnded={() => setCompleted(prev => prev.includes(lesson.id) ? prev : [...prev, lesson.id])}>{tr("Seu navegador não consegue reproduzir este vídeo. Abra a fonte original abaixo.", "Tu navegador no puede reproducir este video. Abre la fuente original a continuación.")}</video>
               ) : (
-                <button type="button" onClick={() => setSelected(lesson.id)} className="w-full min-h-[56px] rounded-xl bg-[#1B5E4A] text-white font-bold text-base px-4 py-3 cursor-pointer">{tr("▶ Assistir aula", "▶ Ver lección")}</button>
+                <button type="button" onClick={() => setSelected(lesson.id)} className="w-full min-h-[56px] rounded-xl bg-[#AD526F] text-white font-bold text-base px-4 py-3 cursor-pointer">{tr("▶ Assistir aula", "▶ Ver lección")}</button>
               )}
-              <p className="text-sm text-[#575D59]">{lesson.note}</p>
-              <button type="button" aria-pressed={done} onClick={() => setCompleted(prev => prev.includes(lesson.id) ? prev.filter(id => id !== lesson.id) : [...prev, lesson.id])} className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#F1EFEA] text-[#1F2421] font-semibold cursor-pointer">
+              <p className="text-sm text-[#786B72]">{lesson.note}</p>
+              <button type="button" aria-pressed={done} onClick={() => setCompleted(prev => prev.includes(lesson.id) ? prev.filter(id => id !== lesson.id) : [...prev, lesson.id])} className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#F7E4E9] text-[#352A30] font-semibold cursor-pointer">
                 {done ? tr("Desmarcar conclusão", "Marcar como pendiente") : tr("Marcar como concluída", "Marcar como completada")}
               </button>
-              <div className="text-xs text-[#575D59] leading-relaxed border-t border-[#EFECE6] pt-3 space-y-1">
+              <div className="text-xs text-[#786B72] leading-relaxed border-t border-[#EBDDE2] pt-3 space-y-1">
                 <p>{tr("Autoria: ", "Autoría: ")}{lesson.author} · <a className="underline" href={license} target="_blank" rel="noopener noreferrer">{lesson.license === 'by' ? 'CC BY 4.0' : 'CC BY-SA 4.0'}</a>{tr(" · Sem alterações.", " · Sin cambios.")}</p>
                 {lesson.music && <p>{lesson.music} <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="underline">{tr("Licença da música", "Licencia de la música")}</a></p>}
-                <a href={source} target="_blank" rel="noopener noreferrer" className="inline-block py-2 text-[#1B5E4A] font-semibold underline">{tr("Fonte original e alternativa de reprodução (Wikimedia Commons)", "Fuente original y opción de reproducción (Wikimedia Commons)")}</a>
+                <a href={source} target="_blank" rel="noopener noreferrer" className="inline-block py-2 text-[#78374F] font-semibold underline">{tr("Fonte original e alternativa de reprodução (Wikimedia Commons)", "Fuente original y opción de reproducción (Wikimedia Commons)")}</a>
               </div>
             </article>
           );
@@ -150,9 +150,9 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
       }
     >
       {!embedded && (
-        <div className="space-y-2 border-b border-[#E5E2DC] pb-5">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">{tr("Aprenda Crochê", "Aprende crochet")}</h1>
-          <p className="text-sm sm:text-base text-[#575D59] max-w-3xl">{tr("Videoaulas, guias práticos organizados por nível, dicionário ilustrado de pontos com áudio e tabelas de agulhas e medidas.", "Lecciones en video, guías por nivel, diccionario ilustrado de puntos con audio y tablas de agujas y medidas.")}</p>
+        <div className="space-y-2 border-b border-[#EBDDE2] pb-5">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#78374F]">{tr("Aprenda Crochê", "Aprende crochet")}</h1>
+          <p className="text-sm sm:text-base text-[#786B72] max-w-3xl">{tr("Videoaulas, guias práticos organizados por nível, dicionário ilustrado de pontos com áudio e tabelas de agulhas e medidas.", "Lecciones en video, guías por nivel, diccionario ilustrado de puntos con audio y tablas de agujas y medidas.")}</p>
         </div>
       )}
 
@@ -160,7 +160,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
       <div
         role="tablist"
         aria-label={tr("Seções de aprendizado", "Secciones de aprendizaje")}
-        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[#EFECE6]"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[#EBDDE2]"
       >
         <button
           type="button"
@@ -168,7 +168,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
           aria-selected={activeSection === 'aulas'}
           onClick={() => setActiveSection('aulas')}
           className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-            activeSection === 'aulas' ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59]'
+            activeSection === 'aulas' ? 'bg-white text-[#78374F] shadow-xs' : 'text-[#786B72]'
           }`}
         >
           <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -180,7 +180,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
           aria-selected={activeSection === 'dicionario'}
           onClick={() => setActiveSection('dicionario')}
           className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-            activeSection === 'dicionario' ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59]'
+            activeSection === 'dicionario' ? 'bg-white text-[#78374F] shadow-xs' : 'text-[#786B72]'
           }`}
         >
           <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -192,7 +192,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
           aria-selected={activeSection === 'medidas'}
           onClick={() => setActiveSection('medidas')}
           className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-            activeSection === 'medidas' ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59]'
+            activeSection === 'medidas' ? 'bg-white text-[#78374F] shadow-xs' : 'text-[#786B72]'
           }`}
         >
           <Ruler className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -203,7 +203,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
           role="tab"
           aria-selected={activeSection === 'videos'}
           onClick={() => { stop(); setActiveSection('videos'); }}
-          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${activeSection === 'videos' ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59]'}`}
+          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${activeSection === 'videos' ? 'bg-white text-[#78374F] shadow-xs' : 'text-[#786B72]'}`}
         >
           <span aria-hidden="true">▶</span>
           <span>{tr("Videoaulas", "Videos")}</span>
@@ -238,8 +238,8 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
                 aria-pressed={selectedLevel === lvl.id}
                 className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                   selectedLevel === lvl.id
-                    ? 'bg-[#1B5E4A] text-white border-[#1B5E4A]'
-                    : 'bg-white text-[#1F2421] border-[#E5E2DC] hover:bg-[#F1EFEA]'
+                    ? 'bg-[#AD526F] text-white border-[#AD526F]'
+                    : 'bg-white text-[#352A30] border-[#EBDDE2] hover:bg-[#F7E4E9]'
                 }`}
               >
                 {lvl.label}
@@ -258,13 +258,13 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
               return (
                 <article
                   key={lesson.id}
-                  className="bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-4 flex flex-col justify-between"
+                  className="bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-4 flex flex-col justify-between"
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0">
                         {linkedStitch && (
-                          <div className="p-2 rounded-2xl bg-[#FAFAF8] border border-[#EFECE6] shrink-0">
+                          <div className="p-2 rounded-2xl bg-[#FFF9F3] border border-[#EBDDE2] shrink-0">
                             <StitchDiagram
                               symbolType={linkedStitch.symbolType}
                               name={linkedStitch.name}
@@ -272,15 +272,15 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
                           </div>
                         )}
                         <div className="min-w-0">
-                          <h2 className="font-display text-lg sm:text-xl font-bold text-[#1F2421] leading-snug">
+                          <h2 className="font-display text-lg sm:text-xl font-bold text-[#78374F] leading-snug">
                             {lesson.title}
                           </h2>
-                          <p className="mt-1 text-sm text-[#575D59]">{lesson.summary}</p>
+                          <p className="mt-1 text-sm text-[#786B72]">{lesson.summary}</p>
                         </div>
                       </div>
                     </div>
 
-                    <ol className="space-y-2 text-sm text-[#1F2421] list-decimal list-inside pt-1">
+                    <ol className="space-y-2 text-sm text-[#352A30] list-decimal list-inside pt-1">
                       {lesson.steps.map((step, i) => (
                         <li key={i} className="leading-relaxed">
                           {step}
@@ -288,7 +288,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
                       ))}
                     </ol>
 
-                    <p className="text-xs sm:text-sm text-[#1B5E4A] bg-[#F0F7F4] rounded-xl px-3.5 py-2.5 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#78374F] bg-[#F7E4E9] rounded-xl px-3.5 py-2.5 leading-relaxed">
                       <strong>{tr("Dica prática:", "Consejo práctico:")}</strong> {lesson.tip}
                     </p>
                   </div>
@@ -308,7 +308,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
                     className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer ${
                       isSpeaking
                         ? 'bg-[#B45309] text-white'
-                        : 'bg-[#F1EFEA] text-[#1F2421] hover:bg-[#E5E2DC]'
+                        : 'bg-[#F7E4E9] text-[#352A30] hover:bg-[#EBDDE2]'
                     }`}
                   >
                     {isSpeaking ? (
@@ -338,19 +338,19 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
             return (
               <article
                 key={stitch.id}
-                className="bg-white rounded-3xl border border-[#E5E2DC] p-5 flex flex-col justify-between gap-4"
+                className="bg-white rounded-3xl border border-[#EBDDE2] p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="p-2.5 rounded-2xl bg-[#FAFAF8] border border-[#EFECE6]">
+                      <div className="p-2.5 rounded-2xl bg-[#FFF9F3] border border-[#EBDDE2]">
                         <StitchDiagram symbolType={stitch.symbolType} name={stitch.name} />
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-[#575D59]">
-                          {localizeDifficulty(stitch.difficulty)} · <span className="font-mono font-bold text-[#1B5E4A]">{stitch.abbr}</span>
+                        <p className="text-xs font-medium text-[#786B72]">
+                          {localizeDifficulty(stitch.difficulty)} · <span className="font-mono font-bold text-[#78374F]">{stitch.abbr}</span>
                         </p>
-                        <h2 className="font-display text-lg font-bold text-[#1F2421]">
+                        <h2 className="font-display text-lg font-bold text-[#78374F]">
                           {stitch.name}
                         </h2>
                       </div>
@@ -372,7 +372,7 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
                       className={`min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center cursor-pointer ${
                         isSpeaking
                           ? 'bg-[#B45309] text-white'
-                          : 'bg-[#F1EFEA] text-[#1F2421] hover:bg-[#1B5E4A] hover:text-white'
+                          : 'bg-[#F7E4E9] text-[#352A30] hover:bg-[#78374F] hover:text-white'
                       }`}
                     >
                       {isSpeaking ? (
@@ -383,11 +383,11 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
                     </button>
                   </div>
 
-                  <p className="text-sm font-medium text-[#1F2421]">{stitch.shortDesc}</p>
-                  <p className="text-sm text-[#575D59] leading-relaxed">{stitch.howTo}</p>
+                  <p className="text-sm font-medium text-[#352A30]">{stitch.shortDesc}</p>
+                  <p className="text-sm text-[#786B72] leading-relaxed">{stitch.howTo}</p>
                 </div>
 
-                <p className="pt-3 border-t border-[#EFECE6] text-xs text-[#1B5E4A]">
+                <p className="pt-3 border-t border-[#EBDDE2] text-xs text-[#78374F]">
                   <strong>{tr("Dica:", "Consejo:")}</strong> {stitch.tip}
                 </p>
               </article>
@@ -398,29 +398,29 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
 
       {activeSection === 'medidas' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-4">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">{tr("Relação entre agulha e fios brasileiros", "Agujas recomendadas para hilos brasileños")}</h2>
+          <div className="bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-4">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#78374F]">{tr("Relação entre agulha e fios brasileiros", "Agujas recomendadas para hilos brasileños")}</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E2DC] text-[#575D59]">
+                  <tr className="border-b border-[#EBDDE2] text-[#786B72]">
                     <th className="py-2.5 pr-4 font-semibold">{tr("Agulha", "Aguja")}</th>
                     <th className="py-2.5 pr-4 font-semibold">{tr("Fios mais comuns", "Hilos más comunes")}</th>
                     <th className="py-2.5 pr-4 font-semibold">TEX</th>
                     <th className="py-2.5 font-semibold">{tr("Onde usar", "Dónde usar")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFECE6]">
+                <tbody className="divide-y divide-[#EBDDE2]">
                   {HOOK_YARN_TABLE.map((row) => (
                     <tr key={row.hookMm}>
-                      <td className="py-3 pr-4 font-mono font-bold text-[#1B5E4A] whitespace-nowrap tabular-nums">
+                      <td className="py-3 pr-4 font-mono font-bold text-[#78374F] whitespace-nowrap tabular-nums">
                         {row.hookMm}
                       </td>
-                      <td className="py-3 pr-4 font-medium text-[#1F2421]">{row.brazilianYarns}</td>
-                      <td className="py-3 pr-4 font-mono text-[#575D59] whitespace-nowrap tabular-nums">
+                      <td className="py-3 pr-4 font-medium text-[#352A30]">{row.brazilianYarns}</td>
+                      <td className="py-3 pr-4 font-mono text-[#786B72] whitespace-nowrap tabular-nums">
                         {row.texRange}
                       </td>
-                      <td className="py-3 text-[#575D59]">{row.recommendedPieces}</td>
+                      <td className="py-3 text-[#786B72]">{row.recommendedPieces}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -428,27 +428,27 @@ export const LearnView: React.FC<LearnViewProps> = ({ embedded = false }) => {
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-4">
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">{tr("Medidas padrão de peças prontas", "Medidas de referencia de piezas terminadas")}</h2>
+          <div className="bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-4">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#78374F]">{tr("Medidas padrão de peças prontas", "Medidas de referencia de piezas terminadas")}</h2>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E2DC] text-[#575D59]">
+                  <tr className="border-b border-[#EBDDE2] text-[#786B72]">
                     <th className="py-2.5 pr-4 font-semibold">{tr("Peça", "Pieza")}</th>
                     <th className="py-2.5 pr-4 font-semibold">{tr("Tamanho", "Tamaño")}</th>
                     <th className="py-2.5 pr-4 font-semibold">{tr("Medida média", "Medida promedio")}</th>
                     <th className="py-2.5 font-semibold">{tr("Observação", "Nota")}</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#EFECE6]">
+                <tbody className="divide-y divide-[#EBDDE2]">
                   {PIECE_MEASUREMENTS_TABLE.map((item) => (
                     <tr key={item.piece}>
-                      <td className="py-3 pr-4 font-bold text-[#1F2421]">{item.piece}</td>
-                      <td className="py-3 pr-4 text-[#1B5E4A] font-medium">{item.sizeLabel}</td>
-                      <td className="py-3 pr-4 font-mono font-semibold text-[#1F2421] whitespace-nowrap tabular-nums">
+                      <td className="py-3 pr-4 font-bold text-[#352A30]">{item.piece}</td>
+                      <td className="py-3 pr-4 text-[#78374F] font-medium">{item.sizeLabel}</td>
+                      <td className="py-3 pr-4 font-mono font-semibold text-[#352A30] whitespace-nowrap tabular-nums">
                         {item.dimensions}
                       </td>
-                      <td className="py-3 text-[#575D59]">{item.notes}</td>
+                      <td className="py-3 text-[#786B72]">{item.notes}</td>
                     </tr>
                   ))}
                 </tbody>
