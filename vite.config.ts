@@ -20,8 +20,8 @@ export default defineConfig(() => {
           short_name: 'Crochela',
           description:
             'Biblioteca de receitas de crochê em passo a passo com áudio, contador de carreiras, cronômetro, calculadoras e dicionário de pontos.',
-          theme_color: '#1B5E4A',
-          background_color: '#FAFAF8',
+          theme_color: '#AD526F',
+          background_color: '#FFF9F3',
           display: 'standalone',
           start_url: '/',
           scope: '/',

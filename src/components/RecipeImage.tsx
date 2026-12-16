@@ -23,12 +23,12 @@ export const RecipeImage: React.FC<RecipeImageProps> = ({
   if (hasError || !src) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-[#EFECE5] text-[#1B5E4A] p-4 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#EBDDE2] text-[#78374F] p-4 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
         <Scissors className="w-8 h-8 mb-2 opacity-70" aria-hidden="true" />
-        <span className="text-sm font-medium text-[#1F2421] line-clamp-2">{title}</span>
+        <span className="text-sm font-medium text-[#352A30] line-clamp-2">{title}</span>
       </div>
     );
   }

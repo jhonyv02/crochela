@@ -204,12 +204,12 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-      <div className="space-y-2 border-b border-[#E5E2DC] pb-5">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A]">
+      <div className="space-y-2 border-b border-[#EBDDE2] pb-5">
+        <p className="text-xs font-bold uppercase tracking-wide text-[#78374F]">
           {tr("Área profissional separada do hobby", "Área profesional separada de la práctica por afición")}
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">{tr("Meu Negócio", "Mi negocio")}</h1>
-        <p className="text-sm sm:text-base text-[#575D59]">
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#78374F]">{tr("Meu Negócio", "Mi negocio")}</h1>
+        <p className="text-sm sm:text-base text-[#786B72]">
           {tr("Calcule seu preço com margem real, gerencie encomendas, clientes, estoque de fios e lucro.", "Calcula tus precios con un margen real y administra tus pedidos, clientes, inventario de hilos y ganancias.")}
         </p>
       </div>
@@ -218,7 +218,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
       <div
         role="tablist"
         aria-label={tr("Ferramentas do meu negócio", "Herramientas de mi negocio")}
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 rounded-2xl bg-[#EFECE6]"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 rounded-2xl bg-[#EBDDE2]"
       >
         {SUB_TABS.map((tab) => {
           const Icon = tab.icon;
@@ -231,7 +231,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
               className={`min-h-[44px] px-2.5 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-                isActive ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59] hover:text-[#1F2421]'
+                isActive ? 'bg-white text-[#78374F] shadow-xs' : 'text-[#786B72] hover:text-[#352A30]'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -244,12 +244,12 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
       {/* 1. PREÇO DE VENDA E MARGEM REAL VS ACRÉSCIMO */}
       {activeTab === 'preco' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-7 space-y-5">
+          <div className="lg:col-span-7 bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-7 space-y-5">
             <div>
-              <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+              <h2 className="font-display text-2xl font-bold text-[#78374F]">
                 {tr("Calculadora de preço de venda", "Calculadora de precio de venta")}
               </h2>
-              <p className="mt-1 text-sm text-[#575D59]">
+              <p className="mt-1 text-sm text-[#786B72]">
                 {tr("Calcula o preço dividindo pela margem real sobre a venda e mostra a diferença para o acréscimo simples sobre o custo.", "Calcula el precio a partir del margen sobre la venta y compáralo con un recargo simple sobre el costo. Usa la misma moneda en todos los campos.")}
               </p>
             </div>
@@ -266,7 +266,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   step="0.5"
                   value={materialCost}
                   onChange={(e) => setMaterialCost(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono tabular-nums"
+                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono tabular-nums"
                 />
               </div>
               <div>
@@ -280,7 +280,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   step="0.5"
                   value={extraCosts}
                   onChange={(e) => setExtraCosts(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono tabular-nums"
+                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono tabular-nums"
                 />
               </div>
               <div>
@@ -294,7 +294,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   step="0.5"
                   value={hoursWorked}
                   onChange={(e) => setHoursWorked(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono tabular-nums"
+                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono tabular-nums"
                 />
               </div>
               <div>
@@ -308,7 +308,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   step="1"
                   value={hourlyRate}
                   onChange={(e) => setHourlyRate(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono tabular-nums"
+                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono tabular-nums"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -324,14 +324,14 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   onChange={(e) =>
                     setDesiredMarginPercent(Math.min(85, Math.max(0, Number(e.target.value) || 0)))
                   }
-                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono tabular-nums"
+                  className="w-full min-h-[46px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono tabular-nums"
                 />
               </div>
             </div>
 
             {/* Orçamento rápido para WhatsApp */}
-            <div className="pt-4 border-t border-[#EFECE6] space-y-3">
-              <h3 className="text-base font-bold text-[#1F2421]">
+            <div className="pt-4 border-t border-[#EBDDE2] space-y-3">
+              <h3 className="text-base font-bold text-[#78374F]">
                 {tr("Enviar orçamento pelo WhatsApp", "Enviar cotización por WhatsApp")}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -344,7 +344,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                     type="text"
                     value={quotePieceName}
                     onChange={(e) => setQuotePieceName(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                   />
                 </div>
                 <div>
@@ -357,7 +357,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                     value={quoteClientName}
                     onChange={(e) => setQuoteClientName(e.target.value)}
                     placeholder={tr("Ex: Dona Lúcia", "Ej.: Lucía")}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                   />
                 </div>
                 <div>
@@ -370,7 +370,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                     value={quoteClientPhone}
                     onChange={(e) => setQuoteClientPhone(e.target.value)}
                     placeholder={tr("(11) 99999-9999", "+52 55 1234 5678")}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                   />
                 </div>
                 <div>
@@ -383,7 +383,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                     value={quoteDeliveryDate}
                     onChange={(e) => setQuoteDeliveryDate(e.target.value)}
                     placeholder={tr("Ex: 7 dias úteis", "Ej.: 7 días hábiles")}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                   />
                 </div>
               </div>
@@ -393,7 +393,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   href={mainQuote.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] inline-flex items-center gap-2"
+                  className="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] inline-flex items-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
                   <span>{tr("Abrir orçamento no WhatsApp", "Abrir cotización en WhatsApp")}</span>
@@ -401,11 +401,11 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 <button
                   type="button"
                   onClick={() => void handleCopyText('main-quote', mainQuote.message)}
-                  className="min-h-[46px] px-4 py-2.5 rounded-xl border border-[#D8D4CC] bg-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                  className="min-h-[46px] px-4 py-2.5 rounded-xl border border-[#EBDDE2] bg-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
                   {copiedKey === 'main-quote' ? (
                     <>
-                      <Check className="w-4 h-4 text-[#1B5E4A]" aria-hidden="true" />
+                      <Check className="w-4 h-4 text-[#78374F]" aria-hidden="true" />
                       <span>Texto copiado</span>
                     </>
                   ) : (
@@ -419,65 +419,65 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-7 space-y-5">
+          <div className="lg:col-span-5 bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-7 space-y-5">
             <div>
-              <span className="text-sm font-semibold text-[#1B5E4A]">
+              <span className="text-sm font-semibold text-[#78374F]">
                 {tr("Preço sugerido de venda", "Precio de venta sugerido (moneda local)")}
               </span>
               <p
                 data-testid="biz-suggested-price"
-                className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#1F2421] tabular-nums"
+                className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#352A30] tabular-nums"
               >
                 {formatCalculatorAmount(pricing.suggestedPrice)}
               </p>
             </div>
 
-            <dl className="space-y-3 pt-4 border-t border-[#EFECE6] text-sm">
+            <dl className="space-y-3 pt-4 border-t border-[#EBDDE2] text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">{tr("Custo total (material + extras + mão de obra)", "Costo total (materiales + extras + mano de obra)")}</dt>
+                <dt className="text-[#786B72]">{tr("Custo total (material + extras + mão de obra)", "Costo total (materiales + extras + mano de obra)")}</dt>
                 <dd
                   data-testid="biz-total-cost"
-                  className="font-mono font-semibold text-[#1F2421] tabular-nums"
+                  className="font-mono font-semibold text-[#352A30] tabular-nums"
                 >
                   {formatCalculatorAmount(pricing.totalCost)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#1B5E4A] font-semibold">{tr("Lucro estimado", "Ganancia estimada")}</dt>
+                <dt className="text-[#78374F] font-semibold">{tr("Lucro estimado", "Ganancia estimada")}</dt>
                 <dd
                   data-testid="biz-estimated-profit"
-                  className="font-mono font-bold text-[#1B5E4A] tabular-nums"
+                  className="font-mono font-bold text-[#78374F] tabular-nums"
                 >
                   {formatCalculatorAmount(pricing.estimatedProfit)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">{tr("Margem de lucro real (sobre a venda)", "Margen de ganancia real (sobre la venta)")}</dt>
+                <dt className="text-[#786B72]">{tr("Margem de lucro real (sobre a venda)", "Margen de ganancia real (sobre la venta)")}</dt>
                 <dd
                   data-testid="biz-real-margin"
-                  className="font-mono font-bold text-[#1B5E4A] tabular-nums"
+                  className="font-mono font-bold text-[#78374F] tabular-nums"
                 >
                   {pricing.realMarginPercent.toFixed(2)}%
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">{tr("Acréscimo equivalente sobre o custo (Markup)", "Recargo equivalente sobre el costo (markup)")}</dt>
+                <dt className="text-[#786B72]">{tr("Acréscimo equivalente sobre o custo (Markup)", "Recargo equivalente sobre el costo (markup)")}</dt>
                 <dd
                   data-testid="biz-markup-percent"
-                  className="font-mono font-semibold text-[#1F2421] tabular-nums"
+                  className="font-mono font-semibold text-[#352A30] tabular-nums"
                 >
                   {pricing.markupPercent.toFixed(2)}%
                 </dd>
               </div>
             </dl>
 
-            <div className="rounded-2xl bg-[#FAFAF8] border border-[#EFECE6] p-4 text-xs text-[#575D59] leading-relaxed space-y-1">
-              <p className="font-bold text-[#1F2421]">
+            <div className="rounded-2xl bg-[#FFF9F3] border border-[#EBDDE2] p-4 text-xs text-[#786B72] leading-relaxed space-y-1">
+              <p className="font-bold text-[#352A30]">
                 {tr("Margem real vs. Acréscimo sobre o custo", "Margen real frente al recargo sobre el costo")}
               </p>
               <p>
                 {tr(`Se você apenas somasse ${desiredMarginPercent}% ao custo, cobraria`, `Si solo sumaras un ${desiredMarginPercent}% al costo, cobrarías`)}{' '}
-                <strong className="font-mono text-[#1F2421]">
+                <strong className="font-mono text-[#352A30]">
                   {formatCalculatorAmount(pricing.markupComparisonPrice)}
                 </strong>{' '}
                 {tr(`(ganho menor que ${desiredMarginPercent}% sobre o valor vendido). Usando a margem real`, `(una ganancia menor al ${desiredMarginPercent}% del precio de venta). Con el margen real`)}{' '}
@@ -518,9 +518,9 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               setOrderDueDate('');
               setOrderNotes('');
             }}
-            className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-3.5"
+            className="lg:col-span-5 bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-3.5"
           >
-            <h2 className="font-display text-xl font-bold text-[#1F2421]">Nova encomenda</h2>
+            <h2 className="font-display text-xl font-bold text-[#78374F]">Nova encomenda</h2>
             <div>
               <label htmlFor="ord-piece" className="block text-xs font-semibold mb-1">
                 Peça encomendada *
@@ -532,7 +532,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 value={orderPiece}
                 onChange={(e) => setOrderPiece(e.target.value)}
                 placeholder="Ex: Jogo de banheiro 3 peças"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -546,7 +546,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   value={orderClient}
                   onChange={(e) => setOrderClient(e.target.value)}
                   placeholder="Nome"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
               <div>
@@ -559,7 +559,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   value={orderPhone}
                   onChange={(e) => setOrderPhone(e.target.value)}
                   placeholder="(11) 9..."
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
             </div>
@@ -575,7 +575,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   step="0.5"
                   value={orderAmount}
                   onChange={(e) => setOrderAmount(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                 />
               </div>
               <div>
@@ -589,7 +589,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   step="0.5"
                   value={orderMaterialCost}
                   onChange={(e) => setOrderMaterialCost(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                 />
               </div>
               <div>
@@ -603,7 +603,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   step="0.5"
                   value={orderHours}
                   onChange={(e) => setOrderHours(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                 />
               </div>
             </div>
@@ -617,7 +617,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   type="date"
                   value={orderDueDate}
                   onChange={(e) => setOrderDueDate(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
               <div>
@@ -628,7 +628,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   id="ord-status"
                   value={orderStatus}
                   onChange={(e) => setOrderStatus(e.target.value as BusinessOrderStatus)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 >
                   <option value="orcamento">Orçamento</option>
                   <option value="em_producao">Em produção</option>
@@ -647,12 +647,12 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 value={orderNotes}
                 onChange={(e) => setOrderNotes(e.target.value)}
                 placeholder="Ex: Barbante verde musgo"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
             <button
               type="submit"
-              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
               <span>Registrar encomenda</span>
@@ -661,7 +661,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
 
           <div className="lg:col-span-7 space-y-3">
             {business.orders.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 text-center text-sm text-[#575D59]">
+              <div className="bg-white rounded-3xl border border-[#EBDDE2] p-8 text-center text-sm text-[#786B72]">
                 Nenhuma encomenda registrada ainda. Use o formulário ao lado para anotar prazos e
                 valores.
               </div>
@@ -678,28 +678,28 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 return (
                   <article
                     key={ord.id}
-                    className="bg-white rounded-2xl border border-[#E5E2DC] p-4 sm:p-5 space-y-3"
+                    className="bg-white rounded-2xl border border-[#EBDDE2] p-4 sm:p-5 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-xs font-medium text-[#575D59]">
+                        <p className="text-xs font-medium text-[#786B72]">
                           {ord.clientName}
                           {ord.dueDate ? ` · Prazo ${ord.dueDate}` : ''}
                         </p>
-                        <h3 className="font-display text-lg font-bold text-[#1F2421]">
+                        <h3 className="font-display text-lg font-bold text-[#78374F]">
                           {ord.pieceName}
                         </h3>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="font-mono text-lg font-bold text-[#1B5E4A] tabular-nums">
+                        <span className="font-mono text-lg font-bold text-[#78374F] tabular-nums">
                           {formatBRL(ord.amount)}
                         </span>
                       </div>
                     </div>
 
-                    {ord.notes && <p className="text-xs text-[#575D59]">{ord.notes}</p>}
+                    {ord.notes && <p className="text-xs text-[#786B72]">{ord.notes}</p>}
 
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EFECE6]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EBDDE2]">
                       <select
                         aria-label={`Situação de ${ord.pieceName}`}
                         value={ord.status}
@@ -712,7 +712,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                             ),
                           }));
                         }}
-                        className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-xs font-semibold"
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-xs font-semibold"
                       >
                         {Object.entries(ORDER_STATUS_LABELS).map(([k, lbl]) => (
                           <option key={k} value={k}>
@@ -726,7 +726,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                           href={quote.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F0F7F4] text-[#1B5E4A] text-xs font-bold inline-flex items-center gap-1.5"
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7E4E9] text-[#78374F] text-xs font-bold inline-flex items-center gap-1.5"
                         >
                           <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>WhatsApp</span>
@@ -770,9 +770,9 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               setClientPhone('');
               setClientNotes('');
             }}
-            className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-3.5"
+            className="lg:col-span-5 bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-3.5"
           >
-            <h2 className="font-display text-xl font-bold text-[#1F2421]">Cadastrar cliente</h2>
+            <h2 className="font-display text-xl font-bold text-[#78374F]">Cadastrar cliente</h2>
             <div>
               <label htmlFor="cli-name" className="block text-xs font-semibold mb-1">
                 Nome da cliente *
@@ -784,7 +784,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder="Ex: Dona Carmem"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
             <div>
@@ -797,7 +797,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 value={clientPhone}
                 onChange={(e) => setClientPhone(e.target.value)}
                 placeholder="(11) 99999-9999"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
             <div>
@@ -810,12 +810,12 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 value={clientNotes}
                 onChange={(e) => setClientNotes(e.target.value)}
                 placeholder="Ex: Gosta de tons neutros e entrega aos sábados"
-                className="w-full px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
             <button
               type="submit"
-              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] cursor-pointer"
+              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] cursor-pointer"
             >
               Salvar cliente
             </button>
@@ -823,19 +823,19 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
 
           <div className="lg:col-span-7 space-y-3">
             {business.clients.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 text-center text-sm text-[#575D59]">
+              <div className="bg-white rounded-3xl border border-[#EBDDE2] p-8 text-center text-sm text-[#786B72]">
                 Nenhum cliente cadastrado ainda.
               </div>
             ) : (
               business.clients.map((cli) => (
                 <article
                   key={cli.id}
-                  className="bg-white rounded-2xl border border-[#E5E2DC] p-4 sm:p-5 flex items-start justify-between gap-3"
+                  className="bg-white rounded-2xl border border-[#EBDDE2] p-4 sm:p-5 flex items-start justify-between gap-3"
                 >
                   <div className="space-y-1">
-                    <h3 className="font-display text-lg font-bold text-[#1F2421]">{cli.name}</h3>
-                    {cli.phone && <p className="text-xs font-mono text-[#1B5E4A]">{cli.phone}</p>}
-                    {cli.notes && <p className="text-sm text-[#575D59]">{cli.notes}</p>}
+                    <h3 className="font-display text-lg font-bold text-[#78374F]">{cli.name}</h3>
+                    {cli.phone && <p className="text-xs font-mono text-[#78374F]">{cli.phone}</p>}
+                    {cli.notes && <p className="text-sm text-[#786B72]">{cli.notes}</p>}
                   </div>
                   <button
                     type="button"
@@ -875,9 +875,9 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               setYarnColor('');
               setYarnTex('');
             }}
-            className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-3.5"
+            className="lg:col-span-5 bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-3.5"
           >
-            <h2 className="font-display text-xl font-bold text-[#1F2421]">Adicionar fio ao estoque</h2>
+            <h2 className="font-display text-xl font-bold text-[#78374F]">Adicionar fio ao estoque</h2>
             <div>
               <label htmlFor="yarn-brand" className="block text-xs font-semibold mb-1">
                 Marca / Tipo *
@@ -889,7 +889,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 value={yarnBrand}
                 onChange={(e) => setYarnBrand(e.target.value)}
                 placeholder="Ex: Barbante EuroRoma nº 6"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -903,7 +903,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   value={yarnColor}
                   onChange={(e) => setYarnColor(e.target.value)}
                   placeholder="Ex: Cru 100"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
               <div>
@@ -916,7 +916,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   value={yarnTex}
                   onChange={(e) => setYarnTex(e.target.value)}
                   placeholder="Ex: 885 TEX"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
             </div>
@@ -931,7 +931,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   min={0}
                   value={yarnQty}
                   onChange={(e) => setYarnQty(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                 />
               </div>
               <div>
@@ -944,7 +944,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   min={10}
                   value={yarnGrams}
                   onChange={(e) => setYarnGrams(Math.max(10, Number(e.target.value) || 10))}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                 />
               </div>
               <div>
@@ -957,13 +957,13 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   min={0}
                   value={yarnMinAlert}
                   onChange={(e) => setYarnMinAlert(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                 />
               </div>
             </div>
             <button
               type="submit"
-              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] cursor-pointer"
+              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] cursor-pointer"
             >
               Adicionar ao estoque
             </button>
@@ -971,7 +971,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
 
           <div className="lg:col-span-7 space-y-3">
             {business.yarnStock.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 text-center text-sm text-[#575D59]">
+              <div className="bg-white rounded-3xl border border-[#EBDDE2] p-8 text-center text-sm text-[#786B72]">
                 Seu estoque de fios está vazio. Cadastre seus cones e novelos para evitar comprar cor
                 repetida ou faltar no meio da encomenda.
               </div>
@@ -981,16 +981,16 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 return (
                   <article
                     key={yarn.id}
-                    className="bg-white rounded-2xl border border-[#E5E2DC] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+                    className="bg-white rounded-2xl border border-[#EBDDE2] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className="space-y-1">
-                      <p className="text-xs text-[#575D59]">
+                      <p className="text-xs text-[#786B72]">
                         {yarn.color || 'Cor padrão'}
                         {yarn.texOrWeight ? ` · ${yarn.texOrWeight}` : ''}
                         {' · '}
                         {yarn.gramsPerSkein}g/un
                       </p>
-                      <h3 className="font-display text-lg font-bold text-[#1F2421]">{yarn.brand}</h3>
+                      <h3 className="font-display text-lg font-bold text-[#78374F]">{yarn.brand}</h3>
                       {isLow && (
                         <p className="text-xs font-bold text-[#9A5B13] inline-flex items-center gap-1">
                           <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1012,7 +1012,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                             ),
                           }))
                         }
-                        className="min-h-[40px] min-w-[40px] rounded-xl border border-[#D8D4CC] font-bold cursor-pointer"
+                        className="min-h-[40px] min-w-[40px] rounded-xl border border-[#EBDDE2] font-bold cursor-pointer"
                         aria-label={`Diminuir quantidade de ${yarn.brand}`}
                       >
                         -
@@ -1030,7 +1030,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                             ),
                           }))
                         }
-                        className="min-h-[40px] min-w-[40px] rounded-xl border border-[#D8D4CC] font-bold cursor-pointer"
+                        className="min-h-[40px] min-w-[40px] rounded-xl border border-[#EBDDE2] font-bold cursor-pointer"
                         aria-label={`Aumentar quantidade de ${yarn.brand}`}
                       >
                         +
@@ -1058,25 +1058,25 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
       {activeTab === 'despesas' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-white rounded-2xl border border-[#E5E2DC] p-5">
-              <span className="text-xs font-semibold text-[#575D59]">
+            <div className="bg-white rounded-2xl border border-[#EBDDE2] p-5">
+              <span className="text-xs font-semibold text-[#786B72]">
                 Vendas concluídas (Prontas / Entregues)
               </span>
-              <p className="mt-1 font-mono text-2xl font-bold text-[#1F2421] tabular-nums">
+              <p className="mt-1 font-mono text-2xl font-bold text-[#352A30] tabular-nums">
                 {formatBRL(totalRevenue)}
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-[#E5E2DC] p-5">
-              <span className="text-xs font-semibold text-[#575D59]">
+            <div className="bg-white rounded-2xl border border-[#EBDDE2] p-5">
+              <span className="text-xs font-semibold text-[#786B72]">
                 Despesas + custos de fio
               </span>
               <p className="mt-1 font-mono text-2xl font-bold text-[#991B1B] tabular-nums">
                 {formatBRL(totalExpenses + totalOrderMaterials)}
               </p>
             </div>
-            <div className="bg-white rounded-2xl border border-[#1B5E4A]/40 p-5">
-              <span className="text-xs font-semibold text-[#1B5E4A]">Lucro líquido apurado</span>
-              <p className="mt-1 font-mono text-2xl font-bold text-[#1B5E4A] tabular-nums">
+            <div className="bg-white rounded-2xl border border-[#AD526F]/40 p-5">
+              <span className="text-xs font-semibold text-[#78374F]">Lucro líquido apurado</span>
+              <p className="mt-1 font-mono text-2xl font-bold text-[#78374F] tabular-nums">
                 {formatBRL(netBusinessProfit)}
               </p>
             </div>
@@ -1098,9 +1098,9 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 setExpenseDesc('');
                 setExpenseAmount('');
               }}
-              className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-3.5"
+              className="lg:col-span-5 bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-3.5"
             >
-              <h2 className="font-display text-xl font-bold text-[#1F2421]">Registrar despesa</h2>
+              <h2 className="font-display text-xl font-bold text-[#78374F]">Registrar despesa</h2>
               <div>
                 <label htmlFor="exp-desc" className="block text-xs font-semibold mb-1">
                   Descrição *
@@ -1112,7 +1112,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   value={expenseDesc}
                   onChange={(e) => setExpenseDesc(e.target.value)}
                   placeholder="Ex: Sacolas craft e etiquetas"
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2.5">
@@ -1124,7 +1124,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                     id="exp-cat"
                     value={expenseCategory}
                     onChange={(e) => setExpenseCategory(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                   >
                     <option value="Fios e materiais">Fios e materiais</option>
                     <option value="Embalagens">Embalagens</option>
@@ -1145,7 +1145,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                     required
                     value={expenseAmount}
                     onChange={(e) => setExpenseAmount(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                   />
                 </div>
               </div>
@@ -1158,12 +1158,12 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   type="date"
                   value={expenseDate}
                   onChange={(e) => setExpenseDate(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
               <button
                 type="submit"
-                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] cursor-pointer"
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] cursor-pointer"
               >
                 Salvar despesa
               </button>
@@ -1171,21 +1171,21 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
 
             <div className="lg:col-span-7 space-y-3">
               {business.expenses.length === 0 ? (
-                <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 text-center text-sm text-[#575D59]">
+                <div className="bg-white rounded-3xl border border-[#EBDDE2] p-8 text-center text-sm text-[#786B72]">
                   Nenhuma despesa anotada ainda.
                 </div>
               ) : (
                 business.expenses.map((exp) => (
                   <article
                     key={exp.id}
-                    className="bg-white rounded-2xl border border-[#E5E2DC] p-4 flex items-center justify-between gap-3"
+                    className="bg-white rounded-2xl border border-[#EBDDE2] p-4 flex items-center justify-between gap-3"
                   >
                     <div>
-                      <p className="text-xs text-[#575D59]">
+                      <p className="text-xs text-[#786B72]">
                         {exp.category}
                         {exp.date ? ` · ${exp.date}` : ''}
                       </p>
-                      <h3 className="font-bold text-sm sm:text-base text-[#1F2421]">
+                      <h3 className="font-bold text-sm sm:text-base text-[#78374F]">
                         {exp.description}
                       </h3>
                     </div>
@@ -1232,9 +1232,9 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               setCatPrice('');
               setCatHours('');
             }}
-            className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-3.5"
+            className="lg:col-span-5 bg-white rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-3.5"
           >
-            <h2 className="font-display text-xl font-bold text-[#1F2421]">
+            <h2 className="font-display text-xl font-bold text-[#78374F]">
               Adicionar ao meu catálogo
             </h2>
             <div>
@@ -1248,7 +1248,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 value={catName}
                 onChange={(e) => setCatName(e.target.value)}
                 placeholder="Ex: Sousplat Ponto Pipoca (unidade)"
-                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
@@ -1264,7 +1264,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   required
                   value={catPrice}
                   onChange={(e) => setCatPrice(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                 />
               </div>
               <div>
@@ -1278,7 +1278,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   step="0.5"
                   value={catHours}
                   onChange={(e) => setCatHours(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm"
                 />
               </div>
             </div>
@@ -1292,12 +1292,12 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 value={catDesc}
                 onChange={(e) => setCatDesc(e.target.value)}
                 placeholder="Ex: 38 cm em fio 100% algodão, várias cores"
-                className="w-full px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
             <button
               type="submit"
-              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] cursor-pointer"
+              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] cursor-pointer"
             >
               Salvar no catálogo
             </button>
@@ -1305,7 +1305,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
 
           <div className="lg:col-span-7 space-y-3">
             {business.catalog.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 text-center text-sm text-[#575D59]">
+              <div className="bg-white rounded-3xl border border-[#EBDDE2] p-8 text-center text-sm text-[#786B72]">
                 Seu catálogo de vendas ainda está vazio. Cadastre as peças que você mais vende para
                 enviar orçamento em 1 toque.
               </div>
@@ -1319,12 +1319,12 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 return (
                   <article
                     key={item.id}
-                    className="bg-white rounded-2xl border border-[#E5E2DC] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+                    className="bg-white rounded-2xl border border-[#EBDDE2] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className="space-y-1 min-w-0">
-                      <h3 className="font-display text-lg font-bold text-[#1F2421]">{item.name}</h3>
-                      {item.description && <p className="text-xs text-[#575D59]">{item.description}</p>}
-                      <p className="text-xs font-mono text-[#1B5E4A] font-bold tabular-nums">
+                      <h3 className="font-display text-lg font-bold text-[#78374F]">{item.name}</h3>
+                      {item.description && <p className="text-xs text-[#786B72]">{item.description}</p>}
+                      <p className="text-xs font-mono text-[#78374F] font-bold tabular-nums">
                         {formatBRL(item.basePrice)}
                         {item.estimatedHours > 0 ? ` · ~${item.estimatedHours}h` : ''}
                       </p>
@@ -1334,7 +1334,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                         href={quote.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F0F7F4] text-[#1B5E4A] text-xs font-bold inline-flex items-center gap-1.5"
+                        className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7E4E9] text-[#78374F] text-xs font-bold inline-flex items-center gap-1.5"
                       >
                         <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Enviar valor</span>
@@ -1366,16 +1366,16 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
           aria-label="Confirmar exclusão"
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="bg-white w-full max-w-sm rounded-3xl border border-[#E5E2DC] p-6 space-y-4 shadow-xl">
-            <h2 className="font-display text-xl font-bold text-[#1F2421]">Confirmar exclusão?</h2>
-            <p className="text-sm text-[#575D59]">
-              Deseja remover <strong className="text-[#1F2421]">{confirmDelete.label}</strong>?
+          <div className="bg-white w-full max-w-sm rounded-3xl border border-[#EBDDE2] p-6 space-y-4 shadow-xl">
+            <h2 className="font-display text-xl font-bold text-[#78374F]">Confirmar exclusão?</h2>
+            <p className="text-sm text-[#786B72]">
+              Deseja remover <strong className="text-[#352A30]">{confirmDelete.label}</strong>?
             </p>
             <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmDelete(null)}
-                className="flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-[#D8D4CC] text-sm font-semibold cursor-pointer"
+                className="flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-[#EBDDE2] text-sm font-semibold cursor-pointer"
               >
                 Cancelar
               </button>

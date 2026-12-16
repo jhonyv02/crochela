@@ -37,15 +37,15 @@ function InternationalCheckout({onNavigate,onOpenPrivacy}:Pick<CheckoutViewProps
     }).catch(()=>{}).finally(()=>{clearTimeout(timer);if(active)setLoading(false);});
     return ()=>{active=false;clearTimeout(timer);controller.abort();};
   },[retry]);
-  return <main className="min-h-screen bg-[#F7F7F5] p-5"><section className="mx-auto max-w-lg rounded-3xl border bg-white p-6 space-y-5 text-center">
+  return <main className="min-h-screen bg-[#FFF9F3] p-5"><section className="mx-auto max-w-lg rounded-3xl border bg-white p-6 space-y-5 text-center">
     <button type="button" onClick={()=>onNavigate('/')} className="underline text-sm">{tr("Voltar","Volver")}</button>
-    <h1 className="font-display text-3xl font-bold text-[#1B5E4A]">Crochela</h1>
+    <h1 className="font-display text-3xl font-bold text-[#78374F]">Crochela</h1>
     <h2 className="text-xl font-bold">{tr("Acesso completo","Acceso completo")}</h2>
     <PaymentCountryLinks/>
     <p className="text-3xl font-bold">{INTERNATIONAL_PRICE_LABEL}</p>
     <p>{tr("Pagamento único, sem mensalidades. Consulte o preço e os meios de pagamento na Cakto.","Pago único, sin mensualidades. Consulta el precio y los medios de pago disponibles en Cakto.")}</p>
-    <p className="text-sm text-[#575D59]">{tr("A tradução das receitas, do áudio e do aplicativo ainda está em andamento.","La traducción de los patrones, el audio y la aplicación todavía está en curso.")}</p>
-    {loading?<p role="status">{tr("Carregando pagamento seguro…","Cargando el pago seguro…")}</p>:url?<a href={url} className="block rounded-xl bg-[#1B5E4A] p-4 font-bold text-white">{tr("Continuar para pagamento na Cakto","Continuar al pago en Cakto")}</a>:<p role="status">{tr("O pagamento internacional ainda está indisponível.","El pago internacional aún no está disponible.")}</p>}
+    <p className="text-sm text-[#786B72]">{tr("A tradução das receitas, do áudio e do aplicativo ainda está em andamento.","La traducción de los patrones, el audio y la aplicación todavía está en curso.")}</p>
+    {loading?<p role="status">{tr("Carregando pagamento seguro…","Cargando el pago seguro…")}</p>:url?<a href={url} className="block rounded-xl bg-[#AD526F] p-4 font-bold text-white">{tr("Continuar para pagamento na Cakto","Continuar al pago en Cakto")}</a>:<p role="status">{tr("O pagamento internacional ainda está indisponível.","El pago internacional aún no está disponible.")}</p>}
     {!loading&&!url&&<button type="button" onClick={()=>setRetry(n=>n+1)} className="underline font-semibold">{tr('Tentar novamente','Intentar de nuevo')}</button>}
     <p className="text-sm">{tr("Após pagar, use o e-mail da compra e o código do pedido para recuperar seu acesso.","Después de pagar, usa el correo de compra y el código del pedido para recuperar tu acceso.")}</p>
     <button type="button" onClick={()=>onNavigate('/app')} className="block w-full underline font-semibold">{tr("Já comprei. Acessar minha conta","Ya compré. Acceder a mi cuenta")}</button>
@@ -60,12 +60,12 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPriv
  useEffect(()=>{if(plan&&paymentMarket==='br')void loadConfig();},[loadConfig,plan]);
   if(paymentMarket==='international')return <InternationalCheckout onNavigate={onNavigate} onOpenPrivacy={onOpenPrivacy}/>;
   return (
-    <div className="min-h-screen bg-[#F7F7F5] text-[#1F2421]">
-      <header className="bg-white border-b border-[#E5E2DC]">
+    <div className="min-h-screen bg-[#FFF9F3] text-[#352A30]">
+      <header className="bg-white border-b border-[#EBDDE2]">
         <div className="max-w-[740px] mx-auto px-4 sm:px-6 min-h-14 flex items-center justify-between gap-3">
-          <button type="button" onClick={()=>onNavigate('/')} className="min-h-11 inline-flex items-center gap-1.5 text-sm font-medium text-[#575D59] hover:text-[#1B5E4A]"><ArrowLeft className="w-4 h-4" aria-hidden="true"/> {tr("Voltar", "Volver")}</button>
-          <span className="font-display text-lg font-bold text-[#1B5E4A]">Crochela</span>
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1B5E4A]"><Lock className="w-3.5 h-3.5" aria-hidden="true"/> Compra segura</span>
+          <button type="button" onClick={()=>onNavigate('/')} className="min-h-11 inline-flex items-center gap-1.5 text-sm font-medium text-[#786B72] hover:text-[#78374F]"><ArrowLeft className="w-4 h-4" aria-hidden="true"/> {tr("Voltar", "Volver")}</button>
+          <span className="font-display text-lg font-bold text-[#78374F]">Crochela</span>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#78374F]"><Lock className="w-3.5 h-3.5" aria-hidden="true"/> Compra segura</span>
         </div>
       </header>
       <main className="max-w-[700px] mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-5">
@@ -79,13 +79,13 @@ export const CheckoutView: React.FC<CheckoutViewProps> = ({onNavigate,onOpenPriv
             {icon:ShieldCheck,title:tr("Pagamento protegido", "Pago protegido"),body:tr("A liberação depende da confirmação do pagamento.", "El acceso depende de la confirmación del pago.")},
             {icon:Smartphone,title:tr("Acesso digital", "Acceso digital"),body:tr("Use no navegador do celular, tablet ou computador.", "Úsalo en el navegador del celular, tableta o computadora.")},
             {icon:Check,title:tr("Pagamento único", "Pago único"),body:tr("Sem mensalidade e sem renovação automática.", "Sin mensualidad ni renovación automática.")},
-          ].map(({icon:Icon,title,body})=><article key={title} className="rounded-xl border border-[#DDE5DD] bg-white p-4 flex items-start gap-3"><Icon className="w-6 h-6 shrink-0 text-[#1B5E4A]" aria-hidden="true"/><div><h2 className="font-semibold text-sm">{title}</h2><p className="text-xs text-[#575D59] leading-relaxed mt-1">{body}</p></div></article>)}
+          ].map(({icon:Icon,title,body})=><article key={title} className="rounded-xl border border-[#EBDDE2] bg-white p-4 flex items-start gap-3"><Icon className="w-6 h-6 shrink-0 text-[#78374F]" aria-hidden="true"/><div><h2 className="font-semibold text-sm">{title}</h2><p className="text-xs text-[#786B72] leading-relaxed mt-1">{body}</p></div></article>)}
         </section>
-        <div className="text-center text-sm text-[#575D59]">
-          <button type="button" onClick={()=>onNavigate('/app')} className="min-h-11 text-[#1B5E4A] font-semibold underline underline-offset-2">{tr("Já comprei. Acessar minha conta", "Ya compré. Acceder a mi cuenta")}</button>
+        <div className="text-center text-sm text-[#786B72]">
+          <button type="button" onClick={()=>onNavigate('/app')} className="min-h-11 text-[#78374F] font-semibold underline underline-offset-2">{tr("Já comprei. Acessar minha conta", "Ya compré. Acceder a mi cuenta")}</button>
         </div>
       </main>
-      <footer className="bg-[#1F2421] text-white px-4 py-6 text-center">
+      <footer className="bg-[#352A30] text-white px-4 py-6 text-center">
         <p className="font-bold">Crochela</p>
         <p className="mt-2 text-xs text-white/80">{tr("Produto digital · Pagamento processado pelo Mercado Pago", "Producto digital · Pago procesado por Mercado Pago")}</p>
         <p className="mt-2 text-xs text-white/80">{tr("Confira o e-mail informado antes de concluir seu pedido.", "Revisa el correo electrónico antes de finalizar tu pedido.")}</p>

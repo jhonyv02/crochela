@@ -148,12 +148,12 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
 
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E5E2DC] pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EBDDE2] pb-5">
         <div>
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#78374F]">
             {tr("Minhas peças", "Mis piezas")}
           </h1>
-          <p className="mt-1 text-sm sm:text-base text-[#575D59]">
+          <p className="mt-1 text-sm sm:text-base text-[#786B72]">
             {tr("Acompanhe seus projetos próprios com foto, fio, cor, tempo e anotações.", "Organiza tus proyectos con fotos, hilo, color, tiempo y notas.")}
           </p>
         </div>
@@ -161,7 +161,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
         <button
           type="button"
           onClick={openCreateForm}
-          className="min-h-[48px] px-5 py-3 rounded-2xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+          className="min-h-[48px] px-5 py-3 rounded-2xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" aria-hidden="true" />
           <span>{tr("Criar nova peça", "Crear una pieza")}</span>
@@ -172,7 +172,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
       <div
         role="tablist"
         aria-label={tr("Filtrar minhas peças", "Filtrar mis piezas")}
-        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[#EFECE6]"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-[#EBDDE2]"
       >
         {TABS.map((tab) => {
           const count =
@@ -187,7 +187,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
               aria-selected={activeTab === tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={`min-h-[44px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer ${
-                activeTab === tab.id ? 'bg-white text-[#1B5E4A] shadow-xs' : 'text-[#575D59]'
+                activeTab === tab.id ? 'bg-white text-[#78374F] shadow-xs' : 'text-[#786B72]'
               }`}
             >
               <span>{tab.label}</span>
@@ -200,18 +200,18 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
       {/* Aba Favoritas exibe receitas salvas */}
       {activeTab === 'favoritas' ? (
         favoriteRecipes.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-[#E5E2DC] p-8 text-center max-w-xl mx-auto space-y-4">
-            <Heart className="w-8 h-8 text-[#1B5E4A] mx-auto" aria-hidden="true" />
-            <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+          <div className="bg-white rounded-3xl border border-[#EBDDE2] p-8 text-center max-w-xl mx-auto space-y-4">
+            <Heart className="w-8 h-8 text-[#78374F] mx-auto" aria-hidden="true" />
+            <h2 className="font-display text-2xl font-bold text-[#78374F]">
               {tr("Nenhuma receita favoritada ainda", "Todavía no tienes patrones favoritos")}
             </h2>
-            <p className="text-sm sm:text-base text-[#575D59]">
+            <p className="text-sm sm:text-base text-[#786B72]">
               {tr("Toque no coração em qualquer receita da biblioteca para salvá-la aqui.", "Toca el corazón en cualquier patrón de la biblioteca para guardarlo aquí.")}
             </p>
             <button
               type="button"
               onClick={onGoToRecipes}
-              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] cursor-pointer"
+              className="min-h-[48px] px-6 py-3 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] cursor-pointer"
             >
               {tr("Ver receitas", "Ver patrones")}
             </button>
@@ -235,22 +235,22 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
       ) : visibleProjects.length === 0 ? (
         <div
           data-testid="my-projects-empty"
-          className="bg-white rounded-3xl border border-[#E5E2DC] p-8 sm:p-10 text-center max-w-xl mx-auto space-y-4"
+          className="bg-white rounded-3xl border border-[#EBDDE2] p-8 sm:p-10 text-center max-w-xl mx-auto space-y-4"
         >
-          <h2 className="font-display text-2xl font-bold text-[#1F2421]">
+          <h2 className="font-display text-2xl font-bold text-[#78374F]">
             {activeTab === 'em_andamento'
               ? tr("Você ainda não criou peças personalizadas", "Todavía no has creado ninguna pieza")
               : activeTab === 'concluida'
                 ? tr("Nenhuma peça marcada como concluída", "No tienes piezas marcadas como terminadas")
                 : tr("Nenhuma peça pausada", "No tienes piezas en pausa")}
           </h2>
-          <p className="text-sm sm:text-base text-[#575D59]">
+          <p className="text-sm sm:text-base text-[#786B72]">
             {tr("Cadastre suas peças próprias com foto, nome do fio, cor, anotações e contador de carreiras — nada de projetos fictícios ocupando espaço.", "Registra tus piezas con foto, nombre del hilo, color, notas y contador de vueltas, sin proyectos ficticios.")}
           </p>
           <button
             type="button"
             onClick={openCreateForm}
-            className="min-h-[48px] px-6 py-3 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] cursor-pointer"
+            className="min-h-[48px] px-6 py-3 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] cursor-pointer"
           >
             {tr("Criar minha primeira peça", "Crear mi primera pieza")}
           </button>
@@ -265,10 +265,10 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
             return (
               <article
                 key={project.id}
-                className="bg-white rounded-3xl border border-[#E5E2DC] overflow-hidden flex flex-col justify-between"
+                className="bg-white rounded-3xl border border-[#EBDDE2] overflow-hidden flex flex-col justify-between"
               >
                 {project.photoDataUrl && (
-                  <div className="aspect-[16/9] bg-[#F1EFEA] border-b border-[#EFECE6]">
+                  <div className="aspect-[16/9] bg-[#F7E4E9] border-b border-[#EBDDE2]">
                     <RecipeImage
                       src={project.photoDataUrl}
                       alt={tr(`Foto do projeto ${project.name}`, `Foto de la pieza ${project.name}`)}
@@ -282,11 +282,11 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-[#575D59]">
+                        <p className="text-xs font-medium text-[#786B72]">
                           {project.material || tr("Fio não informado", "Hilo sin especificar")}
                           {project.color ? tr(` · Cor ${project.color}`, ` · Color ${project.color}`) : ''}
                         </p>
-                        <h2 className="mt-0.5 font-display text-xl font-bold text-[#1F2421]">
+                        <h2 className="mt-0.5 font-display text-xl font-bold text-[#78374F]">
                           {project.name}
                         </h2>
                       </div>
@@ -296,7 +296,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                           type="button"
                           onClick={() => openEditForm(project)}
                           aria-label={`Editar ${project.name}`}
-                          className="min-h-[40px] min-w-[40px] rounded-xl text-[#575D59] hover:text-[#1F2421] hover:bg-[#F1EFEA] flex items-center justify-center cursor-pointer"
+                          className="min-h-[40px] min-w-[40px] rounded-xl text-[#786B72] hover:text-[#352A30] hover:bg-[#F7E4E9] flex items-center justify-center cursor-pointer"
                         >
                           <Edit3 className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -312,13 +312,13 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                     </div>
 
                     {project.notes && (
-                      <p className="text-sm text-[#575D59] leading-relaxed">{project.notes}</p>
+                      <p className="text-sm text-[#786B72] leading-relaxed">{project.notes}</p>
                     )}
 
                     <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs text-[#575D59] tabular-nums">
+                      <div className="flex items-center justify-between text-xs text-[#786B72] tabular-nums">
                         <span>
-                          {tr("Carreiras:", "Vueltas:")} <strong className="text-[#1F2421]">{project.currentRows}</strong>{' '}
+                          {tr("Carreiras:", "Vueltas:")} <strong className="text-[#352A30]">{project.currentRows}</strong>{' '}
                           / {project.targetRows} ({pct}%)
                         </span>
                         <span className="inline-flex items-center gap-1">
@@ -326,16 +326,16 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                           {formatDuration(project.timeSpentSeconds)}
                         </span>
                       </div>
-                      <div className="w-full h-2.5 rounded-full bg-[#EFECE6] overflow-hidden">
+                      <div className="w-full h-2.5 rounded-full bg-[#FFF9F3] overflow-hidden">
                         <div
-                          className="h-full bg-[#1B5E4A] transition-all"
+                          className="h-full bg-[#71967C] transition-all"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
                     </div>
                   </div>
 
-                  <div className="space-y-2.5 pt-2 border-t border-[#EFECE6]">
+                  <div className="space-y-2.5 pt-2 border-t border-[#EBDDE2]">
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
@@ -345,7 +345,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                           })
                         }
                         aria-label={tr(`Voltar carreira em ${project.name}`, `Restar una vuelta en ${project.name}`)}
-                        className="min-h-[44px] min-w-[48px] px-3 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-[#1F2421] flex items-center justify-center cursor-pointer"
+                        className="min-h-[44px] min-w-[48px] px-3 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-[#352A30] flex items-center justify-center cursor-pointer"
                       >
                         <Minus className="w-4 h-4" aria-hidden="true" />
                       </button>
@@ -354,7 +354,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                         onClick={() =>
                           onUpdateProject(project.id, { currentRows: project.currentRows + 1 })
                         }
-                        className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] cursor-pointer"
+                        className="flex-1 min-h-[44px] px-4 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] cursor-pointer"
                       >
                         {tr("+1 carreira", "+1 vuelta")}
                       </button>
@@ -365,7 +365,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onUpdateProject(project.id, { status: 'concluida' })}
-                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F0F7F4] text-[#1B5E4A] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#F7E4E9] text-[#78374F] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{tr("Concluir", "Marcar como terminada")}</span>
@@ -375,7 +375,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onUpdateProject(project.id, { status: 'pausada' })}
-                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FAFAF8] border border-[#E5E2DC] text-[#575D59] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FFF9F3] border border-[#EBDDE2] text-[#786B72] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
                         >
                           <PauseCircle className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Pausar</span>
@@ -385,7 +385,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                         <button
                           type="button"
                           onClick={() => onUpdateProject(project.id, { status: 'em_andamento' })}
-                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FAFAF8] border border-[#E5E2DC] text-[#1F2421] text-xs font-semibold cursor-pointer"
+                          className="min-h-[40px] px-3 py-1.5 rounded-xl bg-[#FFF9F3] border border-[#EBDDE2] text-[#352A30] text-xs font-semibold cursor-pointer"
                         >
                           Retomar
                         </button>
@@ -409,17 +409,17 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
         >
           <form
             onSubmit={handleSaveForm}
-            className="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[#E5E2DC] p-5 sm:p-6 space-y-4 shadow-xl"
+            className="bg-white w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-[#EBDDE2] p-5 sm:p-6 space-y-4 shadow-xl"
           >
-            <div className="flex items-center justify-between gap-2 border-b border-[#EFECE6] pb-3">
-              <h2 className="font-display text-xl font-bold text-[#1F2421]">
+            <div className="flex items-center justify-between gap-2 border-b border-[#EBDDE2] pb-3">
+              <h2 className="font-display text-xl font-bold text-[#78374F]">
                 {editingId ? tr("Editar minha peça", "Editar mi pieza") : tr("Nova peça personalizada", "Nueva pieza personalizada")}
               </h2>
               <button
                 type="button"
                 onClick={() => setShowFormModal(false)}
                 aria-label={tr("Fechar formulário", "Cerrar formulario")}
-                className="min-h-[44px] min-w-[44px] rounded-xl text-[#575D59] hover:bg-[#F1EFEA] flex items-center justify-center cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-xl text-[#786B72] hover:bg-[#F7E4E9] hover:text-[#352A30] flex items-center justify-center cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -436,7 +436,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={tr("Ex: Tapete da sala da tia", "Ej.: Alfombra para la sala")}
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
 
@@ -451,7 +451,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                   value={material}
                   onChange={(e) => setMaterial(e.target.value)}
                   placeholder={tr("Ex: Barbante nº 6", "Ej.: Cordón de algodón n.º 6")}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
               <div>
@@ -464,7 +464,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                   value={color}
                   onChange={(e) => setColor(e.target.value)}
                   placeholder={tr("Ex: Cru 020", "Ej.: Crudo 020")}
-                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                  className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
                 />
               </div>
             </div>
@@ -480,7 +480,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                   min={0}
                   value={currentRows}
                   onChange={(e) => setCurrentRows(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm tabular-nums"
                 />
               </div>
               <div>
@@ -493,7 +493,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                   min={1}
                   value={targetRows}
                   onChange={(e) => setTargetRows(Math.max(1, Number(e.target.value) || 1))}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm tabular-nums"
                 />
               </div>
               <div>
@@ -506,7 +506,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                   min={0}
                   value={timeMinutes}
                   onChange={(e) => setTimeMinutes(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] font-mono text-sm tabular-nums"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] font-mono text-sm tabular-nums"
                 />
               </div>
             </div>
@@ -519,7 +519,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                 id="proj-status"
                 value={status}
                 onChange={(e) => setStatus(e.target.value as UserProjectStatus)}
-                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               >
                 <option value="em_andamento">{tr("Em andamento", "En curso")}</option>
                 <option value="pausada">{tr("Pausada", "En pausa")}</option>
@@ -533,7 +533,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
               </label>
               <label
                 htmlFor="proj-photo"
-                className="min-h-[48px] px-4 py-2.5 rounded-xl border border-dashed border-[#1B5E4A]/50 bg-[#FAFAF8] text-sm font-semibold text-[#1B5E4A] flex items-center justify-center gap-2 cursor-pointer"
+                className="min-h-[48px] px-4 py-2.5 rounded-xl border border-dashed border-[#AD526F]/50 bg-[#FFF9F3] text-sm font-semibold text-[#78374F] flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Camera className="w-4 h-4" aria-hidden="true" />
                 <span>{photoDataUrl ? tr("Trocar foto selecionada", "Cambiar la foto seleccionada") : tr("Escolher foto da galeria", "Elegir una foto de la galería")}</span>
@@ -551,7 +551,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                   <img
                     src={photoDataUrl}
                     alt={tr("Prévia da peça", "Vista previa de la pieza")}
-                    className="w-16 h-16 rounded-xl object-cover border border-[#E5E2DC]"
+                    className="w-16 h-16 rounded-xl object-cover border border-[#EBDDE2]"
                   />
                   <button
                     type="button"
@@ -574,7 +574,7 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder={tr("Ex: Usando agulha 3,5 mm, aumentei 2 carreiras na borda...", "Ej.: Con un gancho de 3,5 mm, añadí 2 vueltas al borde…")}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] text-sm"
               />
             </div>
 
@@ -582,13 +582,13 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowFormModal(false)}
-                className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl border border-[#D8D4CC] text-sm font-semibold cursor-pointer"
+                className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl border border-[#EBDDE2] text-sm font-semibold cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] cursor-pointer"
+                className="flex-1 min-h-[48px] px-4 py-2.5 rounded-xl bg-[#AD526F] text-white text-sm font-bold hover:bg-[#78374F] cursor-pointer"
               >
                 {tr("Salvar peça", "Guardar pieza")}
               </button>
@@ -605,17 +605,17 @@ export const MyProjectsView: React.FC<MyProjectsViewProps> = ({
           aria-label={tr("Confirmar exclusão da peça", "Confirmar que quieres eliminar la pieza")}
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
-          <div className="bg-white w-full max-w-sm rounded-3xl border border-[#E5E2DC] p-6 space-y-4 shadow-xl">
-            <h2 className="font-display text-xl font-bold text-[#1F2421]">{tr("Excluir esta peça?", "¿Eliminar esta pieza?")}</h2>
-            <p className="text-sm text-[#575D59]">
+          <div className="bg-white w-full max-w-sm rounded-3xl border border-[#EBDDE2] p-6 space-y-4 shadow-xl">
+            <h2 className="font-display text-xl font-bold text-[#78374F]">{tr("Excluir esta peça?", "¿Eliminar esta pieza?")}</h2>
+            <p className="text-sm text-[#786B72]">
               {tr('Tem certeza que deseja excluir', '¿Seguro que quieres eliminar')}{' '}
-              <strong className="text-[#1F2421]">{confirmDeleteProject.name}</strong>{tr('? Essa ação não pode ser desfeita.', '? Esta acción no se puede deshacer.')}
+              <strong className="text-[#352A30]">{confirmDeleteProject.name}</strong>{tr('? Essa ação não pode ser desfeita.', '? Esta acción no se puede deshacer.')}
             </p>
             <div className="flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmDeleteProject(null)}
-                className="flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-[#D8D4CC] text-sm font-semibold cursor-pointer"
+                className="flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-[#EBDDE2] text-sm font-semibold cursor-pointer"
               >
                 Cancelar
               </button>

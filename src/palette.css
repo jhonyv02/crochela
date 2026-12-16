@@ -1,0 +1,13 @@
+/* Crochela: official visual identity, shared by the app and standalone quiz. */
+:root {
+  --crochela-primary: #AD526F;
+  --crochela-wine: #78374F;
+  --crochela-soft: #F7E4E9;
+  --crochela-canvas: #FFF9F3;
+  --crochela-card: #FFFFFF;
+  --crochela-sage: #71967C;
+  --crochela-gold: #D6AA68;
+  --crochela-ink: #352A30;
+  --crochela-muted: #786B72;
+  --crochela-border: #EBDDE2;
+}

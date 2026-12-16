@@ -117,18 +117,18 @@ export function SalesAppGallery() {
   }
 
   return (
-    <section id="por-dentro" aria-labelledby="app-gallery-title" className="scroll-mt-14 bg-[#fff8fa] py-10 sm:py-14">
+    <section id="por-dentro" aria-labelledby="app-gallery-title" className="scroll-mt-14 bg-[#FFF9F3] py-10 sm:py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="max-w-2xl">
-            <h2 id="app-gallery-title" className="font-display text-3xl font-bold leading-tight text-[#35152e] sm:text-4xl">
+            <h2 id="app-gallery-title" className="font-display text-3xl font-bold leading-tight text-[#352A30] sm:text-4xl">
               {tr("Veja a Crochela por dentro", "Conoce Crochela por dentro")}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#604858] sm:text-base">
+            <p className="mt-2 text-sm leading-relaxed text-[#786B72] sm:text-base">
               {tr("Da escolha da receita ao preço da peça pronta, veja nas telas reais como você pode usar a Crochela pelo celular.", "Desde la elección del patrón hasta el precio de la pieza terminada, mira en las pantallas reales cómo puedes usar Crochela desde tu celular.")}
             </p>
           </div>
-          <div className="flex items-center gap-2 text-[#8e194b]">
+          <div className="flex items-center gap-2 text-[#78374F]">
             <p id="app-gallery-hint" className="mr-1 text-sm font-semibold">
               <span className="sm:hidden">{tr("Deslize para o lado", "Desliza hacia un lado")}</span>
               <span className="hidden sm:inline">{tr("Use as setas para ver mais telas", "Usa las flechas para ver más pantallas")}</span>
@@ -139,7 +139,7 @@ export function SalesAppGallery() {
               aria-controls="app-gallery-track"
               disabled={edges.start}
               onClick={() => move(-1)}
-              className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#d9a9be] bg-white hover:bg-[#fce0eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a71951] disabled:cursor-default disabled:opacity-40"
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#D6AA68] bg-white hover:bg-[#F7E4E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F] disabled:cursor-default disabled:opacity-40"
             >
               <ArrowLeft className="size-5" aria-hidden="true" />
             </button>
@@ -149,7 +149,7 @@ export function SalesAppGallery() {
               aria-controls="app-gallery-track"
               disabled={edges.end}
               onClick={() => move(1)}
-              className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#d9a9be] bg-white hover:bg-[#fce0eb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a71951] disabled:cursor-default disabled:opacity-40"
+              className="grid size-11 cursor-pointer place-items-center rounded-full border border-[#D6AA68] bg-white hover:bg-[#F7E4E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F] disabled:cursor-default disabled:opacity-40"
             >
               <ArrowRight className="size-5" aria-hidden="true" />
             </button>
@@ -157,12 +157,12 @@ export function SalesAppGallery() {
         </div>
         {language !== 'es' && paymentMarket !== 'international' && (
           <figure className="mx-auto mb-8 w-full max-w-[320px]">
-            <figcaption className="mb-2 text-center text-sm font-semibold text-[#604858]">
+            <figcaption className="mb-2 text-center text-sm font-semibold text-[#786B72]">
               Demonstração do aplicativo · 1 min e 34 s
             </figcaption>
             <video
               aria-label="Demonstração em vídeo da Crochela"
-              className="aspect-[9/16] w-full rounded-2xl bg-[#35152e]"
+              className="aspect-[9/16] w-full rounded-2xl bg-[#352A30]"
               controls
               playsInline
               preload="none"
@@ -182,10 +182,10 @@ export function SalesAppGallery() {
           aria-describedby="app-gallery-hint"
           tabIndex={0}
           onKeyDown={handleKeyDown}
-          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a71951]"
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 motion-safe:scroll-smooth focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F]"
         >
           {screens.map(({ image, title, description, alt }) => (
-            <li key={image} className="w-[78%] max-w-[292px] shrink-0 snap-start rounded-2xl border border-[#edd0dc] bg-white p-3 sm:w-[42%] lg:w-[calc((100%-3rem)/4)]">
+            <li key={image} className="w-[78%] max-w-[292px] shrink-0 snap-start rounded-2xl border border-[#EBDDE2] bg-white p-3 sm:w-[42%] lg:w-[calc((100%-3rem)/4)]">
               <figure>
                 <img
                   src={`/telas-app/visita/${image}.webp`}
@@ -194,11 +194,11 @@ export function SalesAppGallery() {
                   alt={alt}
                   loading="lazy"
                   decoding="async"
-                  className="h-auto w-full rounded-xl border border-[#ede7e1]"
+                  className="h-auto w-full rounded-xl border border-[#EBDDE2]"
                 />
                 <figcaption className="px-1 pb-1 pt-3">
-                  <h3 className="text-base font-bold text-[#35152e]">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-[#604858]">{description}</p>
+                  <h3 className="text-base font-bold text-[#352A30]">{title}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-[#786B72]">{description}</p>
                 </figcaption>
               </figure>
             </li>
