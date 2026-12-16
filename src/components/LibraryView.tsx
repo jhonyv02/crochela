@@ -8,7 +8,9 @@ import type {
 } from '../types/crochet';
 import { RECIPE_CATEGORIES } from '../data/recipes';
 import { clampStepNumber } from '../utils/crochetLogic';
-import { RecipeCard } from './RecipeCard';
+import { RecipeCard, localizeRecipeCategory } from './RecipeCard';
+import { localizeDifficulty, localizeRecipe } from '../data/localizeRecipe';
+import { tr } from '../i18n';
 import { RecipeImage } from './RecipeImage';
 
 interface LibraryViewProps {
@@ -87,32 +89,31 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E4DDD0] pb-5">
           <div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#35332D] text-balance">
-              Suas receitas favoritas
+              {tr("Suas receitas favoritas", "Tus patrones favoritos")}
             </h1>
             <p className="mt-1 text-sm sm:text-base text-[#615B51]">
-              Salve suas peças preferidas para encontrar rápido na hora de pegar a agulha.
+              {tr("Salve suas peças preferidas para encontrar rápido na hora de pegar a agulha.", "Guarda tus piezas favoritas para encontrarlas rápido cuando quieras tejer.")}
             </p>
           </div>
           <span className="text-sm font-semibold text-[#48634E] tabular-nums">
-            {recipes.length} {recipes.length === 1 ? 'receita salva' : 'receitas salvas'}
+            {recipes.length} {recipes.length === 1 ? tr('receita salva', 'patrón guardado') : tr('receitas salvas', 'patrones guardados')}
           </span>
         </div>
 
         {recipes.length === 0 ? (
           <div className="bg-white rounded-3xl border border-[#E4DDD0] p-8 sm:p-10 text-center max-w-xl mx-auto space-y-4">
             <h2 className="font-display text-2xl font-bold text-[#35332D]">
-              Nenhuma receita favoritada ainda
+              {tr("Nenhuma receita favoritada ainda", "Todavía no tienes patrones favoritos")}
             </h2>
             <p className="text-base text-[#615B51]">
-              Toque no coração de qualquer receita na biblioteca para guardá-la aqui e acompanhar
-              suas carreiras.
+              {tr("Toque no coração de qualquer receita na biblioteca para guardá-la aqui e acompanhar\n              suas carreiras.", "Toca el corazón de cualquier patrón de la biblioteca para guardarlo aquí y llevar la cuenta de tus vueltas.")}
             </p>
             <button
               type="button"
               onClick={onGoToLibrary}
               className="min-h-[48px] px-6 py-3 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] cursor-pointer"
             >
-              Explorar receitas
+              {tr("Explorar receitas", "Explorar patrones")}
             </button>
           </div>
         ) : (
@@ -139,6 +140,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   const clampedResumeStep = lastRecipe
     ? clampStepNumber(lastRecipeStep, lastRecipe.steps.length)
     : 1;
+  const displayLastRecipe = lastRecipe && localizeRecipe(lastRecipe);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 sm:space-y-6">
@@ -146,13 +148,13 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#35332D] leading-tight">
-            Receitas
+            {tr("Receitas", "Patrones")}
           </h1>
           <p className="mt-1 text-sm text-[#615B51]">
             <strong className="font-semibold text-[#48634E] tabular-nums">
-              {totalRecipesCount} {totalRecipesCount === 1 ? 'receita cadastrada' : 'receitas cadastradas'}
+              {totalRecipesCount} {totalRecipesCount === 1 ? tr('receita cadastrada', 'patrón disponible') : tr('receitas cadastradas', 'patrones disponibles')}
             </strong>
-            {' · '}Passo a passo com áudio, contador e calculadoras.
+            {' · '}{tr("Passo a passo com áudio, contador e calculadoras.", "Instrucciones paso a paso con audio, contador y calculadoras.")}
           </p>
         </div>
 
@@ -162,12 +164,12 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           className="inline-flex w-full sm:w-auto min-h-[52px] px-5 py-3 rounded-2xl bg-[#48634E] text-white text-base font-semibold hover:bg-[#354C3C] items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
         >
           <Shuffle className="w-5 h-5 text-white" aria-hidden="true" />
-          <span>Receita surpresa</span>
+          <span>{tr("Receita surpresa", "Patrón sorpresa")}</span>
         </button>
       </section>
 
       {/* Cartão "Continuar receita" quando já existe uma receita iniciada */}
-      {lastRecipe && (
+      {lastRecipe && displayLastRecipe && (
         <section
           aria-labelledby="continue-recipe-heading"
           className="bg-[#EEF2E8] rounded-2xl border border-[#48634E]/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -176,8 +178,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-white border border-[#D8E5DF] shrink-0">
               <RecipeImage
                 src={lastRecipe.imageUrl}
-                alt={`Foto de ${lastRecipe.title}`}
-                title={lastRecipe.title}
+                alt={`Foto de ${displayLastRecipe.title}`}
+                title={displayLastRecipe.title}
                 loading="eager"
                 className="w-full h-full"
               />
@@ -188,16 +190,16 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 className="text-xs font-bold uppercase tracking-wide text-[#48634E] inline-flex items-center gap-1"
               >
                 <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                <span>Continuar receita</span>
+                <span>{tr("Continuar receita", "Continuar patrón")}</span>
               </p>
               <h2 className="mt-0.5 font-display text-lg sm:text-xl font-bold text-[#35332D] truncate">
-                {lastRecipe.title}
+                {displayLastRecipe.title}
               </h2>
               <p className="mt-0.5 text-xs sm:text-sm text-[#514E45] tabular-nums">
-                Passo {clampedResumeStep} de {lastRecipe.steps.length}
+                {tr('Passo', 'Paso')} {clampedResumeStep} de {lastRecipe.steps.length}
                 {lastRecipeRows > 0
-                  ? ` · ${lastRecipeRows}/${lastRecipe.targetRows} carreiras`
-                  : ` · ${lastRecipe.yarn}`}
+                  ? ` · ${lastRecipeRows}/${lastRecipe.targetRows} ${tr('carreiras', lastRecipeRows === 1 ? 'vuelta' : 'vueltas')}`
+                  : ` · ${displayLastRecipe.yarn}`}
               </p>
             </div>
           </div>
@@ -207,7 +209,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             onClick={() => onOpenRecipe(lastRecipe.id)}
             className="min-h-[48px] px-5 py-2.5 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
-            <span>Continuar no passo {clampedResumeStep}</span>
+            <span>{tr('Continuar no passo', 'Continuar en el paso')} {clampedResumeStep}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </section>
@@ -215,12 +217,12 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
       {/* Busca e Filtros Compactos logo no início da biblioteca */}
       <section
-        aria-label="Busca e filtros de receitas"
+        aria-label={tr("Busca e filtros de receitas", "Búsqueda y filtros de patrones")}
         className="space-y-3"
       >
         <div>
           <label htmlFor="recipe-search" className="block text-xs sm:text-sm font-semibold text-[#35332D] mb-1">
-            Buscar por receita ou fio
+            {tr("Buscar por receita ou fio", "Buscar por patrón o hilo")}
           </label>
           <div className="relative">
             <Search
@@ -232,20 +234,20 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               type="search"
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Nome da peça ou fio (ex: Tapete, Barbante, Anne)..."
+              placeholder={tr("Nome da peça ou fio (ex: Tapete, Barbante, Anne)...", "Nombre de la pieza o del hilo (p. ej., alfombra, algodón, Anne)…")}
               className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-sm sm:text-base text-[#35332D] placeholder:text-[#767C78] focus:outline-none focus:border-[#48634E] focus:ring-2 focus:ring-[#48634E]/20"
             />
           </div>
         </div>
 
         <button type="button" aria-expanded={filtersOpen} aria-controls="recipe-filters" onClick={() => setFiltersOpen(v => !v)} className="min-h-[46px] inline-flex items-center gap-2 rounded-full border border-[#D8CFC0] bg-white px-5 text-sm font-semibold cursor-pointer">
-          <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> Filtrar e ordenar {hasActiveFilters && <span aria-label="Filtros ativos">•</span>}
+          <SlidersHorizontal className="w-4 h-4" aria-hidden="true" /> {tr("Filtrar e ordenar", "Filtrar y ordenar")} {hasActiveFilters && <span aria-label={tr("Filtros ativos", "Filtros activos")}>•</span>}
         </button>
         <div id="recipe-filters" hidden={!filtersOpen} className="rounded-2xl bg-white border border-[#E4DDD0] p-4 space-y-4">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
           <div className="col-span-2 sm:col-span-1">
             <label htmlFor="category-select" className="block text-xs font-semibold text-[#615B51] mb-1">
-              Categoria
+              {tr("Categoria", "Categoría")}
             </label>
             <select
               id="category-select"
@@ -256,7 +258,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               <option value="Todas">Todas</option>
               {RECIPE_CATEGORIES.map((category) => (
                 <option key={category} value={category}>
-                  {category}
+                  {localizeRecipeCategory(category)}
                 </option>
               ))}
             </select>
@@ -264,7 +266,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
 
           <div>
             <label htmlFor="difficulty-select" className="block text-xs font-semibold text-[#615B51] mb-1">
-              Nível
+              {tr("Nível", "Nivel")}
             </label>
             <select
               id="difficulty-select"
@@ -274,7 +276,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             >
               {DIFFICULTIES.map((diff) => (
                 <option key={diff} value={diff}>
-                  {diff === 'Todas' ? 'Todos' : diff}
+                  {diff === 'Todas' ? 'Todos' : localizeDifficulty(diff)}
                 </option>
               ))}
             </select>
@@ -290,10 +292,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               onChange={(e) => onSortChange(e.target.value as SortOption)}
               className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-sm text-[#35332D] focus:outline-none focus:border-[#48634E] cursor-pointer"
             >
-              <option value="curadoria">Selecionadas</option>
-              <option value="tempo_menor">Menor tempo</option>
-              <option value="nivel_facil">Mais fáceis</option>
-              <option value="alfabetica">Ordem A–Z</option>
+              <option value="curadoria">{tr("Selecionadas", "Seleccionados")}</option>
+              <option value="tempo_menor">{tr("Menor tempo", "Menor duración")}</option>
+              <option value="nivel_facil">{tr("Mais fáceis", "Más fáciles")}</option>
+              <option value="alfabetica">{tr("Ordem A–Z", "Orden A–Z")}</option>
             </select>
           </div>
         </div>
@@ -310,7 +312,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Selecionadas a dedo</span>
+            <span>{tr("Selecionadas a dedo", "Selección especial")}</span>
           </button>
 
           {hasActiveFilters && (
@@ -320,39 +322,38 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[#D8CFC0] bg-white text-xs sm:text-sm font-semibold text-[#35332D] hover:bg-[#F1ECE1] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Limpar filtros</span>
+              <span>{tr("Limpar filtros", "Borrar filtros")}</span>
             </button>
           )}
         </div>
-        <button type="button" onClick={() => setFiltersOpen(false)} className="w-full min-h-[48px] rounded-xl bg-[#48634E] text-white font-semibold cursor-pointer">Ver {recipes.length} receitas</button>
+        <button type="button" onClick={() => setFiltersOpen(false)} className="w-full min-h-[48px] rounded-xl bg-[#48634E] text-white font-semibold cursor-pointer">Ver {recipes.length} {tr('receitas', recipes.length === 1 ? 'patrón' : 'patrones')}</button>
         </div>
       </section>
 
       {/* Contagem real e filtrada separadas + Lista de receitas */}
       <section id="catalogo-receitas" aria-labelledby="catalogo-heading" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="catalogo-heading" className="font-display text-xl font-bold">{hasActiveFilters ? 'Resultados' : 'Explore as receitas'}</h2>
+          <h2 id="catalogo-heading" className="font-display text-xl font-bold">{hasActiveFilters ? 'Resultados' : tr('Explore as receitas', 'Explora los patrones')}</h2>
           <p data-testid="catalog-counts" className="text-sm text-[#615B51] tabular-nums">
             Mostrando <strong className="text-[#35332D]">{recipes.length}</strong> de{' '}
-            <strong className="text-[#35332D]">{totalRecipesCount}</strong> receitas cadastradas
+            <strong className="text-[#35332D]">{totalRecipesCount}</strong> {tr('receitas cadastradas', 'patrones disponibles')}
           </p>
         </div>
 
         {recipes.length === 0 ? (
           <div className="bg-white rounded-3xl border border-[#E4DDD0] p-8 sm:p-10 text-center space-y-4">
             <h3 className="font-display text-2xl font-bold text-[#35332D]">
-              Nenhuma receita encontrada com esses filtros
+              {tr("Nenhuma receita encontrada com esses filtros", "No encontramos patrones con esos filtros")}
             </h3>
             <p className="text-base text-[#615B51] max-w-md mx-auto">
-              Tente buscar outro nome de fio (como Barbante ou Anne) ou limpe os filtros para ver
-              todas as {totalRecipesCount} receitas.
+              {tr(`Tente buscar outro nome de fio (como Barbante ou Anne) ou limpe os filtros para ver todas as ${totalRecipesCount} receitas.`, `Prueba con otro nombre de hilo (como algodón o Anne) o borra los filtros para ver los ${totalRecipesCount} patrones.`)}
             </p>
             <button
               type="button"
               onClick={onResetFilters}
               className="min-h-[48px] px-6 py-3 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] cursor-pointer"
             >
-              Mostrar todas as receitas
+              {tr("Mostrar todas as receitas", "Mostrar todos los patrones")}
             </button>
           </div>
         ) : (
