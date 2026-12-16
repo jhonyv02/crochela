@@ -1,9 +1,9 @@
 import { localizeRecipe, localizeDifficulty } from '../data/localizeRecipe';
-import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts, playConfettiPop } from './LatamQuizGift';
+import { isSpanishLatamQuiz, latamQuizGifts, playConfettiPop } from './LatamQuizGift';
 import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, quizInternationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Calculator, Check, ListOrdered, LockKeyhole, RotateCcw, MessageCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw, MessageCircle, Download } from 'lucide-react';
 import { motion } from 'motion/react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
 import { trackMeta } from '../tracking/browser';
@@ -28,6 +28,22 @@ function QuizWhatsAppSupport() {
         <MessageCircle aria-hidden="true" className="size-5 shrink-0" />
         {tr("Falar pelo WhatsApp", "Hablar por WhatsApp")}
       </a>
+    </section>
+  );
+}
+
+function QuizResultGift({ gift }: { gift: (typeof latamQuizGifts)[keyof typeof latamQuizGifts] }) {
+  const asset = '/quiz-regalos/' + gift.file;
+  return (
+    <section aria-labelledby="quiz-result-gift-title" className="mt-4 flex items-start gap-3 rounded-2xl border border-[#edd0dc] bg-[#fff5f8] px-3 py-3">
+      <img src={asset + '.webp'} alt="" width={64} height={64} loading="lazy" decoding="async" className="size-16 shrink-0 rounded-lg object-cover" />
+      <div className="min-w-0">
+        <p className="text-xs font-semibold text-[#8e194b]">Tu regalo gratis · Sin necesidad de comprar</p>
+        <h2 id="quiz-result-gift-title" className="mt-0.5 text-sm font-bold text-[#35152e]">{gift.title}</h2>
+        <a href={asset + '.pdf'} download className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-bold text-[#8e194b] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">
+          <Download size={16} aria-hidden="true" /> Descargar mi regalo gratis
+        </a>
+      </div>
     </section>
   );
 }
@@ -112,24 +128,27 @@ const profiles = {
 const compactProfiles = {
   aprender: {
     label: 'Aprender',
-    title: 'Teje tu próxima pieza paso a paso',
-    summary: 'Elige un patrón y empieza con la lista de materiales y la primera vuelta.',
-    offer: 'Empieza con tu patrón recomendado. Con un solo pago, desbloqueas la biblioteca de Crochela y puedes guardar tu avance vuelta por vuelta.',
-    features: ['Patrones por nivel', 'Instrucciones paso a paso', 'Listas de materiales'],
+    title: 'Tu próxima pieza empieza con una sola vuelta',
+    summary: 'Te recomendamos empezar con un patrón guiado. Elige lo que te gustaría tejer y sigue cada vuelta, sin tener que adivinar qué viene después.',
+    screen: '01-biblioteca-varias-pecas',
+    screenAlt: 'Biblioteca de patrones de Crochela en español',
+    screenHeight: 959,
   },
   organizar: {
     label: 'Organizar',
-    title: 'Retoma tu crochet donde lo dejaste',
-    summary: 'Guarda tu patrón y registra la última vuelta para no tener que contar otra vez.',
-    offer: 'Con un solo pago, tienes tus patrones y proyectos en un mismo lugar. Guarda tu avance y retoma en la vuelta correcta, sin volver a contar.',
-    features: ['Progreso de tus proyectos', 'Biblioteca con búsqueda', 'Patrones favoritos'],
+    title: 'Vuelve a tejer justo donde te quedaste',
+    summary: 'Te recomendamos guardar tu avance en Crochela. Así puedes hacer una pausa y retomar tu pieza sin volver a contar ni buscar el patrón.',
+    screen: '03-mis-piezas',
+    screenAlt: 'Proyectos guardados en Crochela, en español',
+    screenHeight: 770,
   },
   vender: {
     label: 'Vender',
-    title: 'Ponle precio a tu crochet',
-    summary: 'Suma los materiales y tus horas de trabajo antes de dar un presupuesto.',
-    offer: 'Antes de dar un presupuesto, calcula cuánto cobrar por tu próxima pieza. Tu acceso a Crochela incluye la calculadora para sumar materiales, tiempo y otros gastos.',
-    features: ['Estimación de materiales', 'Registro del tiempo'],
+    title: 'Teje piezas que te encantan. Cobra por el trabajo que llevan.',
+    summary: 'Te recomendamos empezar con la calculadora de Crochela: suma hilo, materiales y horas de trabajo antes de dar tu próximo presupuesto.',
+    screen: '04-calculadora',
+    screenAlt: 'Calculadora de precios de Crochela en español',
+    screenHeight: 850,
   },
 } as const;
 
@@ -200,7 +219,6 @@ function SpanishScreenGallery() {
 
 export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpenPrivacy: () => void; initialSound?: boolean }) {
   const [step, setStep] = useState(0);
-  const [revealedGift, setRevealedGift] = useState<Choice['gift']>();
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [showPlans, setShowPlans] = useState(false);
   const [showResultIntro, setShowResultIntro] = useState(false);
@@ -233,6 +251,8 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const shouldLoadRecipes = step >= 2;
   const shouldPrepareCheckout = step >= 1 && paymentMarket === 'international';
   const showResult = !question;
+  const giftKey = showResult && isSpanishLatamQuiz() ? answers.find(answer => answer?.gift)?.gift : undefined;
+  const resultGift = giftKey ? <QuizResultGift gift={latamQuizGifts[giftKey]} /> : null;
 
   // Resolve provider-specific copy while the visitor answers. The server decides
   // the actual destination even if the metadata request is unavailable.
@@ -274,7 +294,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
       heading.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [step, revealedGift, showResultIntro]);
+  }, [step, showResultIntro]);
 
   function select(choice: Choice) {
     if (!started.current) {
@@ -290,10 +310,8 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
       completed.current = true;
       try { trackMeta('QuizComplete', {}, undefined, true); } catch {}
     }
-    if (choice.gift && isSpanishLatamQuiz()) {
-      if (initialSound) playConfettiPop();
-      setRevealedGift(choice.gift);
-      return;
+    if (step === questions.length - 1 && initialSound && answers.some(answer => answer?.gift) && isSpanishLatamQuiz()) {
+      playConfettiPop();
     }
     if (step === questions.length - 1 && paymentMarket === 'international' && isSpanishLatamQuiz() &&
         !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -318,14 +336,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
         </div>
       </header>
 
-      {revealedGift ? (
-        <main className="mx-auto max-w-xl px-4 py-7 sm:px-8 sm:py-11">
-          <LatamQuizGift gift={latamQuizGifts[revealedGift]} heading={heading} onContinue={() => {
-            setRevealedGift(undefined);
-            setStep(step + 1);
-          }} />
-        </main>
-      ) : question ? (
+      {question ? (
         <main className="mx-auto grid max-w-5xl gap-6 px-4 py-7 sm:px-8 sm:py-11 lg:grid-cols-[1.2fr_0.8fr]">
           <section className="min-w-0 rounded-3xl border border-[#edd0dc] bg-white px-5 py-6 shadow-sm sm:p-8" aria-labelledby="quiz-intro">
             <h1 id="quiz-intro" className="font-display text-[28px] font-bold leading-tight sm:text-4xl">{tr("Seu próximo passo no crochê", "Tu próximo paso en el crochet")}</h1>
@@ -392,76 +403,67 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
       ) : useCompactResult ? (
         <main className="mx-auto max-w-[500px] px-4 pb-7 pt-4 sm:py-7">
           <section aria-labelledby="quiz-result" className="min-w-0 rounded-3xl border border-[#e7e1d5] bg-[#fffcf7] px-4 py-5 shadow-sm sm:px-6">
-            <p className="inline-flex rounded-full bg-[#e7efe4] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#214b3b]">{resultIntro.nickname}</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-[#8e194b]">¡Felicidades! Terminaste el cuestionario</p>
+            <p className="mt-3 inline-flex rounded-full bg-[#e7efe4] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#214b3b]">{resultIntro.nickname}</p>
             <h1 ref={heading} tabIndex={-1} id="quiz-result" className="mt-2 font-display text-[clamp(1.68rem,7.5vw,2.25rem)] font-bold leading-[1.09] focus:outline-none">{compactResult.title}</h1>
             <p className="mt-2 text-sm leading-relaxed text-[#544951]">{compactResult.summary}</p>
 
-            {localizedDemoRecipe ? (
-              <>
-                <figure className="mt-3 min-w-0">
-                  <div className="relative">
-                    <img src={localizedDemoRecipe.imageUrl} alt={`Referencia visual: ${localizedDemoRecipe.title}`} width={740} height={320} decoding="async" className="h-[130px] w-full rounded-2xl object-cover sm:h-[170px]" />
-                    <span className="absolute bottom-2 left-2 rounded-full bg-[#fffcf7] px-2 py-1 text-[10px] font-bold uppercase text-[#214b3b]">Patrón del catálogo</span>
-                  </div>
-                  <figcaption className="mt-2 text-sm font-bold">{localizedDemoRecipe.title}</figcaption>
-                </figure>
-                <details className="mt-0.5">
-                  <summary className="cursor-pointer py-2 text-sm font-bold text-[#8d2950]">Probar el patrón gratis</summary>
-                  {demoRecipe && <div className="pb-2"><SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /></div>}
-                </details>
-              </>
-            ) : recipeLoadFailed ? (
-              <button type="button" onClick={() => setRetryCount(n => n + 1)} className="mt-3 py-2 text-sm font-semibold text-[#8d2950] underline">Volver a cargar la demostración</button>
-            ) : <p className="mt-3 text-sm text-[#544951]" role="status">Preparando el patrón de demostración…</p>}
-
-            <p className="mt-3 text-sm font-medium leading-relaxed text-[#214b3b]">{compactResult.offer}</p>
-
-            {checkoutProvider === 'cakto' && <div id="quiz-mx-price-estimate" className="mt-3 rounded-xl border border-[#e7e1d5] bg-[#f6f3ec] px-3 py-2 text-center">
-              <p className="text-sm font-bold text-[#214b3b]">En México: aprox. $231.50 MXN en total</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-[#62585b]">Incluye el cargo de Cakto y el IVA. El monto puede variar; verás el total antes de pagar.</p>
-            </div>}
-            <a aria-describedby={checkoutProvider === 'cakto' ? 'quiz-mx-price-estimate' : undefined} href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-center text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">Acceso completo por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
-            <p className="mt-2 text-center text-xs font-semibold text-[#4a6157]">Pago único · Sin mensualidad</p>
-            <div className="mt-2 text-center">
-              <PurchaseGuarantee compact />
-              <p className="mt-0.5 text-xs text-[#62585b]">Puedes solicitar el reembolso hasta 7 días después de la compra.</p>
-            </div>
-            <p className="mt-1 text-center text-xs text-[#62585b]">{checkoutProvider === 'cakto' ? 'Cakto añade un cargo por servicio. Según tu país, también pueden aplicarse impuestos. Verás el total antes de pagar.' : checkoutProvider === 'hotmart' ? 'Pago por Hotmart. Verás el total antes de pagar. Crochela recibe tu correo de compra y el código de la transacción para activar tu acceso.' : 'Verás los métodos disponibles y el total antes de pagar.'}</p>
-
-            <section aria-labelledby="quiz-bonus-title" className="mt-4 rounded-2xl border border-[#dbe7dc] bg-[#f0f6ef] px-3 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#214b3b]">Incluidos con tu acceso · Sin costo adicional</p>
-              <h2 id="quiz-bonus-title" className="mt-1 font-display text-xl font-bold text-[#214b3b]">2 bonos para tus proyectos</h2>
-              <ul className="mt-2 grid gap-2">
-                <li className="flex items-start gap-2.5 rounded-xl bg-[#fffcf7] px-3 py-2.5">
-                  <ListOrdered aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#214b3b]" />
-                  <div>
-                    <h3 className="text-sm font-bold">Contador de vueltas</h3>
-                    <p className="text-xs leading-relaxed text-[#544951]">Marca cada vuelta y retoma donde te quedaste, sin volver a contar.</p>
-                  </div>
-                </li>
-                <li className="flex items-start gap-2.5 rounded-xl bg-[#fffcf7] px-3 py-2.5">
-                  <Calculator aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#214b3b]" />
-                  <div>
-                    <h3 className="text-sm font-bold">Calculadora de precios</h3>
-                    <p className="text-xs leading-relaxed text-[#544951]">Suma los materiales y tus horas de trabajo antes de decidir cuánto cobrar.</p>
-                  </div>
-                </li>
+            <section aria-labelledby="quiz-crochela-offer" className="mt-4 rounded-2xl border border-[#dbe7dc] bg-[#f0f6ef] p-3">
+              <h2 id="quiz-crochela-offer" className="font-display text-xl font-bold text-[#214b3b]">Tu crochet, en un solo lugar</h2>
+              <p className="mt-1 text-sm text-[#544951]">Elige tu próxima pieza, guárdala y vuelve a tejer a tu ritmo.</p>
+              <figure className="mt-3 rounded-xl bg-white px-3 py-2 text-center">
+                <img src={'/telas-app/es/' + compactResult.screen + '.webp'} alt={compactResult.screenAlt} width={compactResult.screen === '01-biblioteca-varias-pecas' ? 1067 : 1090} height={compactResult.screenHeight} decoding="async" className="mx-auto block h-[150px] w-full object-contain sm:h-[178px]" />
+                <figcaption className="mt-1 text-xs font-semibold text-[#4a6157]">Así se ve Crochela en español</figcaption>
+              </figure>
+              <ul className="mt-3 space-y-1.5 text-sm text-[#544951]">
+                <li className="flex gap-2"><Check aria-hidden="true" className="size-4 shrink-0 text-[#214b3b]" /><strong>{recipes?.length ?? 288} patrones de crochet</strong></li>
+                {['Instrucciones paso a paso y listas de materiales', 'Contador de vueltas para retomar tu tejido', 'Calculadoras para estimar materiales y fijar precios', 'Tus proyectos y patrones favoritos en un solo lugar'].map(feature => <li key={feature} className="flex gap-2"><Check aria-hidden="true" className="size-4 shrink-0 text-[#214b3b]" />{feature}</li>)}
               </ul>
+              <p className="mt-2 text-xs text-[#62585b]">Incluye contenido en español. Algunos patrones conservan el portugués original.</p>
             </section>
 
-            <div className="mt-4 border-t border-[#e7e1d5] pt-3">
-              <h2 className="font-display text-xl font-bold">Qué incluye Crochela</h2>
-              <ul className="mt-2 space-y-1.5 text-sm text-[#544951]">
-                {compactResult.features.map(feature => <li key={feature} className="flex gap-2"><Check aria-hidden="true" className="size-4 shrink-0 text-[#214b3b]" />{feature}</li>)}
-              </ul>
-              <p className="mt-2 text-xs leading-relaxed text-[#62585b]">Aplicación digital de crochet{recipes ? ` con ${recipes.length} patrones` : ''}. La traducción de la aplicación y los patrones está en curso.</p>
-            </div>
+            <section aria-labelledby="quiz-price-title" className="mt-4 text-center">
+              <h2 id="quiz-price-title" className="text-sm font-semibold text-[#4a6157]">Acceso completo a Crochela</h2>
+              <p className="mt-1 font-display text-3xl font-bold text-[#214b3b]">{INTERNATIONAL_PRICE_LABEL}</p>
+              <p className="mt-1 text-xs font-semibold text-[#4a6157]">Pago único · Sin mensualidad</p>
+              {checkoutProvider === 'cakto' && <div id="quiz-mx-price-estimate" className="mt-3 rounded-xl border border-[#e7e1d5] bg-[#f6f3ec] px-3 py-2">
+                <p className="text-sm font-bold text-[#214b3b]">En México: aprox. $231.50 MXN en total</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-[#62585b]">Incluye el cargo de Cakto y el IVA. El monto puede variar; verás el total antes de pagar.</p>
+              </div>}
+              <a aria-describedby={checkoutProvider === 'cakto' ? 'quiz-mx-price-estimate' : undefined} href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">¡Quiero desbloquear mi acceso!<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+              <div className="mt-2"><PurchaseGuarantee compact /></div>
+              <p className="mt-1 text-xs text-[#62585b]">{checkoutProvider === 'hotmart' ? 'Pago por Hotmart. Verás el total en tu moneda antes de pagar.' : 'Verás los métodos disponibles y el total antes de pagar.'}</p>
+            </section>
+
+            {resultGift}
+
+            <section aria-labelledby="quiz-demo-title" className="mt-4 border-t border-[#e7e1d5] pt-3">
+              <h2 id="quiz-demo-title" className="font-display text-xl font-bold text-[#214b3b]">Prueba un patrón antes de comprar</h2>
+              {localizedDemoRecipe && demoRecipe ? (
+                <details className="mt-1">
+                  <summary className="cursor-pointer py-2 text-sm font-bold text-[#8d2950]">Probar gratis: {localizedDemoRecipe.title}</summary>
+                  <div className="pb-2"><SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /></div>
+                </details>
+              ) : recipeLoadFailed ? (
+                <button type="button" onClick={() => setRetryCount(n => n + 1)} className="mt-2 py-2 text-sm font-semibold text-[#8d2950] underline">Volver a cargar la demostración</button>
+              ) : <p className="mt-2 text-sm text-[#544951]" role="status">Preparando el patrón de demostración…</p>}
+            </section>
 
             <details id="por-dentro" className="mt-3 min-w-0 scroll-mt-4 border-t border-[#e7e1d5] pt-1">
               <summary className="cursor-pointer py-2 text-sm font-bold text-[#8d2950]">Conoce Crochela por dentro</summary>
               <p className="text-xs text-[#62585b]">Capturas reales en español. Desliza para ver más y toca para ampliar.</p>
               <SpanishScreenGallery />
             </details>
+
+            <section aria-labelledby="quiz-guarantee-title" className="mt-4 rounded-2xl border border-[#dbe7dc] bg-[#f0f6ef] p-3 text-center">
+              <h2 id="quiz-guarantee-title" className="font-display text-xl font-bold text-[#214b3b]">Tienes 7 días de garantía</h2>
+              <p className="mt-1 text-xs leading-relaxed text-[#544951]">Si Crochela no es para ti, puedes solicitar el reembolso hasta 7 días después de la compra.</p>
+              <a href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b]">Quiero acceder por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+              {checkoutProvider === 'hotmart' && <details className="mt-2 text-left text-xs text-[#62585b]">
+                <summary className="cursor-pointer py-2 font-semibold">¿Cómo recibo mi acceso?</summary>
+                <p>Cuando se apruebe tu pago, usa el correo de compra y el código de transacción de Hotmart para activar tu acceso a Crochela.</p>
+              </details>}
+            </section>
             <QuizWhatsAppSupport />
             <button type="button" onClick={restart} className="mt-1 inline-flex min-h-9 cursor-pointer items-center gap-1 text-xs font-semibold text-[#8d2950]"><RotateCcw aria-hidden="true" className="size-3.5" />Repetir el cuestionario</button>
           </section>
@@ -551,6 +553,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
                 <LockKeyhole aria-hidden="true" className="size-4" />{paymentMarket==='international'?checkoutProvider === 'hotmart' ? tr('Pagamento único pela Hotmart','Pago único por Hotmart') : checkoutProvider === 'cakto' ? tr('Pagamento único pela Cakto','Pago único por Cakto') : tr('Pagamento único','Pago único'):tr('Pagamento único pelo Mercado Pago','Pago único por Mercado Pago')}
               </p>
+              {resultGift}
               <QuizWhatsAppSupport />
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#8e194b]">
                 <a href={language === 'es' ? '#por-dentro' : funnelHref('/#por-dentro')} className="py-2 underline">{tr("Ver o aplicativo por dentro", "Conocer la aplicación por dentro")}</a>
