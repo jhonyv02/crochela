@@ -4,7 +4,7 @@ import type { Recipe } from '../types/crochet';
 import { formatTimeMinutes } from '../utils/crochetLogic';
 import { RecipeImage } from './RecipeImage';
 import { localizeDifficulty, localizeRecipe } from '../data/localizeRecipe';
-import { tr } from '../i18n';
+import { language, tr } from '../i18n';
 
 const categoryEs: Record<Recipe['category'], string> = {
   Vestuário: 'Ropa', Vestidos: 'Vestidos', Croppeds: 'Tops cortos',
@@ -17,6 +17,40 @@ const categoryEs: Record<Recipe['category'], string> = {
 export function localizeRecipeCategory(category: Recipe['category']): string {
   return tr(category, categoryEs[category]);
 }
+
+// Localized catalog cards; the full pattern remains in its original language unless translated separately.
+const spanishCardCopy: Partial<Record<string, Pick<Recipe, 'title' | 'yarn' | 'summary'>>> = {
+  "baleia-fofa-amigurumi": {
+    "title": "Ballena tierna de amigurumi",
+    "yarn": "Hilo Amigurumi Soft",
+    "summary": "Ballena redondeada de 16 cm, tejida casi en una sola pieza, con barriga crema, aletas y un chorrito de agua."
+  },
+  "bolsa-tote-alca-madeira": {
+    "title": "Bolso tote con asas de madera",
+    "yarn": "Cordón náutico de 5 mm",
+    "summary": "Bolso estructurado en punto bajo centrado que conserva su forma sin necesidad de un forro rígido."
+  },
+  "capa-almofada-ponto-bolha": {
+    "title": "Funda de cojín en punto burbuja",
+    "yarn": "Hilos Barroco Natural y Maxcolor",
+    "summary": "Funda de 43 × 43 cm con relieve geométrico ocre sobre fondo crudo y cierre de botones."
+  },
+  "cardiga-quadradinhos-botanico": {
+    "title": "Cárdigan botánico de cuadros",
+    "yarn": "Hilo Charme",
+    "summary": "Cárdigan ligero de cuadros de crochet en verde salvia, avena y marfil, con puños acanalados."
+  },
+  "manta-conchinha-bebe": {
+    "title": "Manta para bebé en punto concha",
+    "yarn": "Hilo Anne",
+    "summary": "Manta de 90 × 110 cm en punto concha suave y transpirable, con franjas en crema y verde salvia."
+  },
+  "sousplat-mesa-posta-borda-verde": {
+    "title": "Bajoplato con borde verde",
+    "yarn": "Hilo Barroco Maxcolor n.º 6",
+    "summary": "Bajoplato de crochet en punto popcorn discreto, con acabado en un color contrastante."
+  }
+};
 
 interface RecipeCardProps {
   recipe: Recipe;
@@ -39,7 +73,9 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onOpenRecipe,
   onToggleFavorite,
 }) => {
-  const displayRecipe = localizeRecipe(recipe);
+  const localized = localizeRecipe(recipe);
+  const cardCopy = language === 'es' ? spanishCardCopy[recipe.id] : undefined;
+  const displayRecipe = cardCopy ? { ...localized, ...cardCopy } : localized;
   return (
     <article className="group bg-white rounded-2xl border border-[#E4DDD0] overflow-hidden flex flex-col transition-transform duration-150 hover:-translate-y-0.5">
       <div className="relative aspect-square sm:aspect-[4/3] bg-[#F1ECE1] overflow-hidden">
