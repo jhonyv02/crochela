@@ -1,3 +1,4 @@
+import { language, tr } from '../i18n';
 import { localizeRecipe, recipeLanguage } from '../data/localizeRecipe';
 import {ComfortControls,ReadingInstruction,useReadingComfort} from './ComfortControls';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -155,7 +156,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         setWakeLockNotice(null);
       } catch {
         setKeepScreenOn(false);
-        setWakeLockNotice('Este aparelho não permitiu manter a tela acesa automaticamente.');
+        setWakeLockNotice(tr("Este aparelho não permitiu manter a tela acesa automaticamente.", "Este dispositivo no permitió mantener la pantalla encendida automáticamente."));
       }
     };
 
@@ -220,7 +221,8 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
 
     try {
       const rec = new Ctor();
-      rec.lang = 'pt-BR';
+      const spanishCommands = language === 'es';
+      rec.lang = spanishCommands ? 'es-MX' : 'pt-BR';
       rec.continuous = true;
       rec.interimResults = false;
       rec.onresult = (event) => {
@@ -229,19 +231,19 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         const normalized = normalizeText(transcriptRaw);
         if (!normalized) return;
 
-        if (/^(?:crochela )?proxima carreira[.!?]?$/.test(normalized)) {
+        if ((spanishCommands ? /^(?:crochela )?(?:siguiente|proxima) vuelta[.!?]?$/ : /^(?:crochela )?proxima carreira[.!?]?$/).test(normalized)) {
           onChangeRowCount(rowCountRef.current + 1);
-          setLastVoicePhrase('Comando reconhecido: +1 carreira');
-        } else if (/^(?:crochela )?voltar(?: uma carreira| carreira)?[.!?]?$/.test(normalized)) {
+          setLastVoicePhrase(tr("Comando reconhecido: +1 carreira", "Comando reconocido: +1 vuelta"));
+        } else if ((spanishCommands ? /^(?:crochela )?(?:retroceder|volver)(?: una vuelta)?[.!?]?$/ : /^(?:crochela )?voltar(?: uma carreira| carreira)?[.!?]?$/).test(normalized)) {
           onChangeRowCount(Math.max(0, rowCountRef.current - 1));
-          setLastVoicePhrase('Comando reconhecido: voltar 1 carreira');
-        } else if (/^(?:crochela )?repetir(?: instrucao| passo)?[.!?]?$/.test(normalized)) {
+          setLastVoicePhrase(tr("Comando reconhecido: voltar 1 carreira", "Comando reconocido: restar 1 vuelta"));
+        } else if ((spanishCommands ? /^(?:crochela )?repetir(?: instruccion| paso)?[.!?]?$/ : /^(?:crochela )?repetir(?: instrucao| passo)?[.!?]?$/).test(normalized)) {
           speakRef.current();
-          setLastVoicePhrase('Comando reconhecido: repetir instrução');
+          setLastVoicePhrase(tr("Comando reconhecido: repetir instrução", "Comando reconocido: repetir instrucción"));
         }
       };
       rec.onerror = () => {
-        setVoiceCmdError('Microfone indisponível ou sem permissão neste navegador.');
+        setVoiceCmdError(tr("Microfone indisponível ou sem permissão neste navegador.", "Micrófono no disponible o sin permiso en este navegador."));
         setVoiceCmdActive(false);
       };
       rec.onend = () => {
@@ -252,7 +254,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
       setVoiceCmdError(null);
       setVoiceCmdActive(true);
     } catch {
-      setVoiceCmdError('Não foi possível iniciar o comando de voz neste aparelho.');
+      setVoiceCmdError(tr("Não foi possível iniciar o comando de voz neste aparelho.", "No se pudieron activar los comandos de voz en este dispositivo."));
       setVoiceCmdActive(false);
     }
   };
@@ -286,7 +288,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E4DDD0] text-sm font-semibold text-[#35332D] hover:bg-[#F1ECE1] inline-flex items-center gap-2 cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span>Ver receita completa</span>
+          <span>{tr("Ver receita completa", "Ver patrón completo")}</span>
         </button>
 
         <button
@@ -295,7 +297,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
           className="min-h-[44px] px-4 py-2 rounded-xl bg-white border border-[#E4DDD0] text-sm font-semibold text-[#48634E] hover:bg-[#EEF2E8] inline-flex items-center gap-2 cursor-pointer"
         >
           <BookOpen className="w-4 h-4" aria-hidden="true" />
-          <span>Consultar pontos</span>
+          <span>{tr("Consultar pontos", "Consultar puntos")}</span>
         </button>
       </div>
 
@@ -304,16 +306,14 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
       <section className="bg-white rounded-3xl border border-[#E4DDD0] p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wide text-[#48634E]">
-              Modo Estou Crochetando
-            </p>
+            <p className="text-xs font-bold uppercase tracking-wide text-[#48634E]">{tr("Modo Estou Crochetando", "Modo Estoy tejiendo")}</p>
             <h1 className="mt-0.5 font-display text-2xl sm:text-3xl font-bold text-[#35332D] leading-tight">
               {recipe.title}
             </h1>
           </div>
 
           <div className="text-right tabular-nums shrink-0">
-            <span className="text-xs font-medium text-[#615B51] block">Carreira atual</span>
+            <span className="text-xs font-medium text-[#615B51] block">{tr("Carreira atual", "Vuelta actual")}</span>
             <span
               data-testid="exec-row-counter"
               className="font-mono text-3xl sm:text-4xl font-bold text-[#48634E]"
@@ -332,8 +332,8 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
             />
           </div>
           <div className="flex items-center justify-between text-xs text-[#615B51] tabular-nums">
-            <span>{progressPct}% concluído</span>
-            <span>Salvamento automático ativo</span>
+            <span>{progressPct}{tr("% concluído", "% completado")}</span>
+            <span>{tr("Salvamento automático ativo", "Guardado automático activo")}</span>
           </div>
         </div>
       </section>
@@ -343,8 +343,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         <section className="bg-white rounded-3xl border-2 border-[#48634E]/35 p-5 sm:p-6 space-y-4 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDE6D9] pb-3">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-[#48634E] tabular-nums">
-                Passo {activeStep.number} de {recipe.steps.length}
+              <p className="text-xs font-bold uppercase tracking-wide text-[#48634E] tabular-nums">{tr("Passo ", "Paso ")}{activeStep.number} de {recipe.steps.length}
                 {activeStep.rowsRange ? ` · ${activeStep.rowsRange}` : ''}
               </p>
               <h2 className="mt-0.5 font-display text-xl sm:text-2xl font-bold text-[#35332D]">
@@ -359,7 +358,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
             )}
           </div>
 
-          <button type="button" onClick={() => isSpeaking ? stop() : handleSpeakActiveStep()} className="min-h-[48px] rounded-full border border-[#D8CFC0] bg-[#F9F6EF] px-5 font-semibold inline-flex gap-2 items-center cursor-pointer" aria-label={isSpeaking ? 'Parar leitura do passo' : 'Ouvir passo atual'}><Volume2 className="w-5 h-5" aria-hidden="true" />{isSpeaking ? 'Parar áudio' : 'Ouvir passo'}</button>
+          <button type="button" onClick={() => isSpeaking ? stop() : handleSpeakActiveStep()} className="min-h-[48px] rounded-full border border-[#D8CFC0] bg-[#F9F6EF] px-5 font-semibold inline-flex gap-2 items-center cursor-pointer" aria-label={isSpeaking ? tr("Parar leitura do passo", "Detener lectura del paso") : tr("Ouvir passo atual", "Escuchar paso actual")}><Volume2 className="w-5 h-5" aria-hidden="true" />{isSpeaking ? tr("Parar áudio", "Detener audio") : tr("Ouvir passo", "Escuchar paso")}</button>
           <ReadingInstruction comfort={comfort}>{activeStep.instruction}</ReadingInstruction>
           <RecipeStepGuide key={recipe.id+':'+activeStep.number} recipe={recipe} step={activeStep} completedRows={rowCount} speak={speak}/>
 
@@ -372,7 +371,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               className="min-h-[48px] px-2.5 sm:px-4 py-2 rounded-2xl border border-[#D8CFC0] bg-[#F9F6EF] text-xs sm:text-sm font-semibold text-[#35332D] hover:bg-[#F1ECE1] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Passo anterior</span>
+              <span>{tr("Passo anterior", "Paso anterior")}</span>
             </button>
             <button
               type="button"
@@ -380,7 +379,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               disabled={activeStepNumber >= recipe.steps.length}
               className="min-h-[52px] px-2.5 sm:px-4 py-2 rounded-2xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer"
             >
-              <span>Próximo passo</span>
+              <span>{tr("Próximo passo", "Paso siguiente")}</span>
               <ChevronRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </button>
           </div>
@@ -388,16 +387,15 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
       )}
 
       {/* Botões gigantes para usar com uma só mão */}
-      <section className="space-y-3" aria-label="Controles de carreira com uma mão">
+      <section className="space-y-3" aria-label={tr("Controles de carreira com uma mão", "Controles de vueltas para usar con una mano")}>
         <button
           type="button"
           onClick={handleIncrementRow}
           data-testid="exec-next-row-btn"
           className="w-full min-h-[96px] px-6 py-5 rounded-3xl bg-[#48634E] text-white hover:bg-[#354C3C] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-1 shadow-sm cursor-pointer"
         >
-          <span className="text-xl sm:text-2xl font-bold">+1 Próxima carreira</span>
-          <span className="text-xs sm:text-sm text-white/90 tabular-nums">
-            Toque fácil com uma mão · Carreira atual: {rowCount}
+          <span className="text-xl sm:text-2xl font-bold">{tr("+1 Próxima carreira", "+1 Vuelta siguiente")}</span>
+          <span className="text-xs sm:text-sm text-white/90 tabular-nums">{tr("Toque fácil com uma mão · Carreira atual: ", "Control con una mano · Vuelta actual: ")}{rowCount}
           </span>
         </button>
 
@@ -408,7 +406,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
             className="min-h-[56px] px-4 py-3 rounded-2xl bg-white border border-[#D8CFC0] text-sm sm:text-base font-semibold text-[#35332D] hover:bg-[#F1ECE1] inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <Minus className="w-5 h-5" aria-hidden="true" />
-            <span>Voltar 1 carreira</span>
+            <span>{tr("Voltar 1 carreira", "Restar 1 vuelta")}</span>
           </button>
 
           <button
@@ -429,12 +427,12 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
             {isSpeaking ? (
               <>
                 <Square className="w-4 h-4 fill-current" aria-hidden="true" />
-                <span>Parar leitura</span>
+                <span>{tr("Parar leitura", "Detener lectura")}</span>
               </>
             ) : (
               <>
                 <Volume2 className="w-5 h-5 text-[#48634E]" aria-hidden="true" />
-                <span>Ouvir instrução</span>
+                <span>{tr("Ouvir instrução", "Escuchar instrucción")}</span>
               </>
             )}
           </button>
@@ -459,7 +457,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
       {/* Recursos opcionais: velocidade da leitura, tela acesa, voz e cronômetro */}
       <section className="bg-white rounded-3xl border border-[#E4DDD0] p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm font-bold text-[#35332D]">Velocidade da leitura</span>
+          <span className="text-sm font-bold text-[#35332D]">{tr("Velocidade da leitura", "Velocidad de lectura")}</span>
           <div className="flex items-center gap-1 p-1 rounded-xl bg-[#F1ECE1]">
             {[0.85, 1.0, 1.15].map((speed) => (
               <button
@@ -477,12 +475,12 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         </div>
 
         <div className="w-full sm:w-auto space-y-1">
-            <label htmlFor="recipe-voice-choice" className="block text-sm font-semibold">Voz da leitura</label>
+            <label htmlFor="recipe-voice-choice" className="block text-sm font-semibold">{tr("Voz da leitura", "Voz de lectura")}</label>
             <select id="recipe-voice-choice" value={voices.some(v => v.voiceURI === voiceId) ? voiceId : ''} onChange={e => chooseVoice(e.target.value)} className="w-full min-h-[44px] rounded-xl border border-[#D8D4CC] bg-white px-3 text-sm">
-              <option value="">Automática (prioriza português do Brasil)</option>
+              <option value="">{tr("Automática (prioriza português do Brasil)", speechLanguage === "es" ? "Automática (prioriza el español)" : "Automática (portugués para este patrón)")}</option>
               {voices.map(v => <option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.lang}</option>)}
             </select>
-            <p className="text-xs text-[#575D59]">Vozes gratuitas disponíveis no seu aparelho.</p>
+            <p className="text-xs text-[#575D59]">{tr("Vozes gratuitas disponíveis no seu aparelho.", "Voces gratuitas disponibles en tu dispositivo.")}</p>
           </div>
         <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[#EDE6D9]">
           <button
@@ -494,7 +492,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
                 : 'border-[#E4DDD0] bg-[#F9F6EF] text-[#35332D]'
             }`}
           >
-            {showTimerBox ? 'Ocultar cronômetro' : 'Usar cronômetro opcional'}
+            {showTimerBox ? tr("Ocultar cronômetro", "Ocultar cronómetro") : tr("Usar cronômetro opcional", "Usar cronómetro opcional")}
           </button>
 
           {wakeLockSupported && (
@@ -509,7 +507,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               }`}
             >
               <Sun className="w-4 h-4" aria-hidden="true" />
-              <span>{keepScreenOn ? 'Tela mantida acesa' : 'Manter tela ligada'}</span>
+              <span>{keepScreenOn ? tr("Tela mantida acesa", "Pantalla encendida") : tr("Manter tela ligada", "Mantener la pantalla encendida")}</span>
             </button>
           )}
 
@@ -527,12 +525,12 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
               {voiceCmdActive ? (
                 <>
                   <Mic className="w-4 h-4" aria-hidden="true" />
-                  <span>Ouvindo comandos de voz</span>
+                  <span>{tr("Ouvindo comandos de voz", "Escuchando comandos de voz")}</span>
                 </>
               ) : (
                 <>
                   <MicOff className="w-4 h-4" aria-hidden="true" />
-                  <span>Ativar comandos de voz</span>
+                  <span>{tr("Ativar comandos de voz", "Activar comandos de voz")}</span>
                 </>
               )}
             </button>
@@ -540,9 +538,8 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         </div>
 
         {voiceCmdActive && (
-          <p className="text-xs text-[#48634E] bg-[#EEF2E8] rounded-xl px-3.5 py-2.5">
-            Fale claramente: <strong>“Próxima carreira”</strong>, <strong>“Voltar”</strong> ou{' '}
-            <strong>“Repetir instrução”</strong>.
+          <p className="text-xs text-[#48634E] bg-[#EEF2E8] rounded-xl px-3.5 py-2.5">{tr("Fale claramente: ", "Habla con claridad: ")}<strong>{tr("“Próxima carreira”", "«Siguiente vuelta»")}</strong>, <strong>{tr("“Voltar”", "«Retroceder»")}</strong>{tr(" ou", " o")}{' '}
+            <strong>{tr("“Repetir instrução”", "«Repetir instrucción»")}</strong>.
             {lastVoicePhrase ? ` (${lastVoicePhrase})` : ''}
           </p>
         )}
@@ -554,7 +551,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         {showTimerBox && (
           <div className="pt-3 border-t border-[#EDE6D9] flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="text-xs text-[#615B51] block">Tempo trabalhado na peça</span>
+              <span className="text-xs text-[#615B51] block">{tr("Tempo trabalhado na peça", "Tiempo dedicado a la pieza")}</span>
               <span className="font-mono text-2xl font-bold text-[#35332D] tabular-nums">
                 {formatDuration(timerSeconds)}
               </span>
@@ -586,7 +583,7 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
                   setIsTimerRunning(false);
                   onChangeTimerSeconds(0);
                 }}
-                aria-label="Zerar cronômetro"
+                aria-label={tr("Zerar cronômetro", "Reiniciar cronómetro")}
                 className="min-h-[44px] px-3 py-2 rounded-xl border border-[#D8CFC0] text-xs font-semibold text-[#35332D] cursor-pointer"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -601,23 +598,19 @@ export const CrochetingModeView: React.FC<CrochetingModeViewProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Consultar pontos sem sair da receita"
+          aria-label={tr("Consultar pontos sem sair da receita", "Consultar puntos sin salir del patrón")}
           className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
         >
           <div className="bg-[#F9F6EF] w-full max-w-4xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl border border-[#E4DDD0] flex flex-col overflow-hidden shadow-xl">
             <div className="px-5 py-4 bg-white border-b border-[#E4DDD0] flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#35332D]">
-                  Aprenda e consulte pontos
-                </h2>
-                <p className="text-xs text-[#615B51]">
-                  Seu progresso em {recipe.title} continua salvo ao fechar esta janela.
-                </p>
+                <h2 className="font-display text-xl font-bold text-[#35332D]">{tr("Aprenda e consulte pontos", "Aprende y consulta los puntos")}</h2>
+                <p className="text-xs text-[#615B51]">{tr("Seu progresso em ", "Tu progreso en ")}{recipe.title}{tr(" continua salvo ao fechar esta janela.", " se conserva al cerrar esta ventana.")}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowInlineLearn(false)}
-                aria-label="Fechar guia de pontos"
+                aria-label={tr("Fechar guia de pontos", "Cerrar guía de puntos")}
                 className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E4DDD0] bg-white flex items-center justify-center text-[#35332D] cursor-pointer"
               >
                 <X className="w-5 h-5" aria-hidden="true" />

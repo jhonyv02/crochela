@@ -19,6 +19,9 @@ import {
 import { tr } from '../i18n';
 import { localizeRecipe } from '../data/localizeRecipe';
 
+const quickPriceEs = new Intl.NumberFormat('es-419', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const formatQuickPrice = (amount: number) => tr(formatBRL(amount), quickPriceEs.format(amount));
+
 export type ToolsSubTab = 'contador' | 'preco' | 'materiais';
 
 interface ToolsViewProps {
@@ -481,7 +484,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="calc-material" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  {tr("Custo dos materiais (R$)", "Costo de los materiales (R$)")}
+                  {tr("Custo dos materiais (R$)", "Costo de los materiales (moneda local)")}
                 </label>
                 <input
                   id="calc-material"
@@ -496,7 +499,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               <div>
                 <label htmlFor="calc-extras" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  {tr("Embalagem e extras (R$)", "Empaque y extras (R$)")}
+                  {tr("Embalagem e extras (R$)", "Empaque y extras (moneda local)")}
                 </label>
                 <input
                   id="calc-extras"
@@ -526,7 +529,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               <div>
                 <label htmlFor="calc-rate" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  {tr("Valor da sua hora (R$/h)", "Valor de tu hora (R$/h)")}
+                  {tr("Valor da sua hora (R$/h)", "Valor de tu hora (moneda local)")}
                 </label>
                 <input
                   id="calc-rate"
@@ -568,12 +571,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
-              <span className="text-sm font-semibold text-[#48634E]">{tr("Preço sugerido de venda", "Precio de venta sugerido")}</span>
+              <span className="text-sm font-semibold text-[#48634E]">{tr("Preço sugerido de venda", "Precio de venta sugerido (moneda local)")}</span>
               <p
                 data-testid="price-suggested-total"
                 className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#35332D] tabular-nums"
               >
-                {formatBRL(priceResult.suggestedPrice)}
+                {formatQuickPrice(priceResult.suggestedPrice)}
               </p>
             </div>
 
@@ -581,19 +584,19 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               <div className="flex items-center justify-between">
                 <dt className="text-[#615B51]">{tr("Materiais + extras", "Materiales + extras")}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
-                  {formatBRL(priceResult.materialAndExtras)}
+                  {formatQuickPrice(priceResult.materialAndExtras)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-[#615B51]">{tr(`Sua mão de obra (${hoursWorked}h)`, `Tu mano de obra (${hoursWorked} h)`)}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
-                  {formatBRL(priceResult.laborCost)}
+                  {formatQuickPrice(priceResult.laborCost)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
                 <dt className="text-[#615B51]">{tr("Custo base total", "Costo base total")}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
-                  {formatBRL(priceResult.baseCost)}
+                  {formatQuickPrice(priceResult.baseCost)}
                 </dd>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#EDE6D9]">
@@ -601,7 +604,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   {tr(`Acréscimo adicional (${profitMarginPercent}%)`, `Recargo adicional (${profitMarginPercent}%)`)}
                 </dt>
                 <dd className="font-mono font-bold text-[#48634E] tabular-nums">
-                  {formatBRL(priceResult.profitAmount)}
+                  {formatQuickPrice(priceResult.profitAmount)}
                 </dd>
               </div>
             </dl>

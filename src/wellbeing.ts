@@ -1,15 +1,16 @@
+import { tr } from './i18n';
 export const JOURNEY_STEPS = [
- {title:'Escolha sua peça',detail:'Escolha uma receita simples, de preferência de nível Iniciante.'},
- {title:'Separe os materiais',detail:'Confira a lista da receita e marque o que já tem.'},
- {title:'Pratique os pontos',detail:'Faça uma pequena amostra e confira o tamanho antes de começar.'},
- {title:'Comece sua peça',detail:'Abra a receita e avance uma carreira de cada vez. Use o contador.'},
- {title:'Confira seu trabalho',detail:'Compare as medidas e os pontos com as instruções. Corrija antes de avançar.'},
- {title:'Faça o acabamento',detail:'Conclua as etapas restantes e arremate conforme a receita.'},
- {title:'Registre sua conquista',detail:'Marque a receita como concluída e, se quiser, adicione uma foto em Minhas peças.'}
+ {title:tr("Escolha sua peça", "Elige tu pieza"),detail:tr("Escolha uma receita simples, de preferência de nível Iniciante.", "Elige un patrón sencillo, de preferencia para principiantes.")},
+ {title:tr("Separe os materiais", "Prepara los materiales"),detail:tr("Confira a lista da receita e marque o que já tem.", "Revisa la lista del patrón y marca lo que ya tienes.")},
+ {title:tr("Pratique os pontos", "Practica los puntos"),detail:tr("Faça uma pequena amostra e confira o tamanho antes de começar.", "Teje una pequeña muestra y comprueba el tamaño antes de empezar.")},
+ {title:tr("Comece sua peça", "Empieza tu pieza"),detail:tr("Abra a receita e avance uma carreira de cada vez. Use o contador.", "Abre el patrón y avanza una vuelta a la vez. Usa el contador.")},
+ {title:tr("Confira seu trabalho", "Revisa tu trabajo"),detail:tr("Compare as medidas e os pontos com as instruções. Corrija antes de avançar.", "Compara las medidas y los puntos con las instrucciones. Corrige antes de avanzar.")},
+ {title:tr("Faça o acabamento", "Dale el acabado"),detail:tr("Conclua as etapas restantes e arremate conforme a receita.", "Completa los pasos restantes y remata según el patrón.")},
+ {title:tr("Registre sua conquista", "Registra tu logro"),detail:tr("Marque a receita como concluída e, se quiser, adicione uma foto em Minhas peças.", "Marca el patrón como terminado y, si quieres, agrega una foto en Mis piezas.")}
 ] as const;
 export const FEEDBACK_REASONS = {
- recipes:'Entender as receitas', count:'Contar os pontos e carreiras', materials:'Escolher fios e materiais',
- finish:'Terminar minhas peças', pricing:'Calcular o preço das peças', app:'Usar o aplicativo', other:'Outra dificuldade'
+ recipes:tr("Entender as receitas", "Entender los patrones"), count:tr("Contar os pontos e carreiras", "Contar los puntos y las vueltas"), materials:tr("Escolher fios e materiais", "Elegir hilos y materiales"),
+ finish:tr("Terminar minhas peças", "Terminar mis piezas"), pricing:tr("Calcular o preço das peças", "Calcular el precio de las piezas"), app:tr("Usar o aplicativo", "Usar la aplicación"), other:tr("Outra dificuldade", "Otra dificultad")
 } as const;
 export type FeedbackReason = keyof typeof FEEDBACK_REASONS;
 export function isFeedbackReason(x:unknown): x is FeedbackReason {

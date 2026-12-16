@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import React from 'react';
 import { AlertCircle } from 'lucide-react';
 import type { VerifiedChartType } from '../types/crochet';
@@ -18,12 +19,12 @@ export const RecipeChartDiagram: React.FC<RecipeChartDiagramProps> = ({
       <div className="rounded-2xl border border-[#E5E2DC] bg-[#FAFAF8] p-4 space-y-1.5 text-sm text-[#575D59]">
         <p className="font-semibold text-[#1F2421]">
           {needsTechnicalReview
-            ? 'Receita marcada para revisão técnica de gráfico'
-            : 'Siga o passo a passo por carreira abaixo'}
+            ? tr("Receita marcada para revisão técnica de gráfico", "Patrón marcado para revisión técnica del gráfico")
+            : tr("Siga o passo a passo por carreira abaixo", "Sigue las instrucciones por vuelta a continuación")}
         </p>
         <p className="text-xs leading-relaxed">
           {reviewNote ||
-            'Esta modelagem varia conforme o tamanho ou tensão do ponto, por isso exibimos apenas instruções escritas verificadas sem gráfico genérico inventado.'}
+            tr("Esta modelagem varia conforme o tamanho ou tensão do ponto, por isso exibimos apenas instruções escritas verificadas sem gráfico genérico inventado.", "El diseño varía según el tamaño o la tensión. Por eso mostramos las instrucciones escritas sin añadir un gráfico genérico.")}
         </p>
       </div>
     );
@@ -33,12 +34,9 @@ export const RecipeChartDiagram: React.FC<RecipeChartDiagramProps> = ({
     <div className="rounded-2xl border border-[#E5E2DC] bg-white p-4 sm:p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-bold text-[#1F2421]">
-            Esquema estrutural de leitura ({getChartTitle(chartType)})
+          <h3 className="text-base font-bold text-[#1F2421]">{tr("Esquema estrutural de leitura (", "Esquema de referencia (")}{getChartTitle(chartType)})
           </h3>
-          <p className="text-xs text-[#575D59]">
-            Base verificada para orientar o início e a distribuição dos aumentos.
-          </p>
+          <p className="text-xs text-[#575D59]">{tr("Base verificada para orientar o início e a distribuição dos aumentos.", "Base de referencia para empezar y distribuir los aumentos.")}</p>
         </div>
       </div>
 
@@ -66,26 +64,26 @@ export const RecipeChartDiagram: React.FC<RecipeChartDiagramProps> = ({
 function getChartTitle(type: VerifiedChartType): string {
   switch (type) {
     case 'circular_12pa':
-      return 'Base circular 12 pa';
+      return tr("Base circular 12 pa", "Base circular de 12 puntos altos");
     case 'granny_square':
-      return 'Quadrado da vovó (Granny)';
+      return tr("Quadrado da vovó (Granny)", "Cuadrado de la abuela (granny)");
     case 'mesh_grid':
-      return 'Rede filé / ponto tela';
+      return tr("Rede filé / ponto tela", "Malla / punto de red");
     case 'oval_base':
-      return 'Base oval com leques nas pontas';
+      return tr("Base oval com leques nas pontas", "Base ovalada con abanicos en los extremos");
   }
 }
 
 function getChartLegend(type: VerifiedChartType): string {
   switch (type) {
     case 'circular_12pa':
-      return 'Legenda: anel central tracejado = Anel Mágico · traços verticais = Ponto Alto (12 na 1ª volta, 24 na 2ª) · ponto cheio = Ponto Baixíssimo de fechamento.';
+      return tr("Legenda: anel central tracejado = Anel Mágico · traços verticais = Ponto Alto (12 na 1ª volta, 24 na 2ª) · ponto cheio = Ponto Baixíssimo de fechamento.", "Leyenda: anillo central punteado = anillo mágico · líneas verticales = punto alto (12 en la 1.ª vuelta y 24 en la 2.ª) · punto sólido = punto deslizado de cierre.");
     case 'granny_square':
-      return 'Legenda: centro circular = Anel Mágico · conjuntos de 3 barras = bloquinhos de 3 Pontos Altos · arcos nos cantos = 2 ou 3 correntinhas de quina.';
+      return tr("Legenda: centro circular = Anel Mágico · conjuntos de 3 barras = bloquinhos de 3 Pontos Altos · arcos nos cantos = 2 ou 3 correntinhas de quina.", "Leyenda: centro circular = anillo mágico · grupos de 3 barras = 3 puntos altos · arcos en las esquinas = 2 o 3 cadenetas.");
     case 'mesh_grid':
-      return 'Legenda: traços verticais = Pontos Altos formando colunas · óvalos horizontais = correntinhas de espaço entre colunas.';
+      return tr("Legenda: traços verticais = Pontos Altos formando colunas · óvalos horizontais = correntinhas de espaço entre colunas.", "Leyenda: líneas verticales = puntos altos que forman columnas · óvalos horizontales = cadenetas de separación.");
     case 'oval_base':
-      return 'Legenda: óvalos centrais = cordão de correntinhas iniciais · laterais retas sem aumento · pontas em leque com aumentos distribuídos nas curvas.';
+      return tr("Legenda: óvalos centrais = cordão de correntinhas iniciais · laterais retas sem aumento · pontas em leque com aumentos distribuídos nas curvas.", "Leyenda: óvalos centrales = cadenetas iniciales · lados rectos sin aumento · extremos en abanico con aumentos repartidos en las curvas.");
   }
 }
 
@@ -96,7 +94,7 @@ const CircularChartSvg: React.FC = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth="2.2"
-    aria-label="Gráfico de base circular com 12 pontos altos"
+    aria-label={tr("Gráfico de base circular com 12 pontos altos", "Gráfico de base circular con 12 puntos altos")}
   >
     <circle cx="120" cy="120" r="18" strokeDasharray="4 4" />
     <circle cx="120" cy="120" r="50" strokeOpacity="0.22" />
@@ -129,7 +127,7 @@ const GrannySquareSvg: React.FC = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth="2.2"
-    aria-label="Gráfico de quadrado da vovó com bloquinhos de três pontos altos"
+    aria-label={tr("Gráfico de quadrado da vovó com bloquinhos de três pontos altos", "Gráfico de cuadrado de la abuela con grupos de tres puntos altos")}
   >
     <circle cx="120" cy="120" r="14" strokeDasharray="4 4" />
     <rect x="66" y="66" width="108" height="108" rx="12" strokeOpacity="0.22" />
@@ -161,7 +159,7 @@ const MeshGridSvg: React.FC = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth="2.2"
-    aria-label="Gráfico de ponto tela em malha aberta"
+    aria-label={tr("Gráfico de ponto tela em malha aberta", "Gráfico de punto de red en malla abierta")}
   >
     {[24, 62, 100].map((y) => (
       <g key={y}>
@@ -189,7 +187,7 @@ const OvalBaseSvg: React.FC = () => (
     fill="none"
     stroke="currentColor"
     strokeWidth="2.2"
-    aria-label="Gráfico de base oval com leques nas pontas"
+    aria-label={tr("Gráfico de base oval com leques nas pontas", "Gráfico de base ovalada con abanicos en los extremos")}
   >
     <rect x="24" y="24" width="232" height="112" rx="56" strokeOpacity="0.22" />
     <rect x="46" y="46" width="188" height="68" rx="34" strokeOpacity="0.22" />

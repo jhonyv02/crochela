@@ -11,12 +11,22 @@ export function resolveLanguage(preferred: string | null, stored: string | null,
 }
 function currentLanguage(): CrochelaLanguage {
   if (typeof window === 'undefined') return 'pt';
-  const requested = /^\/quiz-latam\/?$/.test(window.location.pathname) ? 'es' : new URLSearchParams(window.location.search).get('lang');
+  const path = window.location.pathname.replace(/\/+$/, '');
+  const appRoute = path === '/app' || path === '/login';
+  const explicit = new URLSearchParams(window.location.search).get('lang');
+  const requested = path === '/quiz-latam' ? 'es' : explicit;
   let stored: string | null = null;
+  let appPreference: string | null = null;
   try { stored = window.sessionStorage.getItem('crochela:language'); } catch {}
-  const selected = resolveLanguage(requested, stored, navigator.languages?.length ? navigator.languages : [navigator.language]);
+  if (appRoute) {
+    try { appPreference = window.localStorage.getItem('crochela:app-language'); } catch {}
+  }
+  const selected = resolveLanguage(requested, appPreference ?? stored, navigator.languages?.length ? navigator.languages : [navigator.language]);
   if (requested && /^(es|pt)([-_][a-z]{2})?$/i.test(requested)) {
     try { window.sessionStorage.setItem('crochela:language', selected); } catch {}
+    if (appRoute && explicit) {
+      try { window.localStorage.setItem('crochela:app-language', selected); } catch {}
+    }
   }
   return selected;
 }

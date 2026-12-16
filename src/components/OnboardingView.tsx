@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import React from 'react';
 import { ArrowRight, BookOpen, HeartHandshake, Store } from 'lucide-react';
 import type { CrochetUsageGoal } from '../types/crochet';
@@ -16,20 +17,20 @@ const GOAL_OPTIONS: {
 }[] = [
   {
     id: 'aprendendo',
-    title: 'Estou aprendendo',
-    description: 'Quero receitas fáceis, passo a passo calmo e lições claras de pontos básicos.',
+    title: tr("Estou aprendendo", "Estoy aprendiendo"),
+    description: tr("Quero receitas fáceis, passo a passo calmo e lições claras de pontos básicos.", "Quiero patrones fáciles, instrucciones a mi ritmo y lecciones claras de puntos básicos."),
     icon: BookOpen,
   },
   {
     id: 'hobby',
-    title: 'Faço por diversão',
-    description: 'Quero contar carreiras sem me perder, ouvir a receita e organizar minhas peças.',
+    title: tr("Faço por diversão", "Tejo por diversión"),
+    description: tr("Quero contar carreiras sem me perder, ouvir a receita e organizar minhas peças.", "Quiero contar las vueltas sin perderme, escuchar el patrón y organizar mis piezas."),
     icon: HeartHandshake,
   },
   {
     id: 'negocio',
-    title: 'Faço para vender',
-    description: 'Quero calcular preço com margem real, controlar encomendas, clientes e estoque de fios.',
+    title: tr("Faço para vender", "Tejo para vender"),
+    description: tr("Quero calcular preço com margem real, controlar encomendas, clientes e estoque de fios.", "Quiero calcular precios con un margen real y organizar pedidos, clientes e hilos."),
     icon: Store,
   },
 ];
@@ -49,15 +50,10 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
       >
         <div className="space-y-2">
           <p className="text-sm font-semibold text-[#1B5E4A]">
-            {firstName ? `Que bom ter você aqui, ${firstName}!` : 'Boas-vindas à Crochela'}
+            {firstName ? tr(`Que bom ter você aqui, ${firstName}!`, `¡Qué gusto tenerte aquí, ${firstName}!`) : tr("Boas-vindas à Crochela", "Te damos la bienvenida a Crochela")}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] text-balance">
-            Como você utiliza o crochê?
-          </h1>
-          <p className="text-sm sm:text-base text-[#575D59] leading-relaxed">
-            Escolha a opção que mais combina com você hoje. Todas as áreas continuam livres para
-            acessar quando quiser.
-          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#1F2421] text-balance">{tr("Como você utiliza o crochê?", "¿Para qué haces crochet?")}</h1>
+          <p className="text-sm sm:text-base text-[#575D59] leading-relaxed">{tr("Escolha a opção que mais combina com você hoje. Todas as áreas continuam livres para acessar quando quiser.", "Elige la opción que mejor te represente hoy. Podrás entrar a las demás áreas cuando quieras.")}</p>
         </div>
 
         <div className="space-y-3">
@@ -92,9 +88,7 @@ export const OnboardingView: React.FC<OnboardingViewProps> = ({
             type="button"
             onClick={onSkip}
             className="min-h-[44px] px-4 py-2 rounded-xl text-sm font-semibold text-[#575D59] hover:text-[#1F2421] hover:bg-[#F1EFEA] cursor-pointer"
-          >
-            Pular apresentação
-          </button>
+          >{tr("Pular apresentação", "Omitir presentación")}</button>
         </div>
       </div>
     </div>

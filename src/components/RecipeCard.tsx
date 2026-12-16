@@ -3,7 +3,7 @@ import { Heart, CheckCircle2, ArrowRight } from 'lucide-react';
 import type { Recipe } from '../types/crochet';
 import { formatTimeMinutes } from '../utils/crochetLogic';
 import { RecipeImage } from './RecipeImage';
-import { localizeDifficulty, localizeRecipe } from '../data/localizeRecipe';
+import { localizeDifficulty, localizeRecipe, recipeLanguage } from '../data/localizeRecipe';
 import { language, tr } from '../i18n';
 
 const categoryEs: Record<Recipe['category'], string> = {
@@ -52,6 +52,13 @@ const spanishCardCopy: Partial<Record<string, Pick<Recipe, 'title' | 'yarn' | 's
   }
 };
 
+export function recipeDisplayCopy(recipe: Recipe): Recipe {
+  if (language !== 'es') return recipe;
+  if (recipeLanguage(recipe.id) === 'es') return localizeRecipe(recipe);
+  const copy = spanishCardCopy[recipe.id];
+  return copy ? { ...recipe, ...copy } : recipe;
+}
+
 interface RecipeCardProps {
   recipe: Recipe;
   isFavorite: boolean;
@@ -73,9 +80,7 @@ export const RecipeCard: React.FC<RecipeCardProps> = ({
   onOpenRecipe,
   onToggleFavorite,
 }) => {
-  const localized = localizeRecipe(recipe);
-  const cardCopy = language === 'es' ? spanishCardCopy[recipe.id] : undefined;
-  const displayRecipe = cardCopy ? { ...localized, ...cardCopy } : localized;
+  const displayRecipe = recipeDisplayCopy(recipe);
   return (
     <article className="group bg-white rounded-2xl border border-[#E4DDD0] overflow-hidden flex flex-col transition-transform duration-150 hover:-translate-y-0.5">
       <div className="relative aspect-square sm:aspect-[4/3] bg-[#F1ECE1] overflow-hidden">

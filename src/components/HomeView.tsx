@@ -1,3 +1,5 @@
+import { tr } from '../i18n';
+import { localizeRecipeCategory, recipeDisplayCopy } from './RecipeCard';
 import React from 'react';
 import {
   ArrowRight,
@@ -52,6 +54,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const firstName = userName?.trim().split(/\s+/)[0];
 
+  const displayLastRecipe = lastRecipe ? recipeDisplayCopy(lastRecipe) : null;
   const hasRecipeInProgress = lastRecipe !== null;
   const recipeProgressPct = lastRecipe
     ? Math.min(100, Math.round((lastRecipeRows / Math.max(1, lastRecipe.targetRows)) * 100))
@@ -74,14 +77,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Mensagem acolhedora principal */}
       <section className="space-y-1.5">
         {firstName && (
-          <p className="text-sm font-semibold text-[#1B5E4A]">Olá, {firstName}</p>
+          <p className="text-sm font-semibold text-[#1B5E4A]">{tr("Olá, ", "Hola, ")}{firstName}</p>
         )}
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421] leading-tight text-balance">
-          O que vamos crochetar hoje? 🧶
-        </h1>
-        <p className="text-sm sm:text-base text-[#575D59]">
-          Escolha por onde começar com botões grandes e fáceis de usar no celular.
-        </p>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421] leading-tight text-balance">{tr("O que vamos crochetar hoje? 🧶", "¿Qué vamos a tejer hoy? 🧶")}</h1>
+        <p className="text-sm sm:text-base text-[#575D59]">{tr("Escolha por onde começar com botões grandes e fáceis de usar no celular.", "Elige por dónde empezar con botones grandes y fáciles de usar en el celular.")}</p>
       </section>
 
       {/* Cartão de destaque: Continue sua peça ou Comece sua primeira peça */}
@@ -94,8 +93,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="sm:col-span-4 aspect-[4/3] rounded-2xl overflow-hidden bg-[#F1EFEA] border border-[#E5E2DC]">
               <RecipeImage
                 src={lastRecipe.imageUrl}
-                alt={`Foto da peça ${lastRecipe.title}`}
-                title={lastRecipe.title}
+                alt={tr(`Foto da peça ${displayLastRecipe?.title ?? lastRecipe.title}`, `Foto de la pieza ${displayLastRecipe?.title ?? lastRecipe.title}`)}
+                title={displayLastRecipe?.title ?? lastRecipe.title}
                 loading="eager"
                 className="w-full h-full"
               />
@@ -108,14 +107,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A] inline-flex items-center gap-1.5"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                  <span>Continue sua peça</span>
+                  <span>{tr("Continue sua peça", "Continúa tu pieza")}</span>
                 </p>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">
-                  {lastRecipe.title}
+                  {displayLastRecipe?.title ?? lastRecipe.title}
                 </h2>
-                <p className="text-sm text-[#575D59] tabular-nums">
-                  Carreira atual: <strong className="text-[#1F2421]">{lastRecipeRows}</strong> de{' '}
-                  {lastRecipe.targetRows} · Passo {clampedStep} de {lastRecipe.steps.length}
+                <p className="text-sm text-[#575D59] tabular-nums">{tr("Carreira atual: ", "Vuelta actual: ")}<strong className="text-[#1F2421]">{lastRecipeRows}</strong> de{' '}
+                  {lastRecipe.targetRows}{tr(" · Passo ", " · Paso ")}{clampedStep} de {lastRecipe.steps.length}
                 </p>
               </div>
 
@@ -127,8 +125,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   />
                 </div>
                 <p className="text-xs font-medium text-[#575D59] tabular-nums">
-                  {recipeProgressPct}% concluído
-                </p>
+                  {recipeProgressPct}{tr("% concluído", "% completado")}</p>
               </div>
 
               <button
@@ -136,7 +133,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => onContinueRecipe(lastRecipe.id)}
                 className="w-full sm:w-auto min-h-[52px] px-6 py-3 rounded-2xl bg-[#1B5E4A] text-white text-base font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Continuar de onde parei</span>
+                <span>{tr("Continuar de onde parei", "Continuar donde me quedé")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -149,7 +146,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="sm:col-span-4 aspect-[4/3] rounded-2xl overflow-hidden bg-[#F1EFEA] border border-[#E5E2DC]">
               <RecipeImage
                 src={activeCustomProject.photoDataUrl || HERO_IMAGE}
-                alt={`Foto da peça ${activeCustomProject.name}`}
+                alt={tr(`Foto da peça ${activeCustomProject.name}`, `Foto de la pieza ${activeCustomProject.name}`)}
                 title={activeCustomProject.name}
                 loading="eager"
                 className="w-full h-full"
@@ -163,13 +160,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A] inline-flex items-center gap-1.5"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                  <span>Continue sua peça</span>
+                  <span>{tr("Continue sua peça", "Continúa tu pieza")}</span>
                 </p>
                 <h2 className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">
                   {activeCustomProject.name}
                 </h2>
-                <p className="text-sm text-[#575D59] tabular-nums">
-                  Carreira atual:{' '}
+                <p className="text-sm text-[#575D59] tabular-nums">{tr("Carreira atual:", "Vuelta actual:")}{' '}
                   <strong className="text-[#1F2421]">{activeCustomProject.currentRows}</strong> de{' '}
                   {activeCustomProject.targetRows}
                   {activeCustomProject.material ? ` · ${activeCustomProject.material}` : ''}
@@ -188,7 +184,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={onOpenMyProjects}
                 className="w-full sm:w-auto min-h-[52px] px-6 py-3 rounded-2xl bg-[#1B5E4A] text-white text-base font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Continuar de onde parei</span>
+                <span>{tr("Continuar de onde parei", "Continuar donde me quedé")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -201,7 +197,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="sm:col-span-5 aspect-[4/3] rounded-2xl overflow-hidden bg-[#F1EFEA] border border-[#E5E2DC]">
               <RecipeImage
                 src={HERO_IMAGE}
-                alt="Peças de crochê artesanais para iniciar sua primeira peça"
+                alt={tr("Peças de crochê artesanais para iniciar sua primeira peça", "Piezas de crochet hechas a mano para inspirar tu primer proyecto")}
                 title="Crochela"
                 loading="eager"
                 className="w-full h-full"
@@ -213,16 +209,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <p
                   id="continue-piece-title"
                   className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A]"
-                >
-                  Continue sua peça
-                </p>
-                <h2 className="font-display text-2xl font-bold text-[#1F2421]">
-                  Nenhuma peça em andamento ainda
-                </h2>
-                <p className="text-sm sm:text-base text-[#575D59] leading-relaxed">
-                  Escolha uma das {totalRecipesCount} receitas em passo a passo e entre no modo
-                  guiado com contador de carreiras e leitura em voz alta.
-                </p>
+                >{tr("Continue sua peça", "Continúa tu pieza")}</p>
+                <h2 className="font-display text-2xl font-bold text-[#1F2421]">{tr("Nenhuma peça em andamento ainda", "Aún no tienes ninguna pieza en curso")}</h2>
+                <p className="text-sm sm:text-base text-[#575D59] leading-relaxed">{tr("Escolha uma das ", "Elige uno de los ")}{totalRecipesCount}{tr(" receitas em passo a passo e entre no modo guiado com contador de carreiras e leitura em voz alta.", " patrones paso a paso y usa el modo guiado con contador de vueltas y lectura en voz alta.")}</p>
               </div>
 
               <button
@@ -230,7 +219,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => onOpenRecipes()}
                 className="w-full sm:w-auto min-h-[52px] px-6 py-3 rounded-2xl bg-[#1B5E4A] text-white text-base font-bold hover:bg-[#144838] inline-flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Começar minha primeira peça</span>
+                <span>{tr("Começar minha primeira peça", "Empezar mi primera pieza")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -240,9 +229,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Quatro atalhos principais */}
       <section aria-labelledby="shortcuts-heading" className="space-y-3.5">
-        <h2 id="shortcuts-heading" className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">
-          Atalhos rápidos
-        </h2>
+        <h2 id="shortcuts-heading" className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">{tr("Atalhos rápidos", "Atajos")}</h2>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <button
@@ -254,12 +241,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <Search className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <span className="block text-sm sm:text-base font-bold text-[#1F2421]">
-                Encontrar receitas
-              </span>
+              <span className="block text-sm sm:text-base font-bold text-[#1F2421]">{tr("Encontrar receitas", "Encontrar patrones")}</span>
               <span className="block text-xs text-[#575D59] mt-0.5 tabular-nums">
-                {totalRecipesCount} receitas prontas
-              </span>
+                {totalRecipesCount}{tr(" receitas prontas", " patrones disponibles")}</span>
             </div>
           </button>
 
@@ -272,12 +256,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <Calculator className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <span className="block text-sm sm:text-base font-bold text-[#1F2421]">
-                Calcular preço
-              </span>
-              <span className="block text-xs text-[#575D59] mt-0.5">
-                Custo, horas e margem
-              </span>
+              <span className="block text-sm sm:text-base font-bold text-[#1F2421]">{tr("Calcular preço", "Calcular precio")}</span>
+              <span className="block text-xs text-[#575D59] mt-0.5">{tr("Custo, horas e margem", "Costo, horas y margen")}</span>
             </div>
           </button>
 
@@ -290,12 +270,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <Plus className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <span className="block text-sm sm:text-base font-bold text-[#1F2421]">
-                Contar carreiras
-              </span>
-              <span className="block text-xs text-[#575D59] mt-0.5">
-                Botão grande +1
-              </span>
+              <span className="block text-sm sm:text-base font-bold text-[#1F2421]">{tr("Contar carreiras", "Contar vueltas")}</span>
+              <span className="block text-xs text-[#575D59] mt-0.5">{tr("Botão grande +1", "Botón grande +1")}</span>
             </div>
           </button>
 
@@ -308,12 +284,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <BookOpen className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <span className="block text-sm sm:text-base font-bold text-[#1F2421]">
-                Aprender pontos
-              </span>
-              <span className="block text-xs text-[#575D59] mt-0.5">
-                Do zero ao gráfico
-              </span>
+              <span className="block text-sm sm:text-base font-bold text-[#1F2421]">{tr("Aprender pontos", "Aprender puntos")}</span>
+              <span className="block text-xs text-[#575D59] mt-0.5">{tr("Do zero ao gráfico", "Desde cero hasta el gráfico")}</span>
             </div>
           </button>
         </div>
@@ -327,9 +299,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           >
             <span className="flex items-center gap-3 min-w-0">
               <Sparkles className="w-5 h-5 text-[#1B5E4A] shrink-0" aria-hidden="true" />
-              <span className="text-sm font-bold text-[#1F2421] truncate">
-                Tirar dúvida ou enviar foto para a Assistente
-              </span>
+              <span className="text-sm font-bold text-[#1F2421] truncate">{tr("Tirar dúvida ou enviar foto para a Assistente", "Hacer una pregunta o enviar una foto a la asistente")}</span>
             </span>
             <ArrowRight className="w-4 h-4 text-[#575D59] shrink-0" aria-hidden="true" />
           </button>
@@ -347,8 +317,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               )}
               <span className="text-sm font-bold text-[#1F2421] truncate">
                 {usageGoal === 'negocio'
-                  ? 'Abrir Meu Negócio (encomendas e preços)'
-                  : 'Ver minhas peças e anotações'}
+                  ? tr("Abrir Meu Negócio (encomendas e preços)", "Abrir Mi Negocio (pedidos y precios)")
+                  : tr("Ver minhas peças e anotações", "Ver mis piezas y notas")}
               </span>
             </span>
             <ArrowRight className="w-4 h-4 text-[#575D59] shrink-0" aria-hidden="true" />
@@ -359,9 +329,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Categorias de receitas com imagens correspondentes */}
       <section aria-labelledby="categories-heading" className="space-y-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="categories-heading" className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">
-            Categorias de receitas
-          </h2>
+          <h2 id="categories-heading" className="font-display text-xl sm:text-2xl font-bold text-[#1F2421]">{tr("Categorias de receitas", "Categorías de patrones")}</h2>
           <button
             type="button"
             onClick={() => onOpenRecipes()}
@@ -382,15 +350,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <div className="aspect-[4/3] bg-[#F1EFEA] overflow-hidden">
                 <RecipeImage
                   src={CATEGORY_IMAGES[category]}
-                  alt={`Categoria ${category}`}
-                  title={category}
+                  alt={tr(`Categoria ${category}`, `Categoría ${localizeRecipeCategory(category)}`)}
+                  title={localizeRecipeCategory(category)}
                   loading="lazy"
                   className="w-full h-full transition-transform duration-300 group-hover:scale-[1.03]"
                 />
               </div>
               <div className="p-3 sm:p-3.5">
                 <span className="block text-sm sm:text-base font-bold text-[#1F2421] truncate">
-                  {category}
+                  {localizeRecipeCategory(category)}
                 </span>
               </div>
             </button>
