@@ -187,6 +187,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const [showResultIntro, setShowResultIntro] = useState(false);
   const plansHeading = useRef<HTMLDivElement>(null);
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
+  const [preparedCheckoutUrl, setPreparedCheckoutUrl] = useState<string | null>(null);
   const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const started = useRef(false);
@@ -210,7 +211,22 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const demoRecipe = compactRecipe ?? featuredRecipe ?? recipes?.[0];
   const localizedDemoRecipe = useCompactResult && demoRecipe ? localizeRecipe(demoRecipe) : undefined;
   const shouldLoadRecipes = step >= 2;
+  const shouldPrepareCheckout = step >= 1 && paymentMarket === 'international' && isSpanishLatamQuiz();
   const showResult = !question;
+
+  // Resolve the current offer while the visitor answers, without contacting Cakto
+  // or changing click tracking. If not ready, the button uses its existing redirect.
+  useEffect(() => {
+    if (!shouldPrepareCheckout || preparedCheckoutUrl) return;
+    const controller = new AbortController();
+    void fetch('/api/cakto/checkout', { cache: 'no-store', signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!controller.signal.aborted && typeof data?.url === 'string') setPreparedCheckoutUrl(data.url);
+      })
+      .catch(() => { /* The original redirect remains available. */ });
+    return () => controller.abort();
+  }, [shouldPrepareCheckout, preparedCheckoutUrl]);
 
   // Load result-only content after the visitor has started answering, never on arrival.
   useEffect(() => {
@@ -378,7 +394,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               <button type="button" onClick={() => setRetryCount(n => n + 1)} className="mt-3 py-2 text-sm font-semibold text-[#8d2950] underline">Volver a cargar la demostración</button>
             ) : <p className="mt-3 text-sm text-[#544951]" role="status">Preparando el patrón de demostración…</p>}
 
-            <a href={internationalCheckoutHref()} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-center text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">Acceso completo por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+            <a href={internationalCheckoutHref(preparedCheckoutUrl)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-center text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">Acceso completo por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
             <p className="mt-2 text-center text-xs font-semibold text-[#4a6157]">Pago único · Sin mensualidad</p>
             <p className="mt-1 text-center text-xs text-[#62585b]">Cakto añade un cargo por servicio. Según tu país, también pueden aplicarse impuestos. Verás el total antes de pagar.</p>
 
