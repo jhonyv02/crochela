@@ -196,16 +196,64 @@ function funnelHref(path: string) {
   return target.pathname + target.search + target.hash;
 }
 
-const quizBagModels = [
-  ['bolsa-tote-alca-madeira', 'Bolso tote con asa de madera'],
-  ['bolsa-02', 'Bolso verde oliva con tapa crema'],
-  ['bolsa-03', 'Bolso de mano color terracota'],
-  ['bolsa-06', 'Bolso negro con flores'],
-  ['bolsa-16', 'Bolso rosa con cadena'],
-  ['bolsa-19', 'Bolso azul y crema con motivo floral'],
-] as const;
+type QuizCatalogGallery = {
+  title: string;
+  label: string;
+  portrait?: boolean;
+  models: readonly (readonly [id: string, title: string])[];
+};
 
-function QuizBagCarousel({ recipes }: { recipes: Recipe[] }) {
+const quizCatalogGalleries: Partial<Record<RecipeCategory, QuizCatalogGallery>> = {
+  Bolsas: {
+    title: 'Bolsos del catálogo de Crochela',
+    label: 'Galería de bolsos de crochet',
+    models: [
+      ['bolsa-tote-alca-madeira', 'Bolso tote con asa de madera'],
+      ['bolsa-02', 'Bolso verde oliva con tapa crema'],
+      ['bolsa-03', 'Bolso de mano color terracota'],
+      ['bolsa-06', 'Bolso negro con flores'],
+      ['bolsa-16', 'Bolso rosa con cadena'],
+      ['bolsa-19', 'Bolso azul y crema con motivo floral'],
+    ],
+  },
+  Tapetes: {
+    title: 'Alfombras y decoración del catálogo de Crochela',
+    label: 'Galería de alfombras y decoración de crochet',
+    models: [
+      ['tapete-mandala-folha', 'Alfombra mandala de hojas'],
+      ['tapete-oval-bicolor-terracota', 'Alfombra ovalada en dos tonos'],
+      ['tapete-retangular-simples-porta', 'Tapete rectangular para la entrada'],
+      ['capa-almofada-ponto-bolha', 'Funda de cojín con punto burbuja'],
+      ['cachepo-suspenso-plantas', 'Macetero colgante'],
+      ['cesto-organizador-fio-malha', 'Cesta organizadora de trapillo'],
+    ],
+  },
+  Vestuário: {
+    title: 'Prendas del catálogo de Crochela',
+    label: 'Galería de prendas de crochet',
+    portrait: true,
+    models: [
+      ['blusa-leve-ponto-grade', 'Blusa ligera de punto calado'],
+      ['vestido-035', 'Vestido largo azul con abertura'],
+      ['cardiga-quadradinhos-botanico', 'Cárdigan de cuadros botánicos'],
+      ['cropped-004', 'Top turquesa de escote cuadrado'],
+      ['colete-boho-ponto-abacaxi', 'Chaleco boho en punto piña'],
+      ['sueter-listrado-ponto-relevo', 'Suéter a rayas con relieve'],
+    ],
+  },
+  Amigurumis: {
+    title: 'Amigurumis del catálogo de Crochela',
+    label: 'Galería de amigurumis de crochet',
+    models: [
+      ['baleia-fofa-amigurumi', 'Ballena de amigurumi'],
+      ['ursinho-mel-classico', 'Osito clásico'],
+      ['coelhinho-orelhas-longas', 'Conejito de orejas largas'],
+      ['polvo-mini-amigurumi-chaves', 'Mini pulpo para llavero'],
+    ],
+  },
+};
+
+function QuizCatalogCarousel({ recipes, gallery }: { recipes: Recipe[]; gallery: QuizCatalogGallery }) {
   const reel = useRef<HTMLDivElement>(null);
   const first = useRef<HTMLUListElement>(null);
   const middle = useRef<HTMLUListElement>(null);
@@ -214,11 +262,11 @@ function QuizBagCarousel({ recipes }: { recipes: Recipe[] }) {
   const hovered = useRef(false);
   const [paused, setPaused] = useState(false);
   const reduceMotion = useReducedMotion();
-  const bags = quizBagModels.flatMap(([id, title]) => {
+  const models = gallery.models.flatMap(([id, title]) => {
     const recipe = recipes.find(item => item.id === id);
     return recipe?.imageUrl ? [{ id, title, image: recipe.imageUrl }] : [];
   });
-  const looping = bags.length > 1 && !reduceMotion;
+  const looping = models.length > 1 && !reduceMotion;
 
   useEffect(() => {
     const track = reel.current;
@@ -270,13 +318,13 @@ function QuizBagCarousel({ recipes }: { recipes: Recipe[] }) {
     };
   }, []);
 
-  if (!bags.length) return null;
+  if (!models.length) return null;
   const groups = looping ? [0, 1, 2] : [0];
   return (
-    <section aria-labelledby="quiz-bag-catalog" className="mt-4 min-w-0 rounded-2xl border border-[#EBDDE2] bg-white px-3 py-3">
-      <h2 id="quiz-bag-catalog" className="font-display text-xl font-bold text-[#78374F]">Bolsos del catálogo de Crochela</h2>
+    <section aria-labelledby="quiz-category-catalog" className="mt-4 min-w-0 rounded-2xl border border-[#EBDDE2] bg-white px-3 py-3">
+      <h2 id="quiz-category-catalog" className="font-display text-xl font-bold text-[#78374F]">{gallery.title}</h2>
       <p className="mt-1 text-xs text-[#786B72]">Ideas para tu próxima pieza. Desliza para ver más modelos.</p>
-      <div ref={reel} role="region" aria-label="Galería de bolsos de crochet" tabIndex={0}
+      <div ref={reel} role="region" aria-label={gallery.label} tabIndex={0}
         onPointerEnter={event => { if (event.pointerType === 'mouse') hovered.current = true; }}
         onPointerLeave={() => { hovered.current = false; }}
         onPointerDown={() => { touching.current = true; holdUntil.current = performance.now() + 1800; }}
@@ -287,10 +335,10 @@ function QuizBagCarousel({ recipes }: { recipes: Recipe[] }) {
         {groups.map(group => (
           <ul key={group} ref={group === 0 ? first : group === 1 ? middle : undefined}
             aria-hidden={looping && group !== 1 ? true : undefined} className="flex w-max shrink-0 gap-2.5 pr-2.5">
-            {bags.map(bag => (
-              <li key={bag.id} className="w-[152px] shrink-0 overflow-hidden rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] sm:w-[176px]">
-                <img src={bag.image} alt="" width={176} height={176} loading="lazy" decoding="async" draggable={false} className="aspect-square w-full object-cover" />
-                <p className="p-2 text-xs font-semibold text-[#352A30]">{bag.title}</p>
+            {models.map(model => (
+              <li key={model.id} className="w-[152px] shrink-0 overflow-hidden rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] sm:w-[176px]">
+                <img src={model.image} alt="" width={176} height={176} loading="lazy" decoding="async" draggable={false} className={gallery.portrait ? "aspect-[4/5] w-full bg-[#FFF9F3] object-contain" : "aspect-square w-full object-cover"} />
+                <p className="p-2 text-xs font-semibold text-[#352A30]">{model.title}</p>
               </li>
             ))}
           </ul>
@@ -347,6 +395,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const resultIntro = resultIntroCopy[profile];
   const useCompactResult = !question && paymentMarket === 'international' && isSpanishLatamQuiz();
   const categories = answers[1]?.categories;
+  const catalogGallery = categories?.[0] ? quizCatalogGalleries[categories[0]] : undefined;
   const matchingRecipes = !question && categories && recipes ? recipes.filter(recipe =>
     categories.includes(recipe.category) ||
     (categories.includes('Bolsas') && recipe.title.startsWith('Bolsa '))
@@ -536,7 +585,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               <p className="mt-2 text-xs text-[#786B72]">Incluye contenido en español. Algunos patrones conservan el portugués original.</p>
             </section>
 
-            {recipes && categories?.includes('Bolsas') && <QuizBagCarousel recipes={recipes} />}
+            {recipes && catalogGallery && <QuizCatalogCarousel recipes={recipes} gallery={catalogGallery} />}
 
             <section aria-labelledby="quiz-price-title" className="mt-4 text-center">
               <h2 id="quiz-price-title" className="text-sm font-semibold text-[#786B72]">Acceso completo a Crochela</h2>
