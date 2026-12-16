@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import type { HotmartOrder } from './hotmartPurchase.ts';
 import type { MercadoPagoMode } from './config.ts';
 
 export interface UserRecord {
@@ -167,6 +168,9 @@ export class SqliteAppStore {
         note TEXT NOT NULL DEFAULT '',
         updated_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS hotmart_orders (
+        id TEXT PRIMARY KEY, status TEXT NOT NULL, updated_at TEXT NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS cakto_orders (
         id TEXT PRIMARY KEY, reference TEXT NOT NULL, status TEXT NOT NULL,
         currency TEXT NOT NULL, gross_cents INTEGER, fee_cents INTEGER, producer_cents INTEGER,
@@ -214,7 +218,7 @@ export class SqliteAppStore {
     this.db.exec(`
       UPDATE entitlements
       SET user_id = (SELECT u.id FROM users u WHERE u.email = entitlements.payer_email_norm)
-      WHERE user_id IS NULL AND status = 'active' AND environment = 'production' AND order_id NOT LIKE 'cakto:%'
+      WHERE user_id IS NULL AND status = 'active' AND environment = 'production' AND order_id NOT LIKE 'cakto:%' AND order_id NOT LIKE 'hotmart:%'
         AND EXISTS (SELECT 1 FROM users u WHERE u.email = entitlements.payer_email_norm)
     `);
     if (missing.length) console.info('[Access] Reconciled approved production orders:', missing.length);
@@ -304,6 +308,33 @@ export class SqliteAppStore {
     }
   }
 
+  applyHotmartOrder(input: HotmartOrder): void {
+    const key = 'hotmart:' + input.id;
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const existing = this.db.prepare('SELECT status FROM hotmart_orders WHERE id = ?')
+        .get(key) as {status:string} | undefined;
+      // Revocations are terminal even if a stale approval is retried later.
+      // Repeated approvals may not overwrite the original buyer or binding.
+      if (!existing || (existing.status === 'paid' && input.status !== 'paid')) {
+        this.db.prepare(`
+          INSERT INTO hotmart_orders (id,status,updated_at) VALUES (?,?,?)
+          ON CONFLICT(id) DO UPDATE SET status=excluded.status, updated_at=excluded.updated_at
+        `).run(key,input.status,new Date().toISOString());
+        if (input.status === 'paid') {
+          this.recordApprovedEntitlement({orderId:key,externalReference:key,
+            mpPaymentId:null,payerEmail:input.email,environment:'production'});
+        } else {
+          this.db.prepare("UPDATE entitlements SET status='revoked' WHERE order_id=?").run(key);
+        }
+      }
+      this.db.exec('COMMIT');
+    } catch (err) {
+      this.db.exec('ROLLBACK');
+      throw err;
+    }
+  }
+
   recordApprovedEntitlement(input: {
     orderId: string;
     externalReference: string;
@@ -321,7 +352,7 @@ export class SqliteAppStore {
     }
 
     let matchedUserId: string | null = null;
-    if (emailNorm && !input.orderId.startsWith('cakto:')) {
+    if (emailNorm && !input.orderId.startsWith('cakto:') && !input.orderId.startsWith('hotmart:')) {
       const existingUser = this.db
         .prepare('SELECT id FROM users WHERE email = ?')
         .get(emailNorm) as { id: string } | undefined;
@@ -407,7 +438,7 @@ export class SqliteAppStore {
     // Vincula automaticamente compras aprovadas anteriores feitas com este mesmo e-mail
     this.db
       .prepare(
-        `UPDATE entitlements SET user_id = ? WHERE user_id IS NULL AND payer_email_norm = ? AND status = 'active' AND order_id NOT LIKE 'cakto:%'`
+        `UPDATE entitlements SET user_id = ? WHERE user_id IS NULL AND payer_email_norm = ? AND status = 'active' AND order_id NOT LIKE 'cakto:%' AND order_id NOT LIKE 'hotmart:%'`
       )
       .run(id, emailNorm);
 
@@ -456,10 +487,14 @@ export class SqliteAppStore {
       .prepare(
         `SELECT * FROM entitlements
          WHERE status = 'active'
-           AND (external_reference = ? OR mp_payment_id = ? OR (order_id LIKE 'cakto:%' AND payer_email_norm = ? AND (order_id = ? OR external_reference = ?)))
+           AND (
+             (order_id NOT LIKE 'hotmart:%' AND (external_reference = ? OR mp_payment_id = ?))
+             OR (order_id LIKE 'cakto:%' AND payer_email_norm = ? AND (order_id = ? OR external_reference = ?))
+             OR (order_id LIKE 'hotmart:%' AND payer_email_norm = ? AND order_id = ?)
+           )
          LIMIT 1`
       )
-      .get(refTrim, refTrim, emailNorm, 'cakto:' + refTrim, 'cakto:' + refTrim) as SqlEntitlementRow | undefined;
+      .get(refTrim, refTrim, emailNorm, 'cakto:' + refTrim, 'cakto:' + refTrim, emailNorm, 'hotmart:' + refTrim.toUpperCase()) as SqlEntitlementRow | undefined;
 
     if (!ent) return null;
 
