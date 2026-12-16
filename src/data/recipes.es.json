@@ -23,5 +23,61 @@
       {"title":"Borde cerrado para asentar la pieza","rowsRange":"Vueltas 13 a 16","stitchCount":"156 a 192 puntos altos (ajusta según la tensión)","instruction":"Cierra el trabajo con cuatro vueltas consecutivas de punto alto continuo. Apoya la pieza sobre la mesa para comprobar que queda plana y haz un aumento extra solo si el borde se levanta."},
       {"title":"Borde de acabado y remate","rowsRange":"Vueltas 17 y 18","stitchCount":"32 abanicos de 5 puntos altos alrededor","instruction":"Rodea toda la pieza con una vuelta de punto bajo y termina con abanicos de cinco puntos altos en el mismo punto, sujetos con punto bajo cada tres puntos. Esconde los extremos por el revés con una aguja de tapicería."}
     ]
+  },
+  "bolsa-tote-alca-madeira": {
+    "title": "Bolsa Tote con Asa de Madera",
+    "yarn": "Cordón náutico de 5 mm",
+    "yarnAmount": "500 g (2 rollos de 250 g)",
+    "finishedSize": "36 cm de ancho × 30 cm de alto × 10 cm de fondo",
+    "summary": "Bolsa estructurada en punto bajo centrado que mantiene su forma sin necesidad de un forro rígido.",
+    "materials": [
+      "2 rollos de cordón náutico de 5 mm color verde musgo (500 g en total)",
+      "1 par de asas de madera en forma de D (16 cm)",
+      "1 aguja ergonómica de crochet de 5,0 mm y un encendedor para sellar los extremos"
+    ],
+    "stitchGlossary": [
+      {
+        "name": "Cadeneta",
+        "explanation": "Lazada básica para comenzar el tejido, subir vueltas o dejar espacios."
+      },
+      {
+        "name": "Punto bajo",
+        "explanation": "Punto corto y firme para tejer bases, bordes y piezas estructuradas."
+      },
+      {
+        "name": "Aumento",
+        "explanation": "Teje dos puntos en el mismo punto de base."
+      },
+      {
+        "name": "Punto deslizado",
+        "explanation": "Sirve para cerrar vueltas o avanzar sin añadir altura."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Base ovalada firme",
+        "rowsRange": "Vueltas 1 a 6",
+        "stitchCount": "50 → 56 → 62 → 68 → 74 → 80 puntos bajos por vuelta",
+        "instruction": "Teje 24 cadenetas y trabaja en punto bajo a ambos lados de la cadena. En la primera vuelta, teje 3 puntos bajos juntos en cada curva (50 puntos en total). De la segunda a la sexta vuelta, reparte 3 aumentos en cada curva (6 por vuelta), hasta llegar a 80 puntos bajos."
+      },
+      {
+        "title": "Comienzo del cuerpo sin aumentos",
+        "rowsRange": "Vuelta 7",
+        "stitchCount": "80 puntos bajos tomando solo la hebra trasera",
+        "instruction": "Rodea toda la base sin hacer aumentos, tomando solo la hebra trasera de los 80 puntos bajos. Así se marca el doblez entre la base y el cuerpo de la bolsa."
+      },
+      {
+        "title": "Cuerpo en punto bajo centrado",
+        "rowsRange": "Vueltas 8 a 28",
+        "stitchCount": "21 vueltas de 80 puntos bajos centrados cada una",
+        "instruction": "Teje en espiral. Introduce la aguja en el centro de la V del frente de cada punto bajo de la vuelta anterior. Mantén los 80 puntos por vuelta hasta alcanzar aproximadamente 28 cm de altura."
+      },
+      {
+        "title": "Colocación de las asas de madera",
+        "rowsRange": "Vueltas 29 a 32",
+        "stitchCount": "80 puntos por vuelta + 16 puntos bajos alrededor de cada asa",
+        "instruction": "Centra un asa al frente y la otra atrás. En la vuelta 30, cubre la base recta de cada asa con 16 puntos bajos bien ajustados. Termina con dos vueltas de refuerzo y sella el remate."
+      }
+    ]
   }
 }
