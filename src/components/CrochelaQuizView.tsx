@@ -293,7 +293,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                   <p className="mt-2 text-xs font-semibold text-[#8e194b]">Desliza para ver más pantallas. Toca una imagen para ampliarla.</p>
                   <ul aria-label="Capturas reales de Crochela en español" tabIndex={0} className="mt-3 flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-3 focus-visible:outline-2 focus-visible:outline-[#8e194b]">
                     {[
-                      { image: '01-biblioteca', label: 'Biblioteca de patrones', height: 850 },
+                      { image: '01-biblioteca-varias-pecas', label: 'Biblioteca de patrones', height: 959 },
                       { image: '02-contador', label: 'Contador de vueltas', height: 820 },
                       { image: '03-mis-piezas', label: 'Organiza tus proyectos', height: 770 },
                       { image: '04-calculadora', label: 'Calculadora de precios', height: 850 },
@@ -301,7 +301,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                       <li key={image} className="w-[88%] max-w-[420px] shrink-0 snap-start rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-2">
                         <figure>
                           <a href={`/telas-app/es/${image}.webp`} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar captura: ${label}`} className="block rounded-xl focus-visible:outline-2 focus-visible:outline-[#8e194b]">
-                            <img src={`/telas-app/es/${image}.webp`} alt={`Captura real de Crochela: ${label}`} width={1090} height={height} loading="lazy" decoding="async" className="h-auto w-full rounded-xl border border-[#ede7e1]" />
+                            <img src={`/telas-app/es/${image}.webp`} alt={`Captura real de Crochela: ${label}`} width={image === '01-biblioteca-varias-pecas' ? 1067 : 1090} height={height} loading="lazy" decoding="async" className="h-auto w-full rounded-xl border border-[#ede7e1]" />
                           </a>
                           <figcaption className="px-1 py-2 text-sm font-bold text-[#35152e]">{label}</figcaption>
                         </figure>
