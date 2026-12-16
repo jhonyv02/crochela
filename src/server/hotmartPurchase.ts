@@ -34,6 +34,9 @@ export function parseHotmartPurchase(payload: unknown, config: Config):
   const data = fields(body.data);
   const product = fields(data.product);
   const id = product.id;
+  // The signed Hotmart dashboard test has a non-sellable product id of zero.
+  // Acknowledge delivery without reading buyer details or creating access.
+  if ((id === 0 || id === '0') && (product.sku === 'HTM_SANDBOX' || product.external_id === 'sandbox-product-external-id')) return {kind:'ignore'};
   if (!((typeof id === 'number' && Number.isSafeInteger(id) && id > 0) ||
     (typeof id === 'string' && /^[1-9]\d*$/.test(id)))) return {kind:'invalid'};
   if (String(id) !== config.productId) return {kind:'ignore'};
