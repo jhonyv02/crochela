@@ -22,6 +22,12 @@ const apply = (event: ReturnType<typeof order>) => {
   return out.kind;
 };
 assert.equal(apply(order('PURCHASE_BILLET_PRINTED')),'ignore');
+for (const sandboxEvent of ['PURCHASE_APPROVED','PURCHASE_COMPLETE','PURCHASE_REFUNDED','PURCHASE_CHARGEBACK']) {
+  const sample = order(sandboxEvent,'HPSANDBOX0',fakeEmail,0,'BRL',1500);
+  assert.equal(apply({...sample,data:{...sample.data,product:{id:0,sku:'HTM_SANDBOX'}}} as typeof sample),'ignore');
+}
+assert.equal(apply(order('PURCHASE_APPROVED','HPSANDBOX0',fakeEmail,0)),'invalid');
+assert.equal(store.findApprovedEntitlementForRecovery(fakeEmail,'HPSANDBOX0'),null);
 assert.equal(apply(order('PURCHASE_APPROVED','HPTEST123',fakeEmail,457)),'ignore');
 assert.equal(apply(order('PURCHASE_APPROVED','HPTEST123',fakeEmail,456,'MXN')),'ignore');
 assert.equal(apply(order('PURCHASE_APPROVED','HPTEST123',fakeEmail,456,'USD',1)),'ignore');
