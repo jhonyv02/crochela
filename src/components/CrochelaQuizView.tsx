@@ -281,11 +281,35 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                   <img src={`/telas-app/${result.image}.webp`} alt={tr("Tela da Crochela mostrando o recurso recomendado", "Pantalla de Crochela con la función recomendada")} width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
                 </div>
               )}
-              <div id={language === 'es' ? 'por-dentro' : undefined} className="mt-5 scroll-mt-4">
+              <div className="mt-5">
                 {demoRecipe ? <SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /> : recipeLoadFailed ? (
                   <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">{tr("Tentar carregar a demonstração novamente", "Volver a cargar la demostración")}</button>
                 ) : <p className="text-sm text-[#604858]" role="status">{tr("Preparando a receita de demonstração…", "Preparando el patrón de demostración…")}</p>}
               </div>
+              {language === 'es' && (
+                <section id="por-dentro" aria-labelledby="quiz-real-screens-title" className="mt-6 min-w-0 scroll-mt-4">
+                  <h2 id="quiz-real-screens-title" className="font-display text-xl font-bold">Conoce Crochela por dentro</h2>
+                  <p className="mt-2 text-sm text-[#604858]">Capturas reales de Crochela en español.</p>
+                  <p className="mt-2 text-xs font-semibold text-[#8e194b]">Desliza para ver más pantallas. Toca una imagen para ampliarla.</p>
+                  <ul aria-label="Capturas reales de Crochela en español" tabIndex={0} className="mt-3 flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-3 focus-visible:outline-2 focus-visible:outline-[#8e194b]">
+                    {[
+                      { image: '01-biblioteca', label: 'Biblioteca de patrones', height: 850 },
+                      { image: '02-contador', label: 'Contador de vueltas', height: 820 },
+                      { image: '03-mis-piezas', label: 'Organiza tus proyectos', height: 770 },
+                      { image: '04-calculadora', label: 'Calculadora de precios', height: 850 },
+                    ].map(({ image, label, height }) => (
+                      <li key={image} className="w-[88%] max-w-[420px] shrink-0 snap-start rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-2">
+                        <figure>
+                          <a href={`/telas-app/es/${image}.webp`} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar captura: ${label}`} className="block rounded-xl focus-visible:outline-2 focus-visible:outline-[#8e194b]">
+                            <img src={`/telas-app/es/${image}.webp`} alt={`Captura real de Crochela: ${label}`} width={1090} height={height} loading="lazy" decoding="async" className="h-auto w-full rounded-xl border border-[#ede7e1]" />
+                          </a>
+                          <figcaption className="px-1 py-2 text-sm font-bold text-[#35152e]">{label}</figcaption>
+                        </figure>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               {/* Keep the Portuguese video out of international offers until the Spanish version is ready. */}
               {language !== 'es' && paymentMarket !== 'international' && (
                 <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
