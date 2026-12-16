@@ -1,5 +1,5 @@
 import { localizeRecipe, localizeDifficulty } from '../data/localizeRecipe';
-import { tr } from '../i18n';
+import { language, tr } from '../i18n';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Plus, RotateCcw } from 'lucide-react';
 import type { Recipe } from '../types/crochet';
@@ -9,14 +9,15 @@ export function SalesRecipeDemo({ recipe: sourceRecipe }: { recipe: Recipe }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [rows, setRows] = useState(0);
   const step = recipe.steps[stepIndex];
+  const showBagPreview = language === 'es' && recipe.id === 'bolsa-tote-alca-madeira';
   if (!step) return null;
   return (
     <section className="rounded-2xl border border-[#edd0dc] bg-white p-4 text-left text-[#35152e] sm:p-5" aria-label={tr("Experimente uma receita da Crochela", "Prueba un patrón de Crochela")}>
       <p className="text-xs font-bold uppercase tracking-wide text-[#a71951]">{tr("Teste grátis aqui · sem cadastro", "Prueba gratis aquí · sin registro")}</p>
       <h3 className="mt-2 font-display text-xl font-bold">{tr("Experimente uma receita antes de comprar", "Prueba un patrón antes de comprar")}</h3>
       <p className="mt-1 text-sm leading-relaxed text-[#604858]">{tr("Veja as instruções do catálogo e teste o contador de carreiras. Esta demonstração não altera seus projetos.", "Consulta las instrucciones del catálogo y prueba el contador de vueltas. Esta demostración no modifica tus proyectos.")}</p>
-      <div className="mt-4 flex items-center gap-3">
-        <img src={recipe.imageUrl} alt={`Referência visual: ${recipe.title}`} width={88} height={88} loading="lazy" className="size-[88px] shrink-0 rounded-xl object-cover" />
+      <div className={showBagPreview ? "mt-4 flex flex-wrap items-center gap-3" : "mt-4 flex items-center gap-3"}>
+        <img src={recipe.imageUrl} alt={tr(`Referência visual: ${recipe.title}`, `Referencia visual: ${recipe.title}`)} width={showBagPreview ? 144 : 88} height={showBagPreview ? 144 : 88} loading="lazy" className={showBagPreview ? "size-36 shrink-0 rounded-xl object-cover" : "size-[88px] shrink-0 rounded-xl object-cover"} />
         <div className="min-w-0"><p className="font-bold">{recipe.title}</p><p className="mt-1 text-sm text-[#604858]">{localizeDifficulty(recipe.difficulty)} · {tr('Agulha','Aguja')} {recipe.hookSize}</p><p className="text-sm text-[#604858]">{recipe.yarn}</p></div>
       </div>
       <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
