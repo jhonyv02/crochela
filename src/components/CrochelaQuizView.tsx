@@ -3,7 +3,7 @@ import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts, playConfettiPop } fr
 import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, internationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, LoaderCircle, LockKeyhole, RotateCcw } from 'lucide-react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
 import { trackMeta } from '../tracking/browser';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
@@ -113,6 +113,13 @@ const compactProfiles = {
   },
 } as const;
 
+const resultIntroCopy: Record<Profile, string> = {
+  aprender: 'Buscando un buen patrón para empezar.',
+  organizar: 'Preparando una forma de retomar tus proyectos.',
+  vender: 'Preparando una guía para calcular cuánto cobrar.',
+};
+const RESULT_INTRO_MS = 650;
+
 const compactRecipes: Partial<Record<RecipeCategory, string>> = {
   Bolsas: 'bolsa-tote-alca-madeira',
   Tapetes: 'tapete-mandala-folha',
@@ -176,6 +183,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const [revealedGift, setRevealedGift] = useState<Choice['gift']>();
   const [answers, setAnswers] = useState<Choice[]>([]);
   const [showPlans, setShowPlans] = useState(false);
+  const [showResultIntro, setShowResultIntro] = useState(false);
   const plansHeading = useRef<HTMLDivElement>(null);
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
   const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
@@ -218,11 +226,17 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   }, [showPlans]);
 
   useEffect(() => {
+    if (!showResultIntro) return;
+    const timer = window.setTimeout(() => setShowResultIntro(false), RESULT_INTRO_MS);
+    return () => window.clearTimeout(timer);
+  }, [showResultIntro]);
+
+  useEffect(() => {
     if (started.current) {
       heading.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [step, revealedGift]);
+  }, [step, revealedGift, showResultIntro]);
 
   function select(choice: Choice) {
     if (!started.current) {
@@ -243,12 +257,17 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
       setRevealedGift(choice.gift);
       return;
     }
+    if (step === questions.length - 1 && paymentMarket === 'international' && isSpanishLatamQuiz() &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setShowResultIntro(true);
+    }
     setStep(step + 1);
   }
 
   function restart() {
     setAnswers([]);
     setShowPlans(false);
+    setShowResultIntro(false);
     setStep(0);
   }
 
@@ -305,6 +324,16 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
             <source media="(min-width: 1024px)" srcSet={HERO_IMAGE} />
             <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt={tr("Fios, agulhas e peças de crochê em um ateliê", "Hilos, agujas y piezas de crochet en un taller")} loading="lazy" decoding="async" className="h-full max-h-[620px] min-h-0 w-full rounded-3xl object-cover" />
           </picture>
+        </main>
+      ) : useCompactResult && showResultIntro ? (
+        <main className="mx-auto max-w-[500px] px-4 py-6 sm:py-8">
+          <div role="status" className="grid min-h-[210px] place-content-center justify-items-center rounded-3xl border border-[#e7e1d5] bg-[#fffcf7] px-5 py-8 text-center shadow-sm">
+            <span className="mb-3 grid size-11 place-items-center rounded-full bg-[#e7efe4] text-[#214b3b]">
+              <LoaderCircle aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
+            </span>
+            <p className="font-display text-2xl font-bold">Preparando tu resultado…</p>
+            <p className="mt-2 text-sm text-[#544951]">{resultIntroCopy[profile]}</p>
+          </div>
         </main>
       ) : useCompactResult ? (
         <main className="mx-auto max-w-[500px] px-4 pb-7 pt-4 sm:py-7">
