@@ -91,6 +91,35 @@ const profiles = {
   },
 } as const;
 
+
+const compactProfiles = {
+  aprender: {
+    label: 'Aprender',
+    title: 'Teje tu próxima pieza paso a paso',
+    summary: 'Elige un patrón y empieza con la lista de materiales y la primera vuelta.',
+    features: ['Patrones por nivel', 'Instrucciones paso a paso', 'Contador de vueltas'],
+  },
+  organizar: {
+    label: 'Organizar',
+    title: 'Retoma tu crochet donde lo dejaste',
+    summary: 'Guarda tu patrón y registra la última vuelta para no tener que contar otra vez.',
+    features: ['Progreso de tus proyectos', 'Contador de vueltas', 'Patrones favoritos'],
+  },
+  vender: {
+    label: 'Vender',
+    title: 'Ponle precio a tu crochet',
+    summary: 'Suma los materiales y tus horas de trabajo antes de dar un presupuesto.',
+    features: ['Calculadora de precios', 'Estimación de materiales', 'Registro del tiempo'],
+  },
+} as const;
+
+const compactRecipes: Partial<Record<RecipeCategory, string>> = {
+  Bolsas: 'bolsa-tote-alca-madeira',
+  Tapetes: 'tapete-mandala-folha',
+  Vestuário: 'blusa-leve-ponto-grade',
+  Amigurumis: 'baleia-fofa-amigurumi',
+};
+
 function getProfile(answers: Choice[]): Profile {
   const scores = { aprender: 0, organizar: 0, vender: 0 };
   for (const answer of answers) {
@@ -120,6 +149,28 @@ function funnelHref(path: string) {
   return target.pathname + target.search + target.hash;
 }
 
+function SpanishScreenGallery() {
+  return (
+    <ul aria-label="Capturas reales de Crochela en español" tabIndex={0} className="mt-3 flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-3 focus-visible:outline-2 focus-visible:outline-[#8e194b]">
+      {[
+        { image: '01-biblioteca-varias-pecas', label: 'Biblioteca de patrones', height: 959 },
+        { image: '02-contador', label: 'Contador de vueltas', height: 820 },
+        { image: '03-mis-piezas', label: 'Organiza tus proyectos', height: 770 },
+        { image: '04-calculadora', label: 'Calculadora de precios', height: 850 },
+      ].map(({ image, label, height }) => (
+        <li key={image} className="w-[88%] max-w-[420px] shrink-0 snap-start rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-2">
+          <figure>
+            <a href={`/telas-app/es/${image}.webp`} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar captura: ${label}`} className="block rounded-xl focus-visible:outline-2 focus-visible:outline-[#8e194b]">
+              <img src={`/telas-app/es/${image}.webp`} alt={`Captura real de Crochela: ${label}`} width={image === '01-biblioteca-varias-pecas' ? 1067 : 1090} height={height} loading="lazy" decoding="async" className="h-auto w-full rounded-xl border border-[#ede7e1]" />
+            </a>
+            <figcaption className="px-1 py-2 text-sm font-bold text-[#35152e]">{label}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpenPrivacy: () => void; initialSound?: boolean }) {
   const [step, setStep] = useState(0);
   const [revealedGift, setRevealedGift] = useState<Choice['gift']>();
@@ -133,7 +184,10 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const completed = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const question = questions[step];
-  const result = profiles[getProfile(answers)];
+  const profile = getProfile(answers);
+  const result = profiles[profile];
+  const compactResult = compactProfiles[profile];
+  const useCompactResult = !question && paymentMarket === 'international' && isSpanishLatamQuiz();
   const categories = answers[1]?.categories;
   const matchingRecipes = !question && categories && recipes ? recipes.filter(recipe =>
     categories.includes(recipe.category) ||
@@ -141,7 +195,10 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   ) : [];
   const featuredRecipe = matchingRecipes.find(recipe => recipe.difficulty === 'Iniciante') ?? matchingRecipes[0];
   const localizedFeaturedRecipe = featuredRecipe && localizeRecipe(featuredRecipe);
-  const demoRecipe = featuredRecipe ?? recipes?.[0];
+  const compactRecipeId = categories?.[0] && compactRecipes[categories[0]];
+  const compactRecipe = useCompactResult ? recipes?.find(recipe => recipe.id === compactRecipeId) : undefined;
+  const demoRecipe = compactRecipe ?? featuredRecipe ?? recipes?.[0];
+  const localizedDemoRecipe = useCompactResult && demoRecipe ? localizeRecipe(demoRecipe) : undefined;
   const shouldLoadRecipes = step >= 2;
   const showResult = !question;
 
@@ -196,10 +253,11 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   }
 
   return (
-    <div className="min-h-screen bg-[#fff8fa] text-[#35152e]">
-      <header className="border-b border-[#edd0dc] bg-white">
+    <div className={useCompactResult ? "min-h-screen bg-[#f6f3ec] text-[#251d24]" : "min-h-screen bg-[#fff8fa] text-[#35152e]"}>
+      <header className={useCompactResult ? "border-b border-[#e7e1d5] bg-[#fffcf7]" : "border-b border-[#edd0dc] bg-white"}>
         <div className="mx-auto flex h-14 max-w-5xl items-center px-4 sm:px-8">
-          <a href={funnelHref('/')} className="font-display text-xl font-bold text-[#a71951]">Crochela</a>
+          <a href={funnelHref('/')} className={useCompactResult ? "font-display text-xl font-bold text-[#214b3b]" : "font-display text-xl font-bold text-[#a71951]"}>Crochela</a>
+          {useCompactResult && <span className="ml-auto rounded-full bg-[#f4e8ec] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#8d2950]">Tu resultado</span>}
         </div>
       </header>
 
@@ -248,6 +306,51 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
             <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt={tr("Fios, agulhas e peças de crochê em um ateliê", "Hilos, agujas y piezas de crochet en un taller")} loading="lazy" decoding="async" className="h-full max-h-[620px] min-h-0 w-full rounded-3xl object-cover" />
           </picture>
         </main>
+      ) : useCompactResult ? (
+        <main className="mx-auto max-w-[500px] px-4 pb-7 pt-4 sm:py-7">
+          <section aria-labelledby="quiz-result" className="min-w-0 rounded-3xl border border-[#e7e1d5] bg-[#fffcf7] px-4 py-5 shadow-sm sm:px-6">
+            <p className="inline-flex rounded-full bg-[#e7efe4] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#214b3b]">{compactResult.label}</p>
+            <h1 ref={heading} tabIndex={-1} id="quiz-result" className="mt-2 font-display text-[clamp(1.68rem,7.5vw,2.25rem)] font-bold leading-[1.09] focus:outline-none">{compactResult.title}</h1>
+            <p className="mt-2 text-sm leading-relaxed text-[#544951]">{compactResult.summary}</p>
+
+            {localizedDemoRecipe ? (
+              <>
+                <figure className="mt-3 min-w-0">
+                  <div className="relative">
+                    <img src={localizedDemoRecipe.imageUrl} alt={`Referencia visual: ${localizedDemoRecipe.title}`} width={740} height={320} decoding="async" className="h-[130px] w-full rounded-2xl object-cover sm:h-[170px]" />
+                    <span className="absolute bottom-2 left-2 rounded-full bg-[#fffcf7] px-2 py-1 text-[10px] font-bold uppercase text-[#214b3b]">Patrón del catálogo</span>
+                  </div>
+                  <figcaption className="mt-2 text-sm font-bold">{localizedDemoRecipe.title}</figcaption>
+                </figure>
+                <details className="mt-0.5">
+                  <summary className="cursor-pointer py-2 text-sm font-bold text-[#8d2950]">Probar el patrón gratis</summary>
+                  {demoRecipe && <div className="pb-2"><SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /></div>}
+                </details>
+              </>
+            ) : recipeLoadFailed ? (
+              <button type="button" onClick={() => setRetryCount(n => n + 1)} className="mt-3 py-2 text-sm font-semibold text-[#8d2950] underline">Volver a cargar la demostración</button>
+            ) : <p className="mt-3 text-sm text-[#544951]" role="status">Preparando el patrón de demostración…</p>}
+
+            <a href={internationalCheckoutHref()} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-center text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">Acceso completo por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+            <p className="mt-2 text-center text-xs font-semibold text-[#4a6157]">Pago único · Sin mensualidad</p>
+            <p className="mt-1 text-center text-xs text-[#62585b]">Consulta el total en Cakto antes de pagar.</p>
+
+            <div className="mt-4 border-t border-[#e7e1d5] pt-3">
+              <h2 className="font-display text-xl font-bold">Qué incluye Crochela</h2>
+              <ul className="mt-2 space-y-1.5 text-sm text-[#544951]">
+                {compactResult.features.map(feature => <li key={feature} className="flex gap-2"><Check aria-hidden="true" className="size-4 shrink-0 text-[#214b3b]" />{feature}</li>)}
+              </ul>
+              <p className="mt-2 text-xs leading-relaxed text-[#62585b]">Aplicación digital de crochet{recipes ? ` con ${recipes.length} patrones` : ''}. La traducción de la aplicación y los patrones está en curso.</p>
+            </div>
+
+            <details id="por-dentro" className="mt-3 min-w-0 scroll-mt-4 border-t border-[#e7e1d5] pt-1">
+              <summary className="cursor-pointer py-2 text-sm font-bold text-[#8d2950]">Conoce Crochela por dentro</summary>
+              <p className="text-xs text-[#62585b]">Capturas reales en español. Desliza para ver más y toca para ampliar.</p>
+              <SpanishScreenGallery />
+            </details>
+            <button type="button" onClick={restart} className="mt-1 inline-flex min-h-9 cursor-pointer items-center gap-1 text-xs font-semibold text-[#8d2950]"><RotateCcw aria-hidden="true" className="size-3.5" />Repetir el cuestionario</button>
+          </section>
+        </main>
       ) : (
         <main className="mx-auto max-w-5xl px-4 py-7 sm:px-8 sm:py-11">
           <div className={`grid min-w-0 items-start gap-6 rounded-3xl border border-[#edd0dc] bg-white p-5 shadow-sm sm:p-8 ${language === 'es' ? 'grid-cols-1' : 'lg:grid-cols-[1fr_300px]'}`}>
@@ -291,23 +394,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                   <h2 id="quiz-real-screens-title" className="font-display text-xl font-bold">Conoce Crochela por dentro</h2>
                   <p className="mt-2 text-sm text-[#604858]">Capturas reales de Crochela en español.</p>
                   <p className="mt-2 text-xs font-semibold text-[#8e194b]">Desliza para ver más pantallas. Toca una imagen para ampliarla.</p>
-                  <ul aria-label="Capturas reales de Crochela en español" tabIndex={0} className="mt-3 flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-3 focus-visible:outline-2 focus-visible:outline-[#8e194b]">
-                    {[
-                      { image: '01-biblioteca-varias-pecas', label: 'Biblioteca de patrones', height: 959 },
-                      { image: '02-contador', label: 'Contador de vueltas', height: 820 },
-                      { image: '03-mis-piezas', label: 'Organiza tus proyectos', height: 770 },
-                      { image: '04-calculadora', label: 'Calculadora de precios', height: 850 },
-                    ].map(({ image, label, height }) => (
-                      <li key={image} className="w-[88%] max-w-[420px] shrink-0 snap-start rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-2">
-                        <figure>
-                          <a href={`/telas-app/es/${image}.webp`} target="_blank" rel="noopener noreferrer" aria-label={`Ampliar captura: ${label}`} className="block rounded-xl focus-visible:outline-2 focus-visible:outline-[#8e194b]">
-                            <img src={`/telas-app/es/${image}.webp`} alt={`Captura real de Crochela: ${label}`} width={image === '01-biblioteca-varias-pecas' ? 1067 : 1090} height={height} loading="lazy" decoding="async" className="h-auto w-full rounded-xl border border-[#ede7e1]" />
-                          </a>
-                          <figcaption className="px-1 py-2 text-sm font-bold text-[#35152e]">{label}</figcaption>
-                        </figure>
-                      </li>
-                    ))}
-                  </ul>
+                  <SpanishScreenGallery />
                 </section>
               )}
               {/* Keep the Portuguese video out of international offers until the Spanish version is ready. */}

@@ -79,5 +79,121 @@
         "instruction": "Centra un asa al frente y la otra atrás. En la vuelta 30, cubre la base recta de cada asa con 16 puntos bajos bien ajustados. Termina con dos vueltas de refuerzo y sella el remate."
       }
     ]
+  },
+  "baleia-fofa-amigurumi": {
+    "title": "Ballena de amigurumi",
+    "yarn": "Hilo Amigurumi Soft",
+    "yarnAmount": "65 g en azul petróleo y 25 g en color crema",
+    "finishedSize": "16 cm de largo",
+    "summary": "Ballena redonda de 16 cm, tejida casi en una sola pieza, con vientre color crema, aletas y un chorrito de agua en la cabeza.",
+    "materials": [
+      "1 ovillo de hilo Amigurumi Soft azul petróleo (65 g) y 25 g en color crema",
+      "1 aguja de crochet de 2,5 mm y 1 marcador de puntos",
+      "1 par de ojos de seguridad de 8 mm y 60 g de fibra siliconada"
+    ],
+    "stitchGlossary": [
+      {
+        "name": "Anillo mágico",
+        "explanation": "Lazada ajustable para cerrar el centro."
+      },
+      {
+        "name": "Punto bajo",
+        "explanation": "Punto corto y firme para bases y piezas estructuradas."
+      },
+      {
+        "name": "Aumento",
+        "explanation": "Teje dos puntos en el mismo punto de base."
+      },
+      {
+        "name": "Disminución",
+        "explanation": "Teje dos puntos juntos para reducir un punto."
+      },
+      {
+        "name": "Punto deslizado",
+        "explanation": "Sirve para cerrar vueltas o avanzar sin añadir altura."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Cabeza y cuerpo azul",
+        "rowsRange": "Vueltas 1 a 12",
+        "stitchCount": "De 6 a 42 puntos bajos; vueltas 7 a 12 con 42 puntos",
+        "instruction": "Empieza con un anillo mágico de 6 puntos bajos y haz 6 aumentos por vuelta hasta llegar a 42 puntos. Teje 5 vueltas sin aumentos con 42 puntos. Coloca los ojos bien separados en los laterales, entre las vueltas 9 y 10."
+      },
+      {
+        "title": "Cambio de color para el vientre",
+        "rowsRange": "Vueltas 13 a 18",
+        "stitchCount": "42 → 36 → 30 → 24 → 18 → 12 → 6 puntos bajos",
+        "instruction": "Cambia al hilo crema sin dejar escalón con un punto deslizado en la hebra trasera. Disminuye 6 puntos por vuelta hasta que queden 6 puntos bajos. Añade el relleno antes de cerrar."
+      },
+      {
+        "title": "Aletas laterales y cola",
+        "rowsRange": "Vueltas 19 a 22",
+        "stitchCount": "2 aletas de 12 puntos bajos y una cola con 14 puntos bajos por punta",
+        "instruction": "Teje dos pequeñas gotas en espiral, de 6 a 12 puntos bajos, para los laterales. Teje una cola doble en V para la parte trasera y cósela a la altura del cambio de color."
+      },
+      {
+        "title": "Chorrito de agua decorativo",
+        "rowsRange": "Vueltas 23 y 24",
+        "stitchCount": "3 chorritos de 6 cadenetas cada uno",
+        "instruction": "Con hilo azul claro o crema, teje seis cadenetas en la parte superior de la cabeza y vuelve con punto deslizado. Haz tres chorritos desde el mismo punto."
+      }
+    ]
+  },
+  "blusa-leve-ponto-grade": {
+    "title": "Blusa ligera en punto de malla",
+    "yarn": "Hilo Charme",
+    "yarnAmount": "300 g (2 ovillos de 150 g)",
+    "finishedSize": "Talla M (52 cm de ancho × 55 cm de alto)",
+    "summary": "Blusa fresca y holgada formada por dos piezas rectas, sin necesidad de hacer un molde complicado.",
+    "materials": [
+      "2 ovillos de hilo Charme de 150 g en el color que prefieras",
+      "1 aguja de crochet de 3,0 mm",
+      "Cinta métrica y aguja de tapicería"
+    ],
+    "stitchGlossary": [
+      {
+        "name": "Cadeneta",
+        "explanation": "Lazada básica para empezar el tejido o abrir espacios."
+      },
+      {
+        "name": "Punto alto",
+        "explanation": "Punto alargado que da altura al tejido."
+      },
+      {
+        "name": "Punto bajo",
+        "explanation": "Punto corto y firme para bases y piezas estructuradas."
+      },
+      {
+        "name": "Punto deslizado",
+        "explanation": "Sirve para cerrar vueltas o avanzar sin añadir altura."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Dos rectángulos iguales",
+        "rowsRange": "Filas 1 a 24",
+        "stitchCount": "89 puntos de base (44 cuadros de malla por fila)",
+        "instruction": "Teje dos rectángulos iguales. Empieza con 91 cadenetas (89 puntos de base) y alterna una fila cerrada de punto alto con una fila de malla: 1 punto alto, 1 cadeneta y salta 1 punto."
+      },
+      {
+        "title": "Unión de los hombros y cuello barco",
+        "rowsRange": "Filas 25 a 27",
+        "stitchCount": "22 puntos cosidos en cada hombro y 45 puntos libres para el cuello",
+        "instruction": "Cose solo 12 cm (unos 22 puntos) en cada hombro y deja los 45 puntos centrales libres para formar el cuello barco."
+      },
+      {
+        "title": "Costuras de los lados y sisas",
+        "rowsRange": "Filas 28 a 31",
+        "stitchCount": "Costuras laterales con 20 cm libres arriba",
+        "instruction": "Cierra los lados de abajo hacia arriba con punto bajo por el revés. Deja 20 cm libres en la parte superior para las sisas."
+      },
+      {
+        "title": "Acabado de los bordes",
+        "rowsRange": "Filas 32 a 34",
+        "stitchCount": "1 vuelta de punto bajo en las sisas, el cuello y el borde inferior",
+        "instruction": "Haz una vuelta de punto bajo alrededor de las sisas, el cuello y el borde inferior para asentar el tejido sin apretarlo."
+      }
+    ]
   }
 }
