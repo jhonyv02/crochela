@@ -281,34 +281,11 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                   <img src={`/telas-app/${result.image}.webp`} alt={tr("Tela da Crochela mostrando o recurso recomendado", "Pantalla de Crochela con la función recomendada")} width={480} height={888} loading="lazy" decoding="async" className="mx-auto w-full max-w-[200px] rounded-2xl border border-[#edd0dc]" />
                 </div>
               )}
-              <div className="mt-5">
+              <div id={language === 'es' ? 'por-dentro' : undefined} className="mt-5 scroll-mt-4">
                 {demoRecipe ? <SalesRecipeDemo key={demoRecipe.id} recipe={demoRecipe} /> : recipeLoadFailed ? (
                   <button type="button" onClick={() => setRetryCount(n => n + 1)} className="text-sm font-semibold text-[#8e194b] underline">{tr("Tentar carregar a demonstração novamente", "Volver a cargar la demostración")}</button>
                 ) : <p className="text-sm text-[#604858]" role="status">{tr("Preparando a receita de demonstração…", "Preparando el patrón de demostración…")}</p>}
               </div>
-              {language === 'es' && (
-                <section id="por-dentro" aria-labelledby="quiz-real-screens-title" className="mt-6 min-w-0 scroll-mt-4">
-                  <h2 id="quiz-real-screens-title" className="font-display text-xl font-bold">Conoce Crochela por dentro</h2>
-                  <p className="mt-2 text-sm text-[#604858]">Capturas reales de la aplicación en su versión en portugués.</p>
-                  <p className="mt-2 text-xs font-semibold text-[#8e194b]">Desliza hacia los lados para ver más pantallas ↔</p>
-                  <ul aria-label="Capturas reales de Crochela" tabIndex={0} className="mt-3 flex min-w-0 snap-x snap-mandatory gap-3 overflow-x-auto pb-3 focus-visible:outline-2 focus-visible:outline-[#8e194b]">
-                    {[
-                      ['receitas-moda', 'Biblioteca de patrones'],
-                      ['contador', 'Contador de vueltas'],
-                      ['ferramentas', 'Herramientas de crochet'],
-                      ['minhas-pecas', 'Organiza tus proyectos'],
-                      ['meu-negocio', 'Calculadora de precios'],
-                    ].map(([image, label]) => (
-                      <li key={image} className="w-[76%] max-w-[248px] shrink-0 snap-start rounded-2xl border border-[#edd0dc] bg-[#fff8fa] p-2">
-                        <figure>
-                          <img src={`/telas-app/visita/${image}.webp`} alt={label + ' — captura real en portugués'} width={385} height={835} loading="lazy" decoding="async" className="h-auto w-full rounded-xl border border-[#ede7e1]" />
-                          <figcaption className="px-1 py-2 text-sm font-bold text-[#35152e]">{label}</figcaption>
-                        </figure>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
               {/* Keep the Portuguese video out of international offers until the Spanish version is ready. */}
               {language !== 'es' && paymentMarket !== 'international' && (
                 <details className="mt-4 rounded-xl border border-[#edd0dc] p-3">
