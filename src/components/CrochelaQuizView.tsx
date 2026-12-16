@@ -380,7 +380,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
 
             <a href={internationalCheckoutHref()} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-center text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">Acceso completo por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
             <p className="mt-2 text-center text-xs font-semibold text-[#4a6157]">Pago único · Sin mensualidad</p>
-            <p className="mt-1 text-center text-xs text-[#62585b]">Consulta el total en Cakto antes de pagar.</p>
+            <p className="mt-1 text-center text-xs text-[#62585b]">Cakto añade un cargo por servicio. Según tu país, también pueden aplicarse impuestos. Verás el total antes de pagar.</p>
 
             <section aria-labelledby="quiz-bonus-title" className="mt-4 rounded-2xl border border-[#dbe7dc] bg-[#f0f6ef] px-3 py-3">
               <p className="text-[10px] font-bold uppercase tracking-wide text-[#214b3b]">Incluidos con tu acceso · Sin costo adicional</p>
