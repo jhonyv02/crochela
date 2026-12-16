@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { language, tr } from '../i18n';
 import {
   AlertTriangle,
   BookMarked,
@@ -36,11 +37,11 @@ interface BusinessViewProps {
 type BusinessTab = 'preco' | 'encomendas' | 'clientes' | 'estoque' | 'despesas' | 'catalogo';
 
 const SUB_TABS: { id: BusinessTab; label: string; icon: typeof Calculator }[] = [
-  { id: 'preco', label: 'Preço e Margem', icon: Calculator },
-  { id: 'encomendas', label: 'Encomendas', icon: ClipboardList },
+  { id: 'preco', label: tr("Preço e Margem", "Precio y margen"), icon: Calculator },
+  { id: 'encomendas', label: tr("Encomendas", "Pedidos"), icon: ClipboardList },
   { id: 'clientes', label: 'Clientes', icon: Users },
-  { id: 'estoque', label: 'Estoque de Fios', icon: Package },
-  { id: 'despesas', label: 'Despesas e Lucro', icon: Receipt },
+  { id: 'estoque', label: tr("Estoque de Fios", "Inventario de hilos"), icon: Package },
+  { id: 'despesas', label: tr("Despesas e Lucro", "Gastos y ganancias"), icon: Receipt },
   { id: 'catalogo', label: 'Catálogo', icon: BookMarked },
 ];
 
@@ -50,6 +51,34 @@ const ORDER_STATUS_LABELS: Record<BusinessOrderStatus, string> = {
   pronta: 'Pronta',
   entregue: 'Entregue',
 };
+
+const decimalFormatter = new Intl.NumberFormat('es-419', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+function formatCalculatorAmount(amount: number): string {
+  return language === 'es' ? decimalFormatter.format(amount) : formatBRL(amount);
+}
+
+function buildSpanishQuote({ phone, clientName, pieceName, price, deliveryDate }: {
+  phone: string;
+  clientName: string;
+  pieceName: string;
+  price: number;
+  deliveryDate: string;
+}): { url: string; message: string } {
+  const greeting = clientName.trim() ? `¡Hola, ${clientName.trim()}!` : '¡Hola!';
+  const lines = [
+    `${greeting} ¿Cómo estás?`,
+    'Te comparto la cotización de tu pieza de crochet artesanal:',
+    `• Pieza: ${pieceName.trim() || 'Pieza por encargo'}`,
+    `• Precio: ${formatCalculatorAmount(Math.max(0, price))} (moneda local)`,
+  ];
+  if (deliveryDate.trim()) lines.push(`• Plazo acordado: ${deliveryDate.trim()}`);
+  lines.push('¡Avísame si quieres confirmar el color del hilo y comenzar la producción!');
+  const message = lines.join('\n');
+  const internationalPhone = phone.trim().replace(/^00/, '').replace(/\D/g, '');
+  const base = internationalPhone ? `https://wa.me/${internationalPhone}` : 'https://wa.me/';
+  return { url: `${base}?text=${encodeURIComponent(message)}`, message };
+}
 
 function uid(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
@@ -70,7 +99,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
   const [hourlyRate, setHourlyRate] = useState(25);
   const [extraCosts, setExtraCosts] = useState(10);
   const [desiredMarginPercent, setDesiredMarginPercent] = useState(30);
-  const [quotePieceName, setQuotePieceName] = useState('Tapete artesanal sob medida');
+  const [quotePieceName, setQuotePieceName] = useState(tr("Tapete artesanal sob medida", "Tapete artesanal a medida"));
   const [quoteClientName, setQuoteClientName] = useState('');
   const [quoteClientPhone, setQuoteClientPhone] = useState('');
   const [quoteDeliveryDate, setQuoteDeliveryDate] = useState('');
@@ -83,7 +112,13 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
     desiredMarginPercent,
   });
 
-  const mainQuote = buildWhatsAppQuoteUrl({
+  const mainQuote = language === 'es' ? buildSpanishQuote({
+    phone: quoteClientPhone,
+    clientName: quoteClientName,
+    pieceName: quotePieceName,
+    price: pricing.suggestedPrice,
+    deliveryDate: quoteDeliveryDate,
+  }) : buildWhatsAppQuoteUrl({
     phone: quoteClientPhone,
     clientName: quoteClientName,
     pieceName: quotePieceName,
@@ -171,18 +206,18 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       <div className="space-y-2 border-b border-[#E5E2DC] pb-5">
         <p className="text-xs font-bold uppercase tracking-wide text-[#1B5E4A]">
-          Área profissional separada do hobby
+          {tr("Área profissional separada do hobby", "Área profesional separada de la práctica por afición")}
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">Meu Negócio</h1>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#1F2421]">{tr("Meu Negócio", "Mi negocio")}</h1>
         <p className="text-sm sm:text-base text-[#575D59]">
-          Calcule seu preço com margem real, gerencie encomendas, clientes, estoque de fios e lucro.
+          {tr("Calcule seu preço com margem real, gerencie encomendas, clientes, estoque de fios e lucro.", "Calcula tus precios con un margen real y administra tus pedidos, clientes, inventario de hilos y ganancias.")}
         </p>
       </div>
 
       {/* Sub-abas */}
       <div
         role="tablist"
-        aria-label="Ferramentas do meu negócio"
+        aria-label={tr("Ferramentas do meu negócio", "Herramientas de mi negocio")}
         className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5 p-1.5 rounded-2xl bg-[#EFECE6]"
       >
         {SUB_TABS.map((tab) => {
@@ -212,18 +247,17 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
           <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-7 space-y-5">
             <div>
               <h2 className="font-display text-2xl font-bold text-[#1F2421]">
-                Calculadora de preço de venda
+                {tr("Calculadora de preço de venda", "Calculadora de precio de venta")}
               </h2>
               <p className="mt-1 text-sm text-[#575D59]">
-                Calcula o preço dividindo pela margem real sobre a venda e mostra a diferença para o
-                acréscimo simples sobre o custo.
+                {tr("Calcula o preço dividindo pela margem real sobre a venda e mostra a diferença para o acréscimo simples sobre o custo.", "Calcula el precio a partir del margen sobre la venta y compáralo con un recargo simple sobre el costo. Usa la misma moneda en todos los campos.")}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="biz-mat" className="block text-sm font-semibold mb-1">
-                  Custo do material (R$)
+                  {tr("Custo do material (R$)", "Costo de materiales (moneda local)")}
                 </label>
                 <input
                   id="biz-mat"
@@ -237,7 +271,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               </div>
               <div>
                 <label htmlFor="biz-extra" className="block text-sm font-semibold mb-1">
-                  Despesas adicionais / embalagem (R$)
+                  {tr("Despesas adicionais / embalagem (R$)", "Gastos adicionales o empaque (moneda local)")}
                 </label>
                 <input
                   id="biz-extra"
@@ -251,7 +285,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               </div>
               <div>
                 <label htmlFor="biz-hours" className="block text-sm font-semibold mb-1">
-                  Horas trabalhadas
+                  {tr("Horas trabalhadas", "Horas trabajadas")}
                 </label>
                 <input
                   id="biz-hours"
@@ -265,7 +299,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               </div>
               <div>
                 <label htmlFor="biz-rate" className="block text-sm font-semibold mb-1">
-                  Valor da sua hora (R$/h)
+                  {tr("Valor da sua hora (R$/h)", "Tarifa por hora (moneda local)")}
                 </label>
                 <input
                   id="biz-rate"
@@ -279,7 +313,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="biz-margin" className="block text-sm font-semibold mb-1">
-                  Margem de lucro desejada sobre a venda (%) — máx. 85%
+                  {tr("Margem de lucro desejada sobre a venda (%) — máx. 85%", "Margen de ganancia deseado sobre la venta (%) · máx. 85%")}
                 </label>
                 <input
                   id="biz-margin"
@@ -298,12 +332,12 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
             {/* Orçamento rápido para WhatsApp */}
             <div className="pt-4 border-t border-[#EFECE6] space-y-3">
               <h3 className="text-base font-bold text-[#1F2421]">
-                Enviar orçamento pelo WhatsApp
+                {tr("Enviar orçamento pelo WhatsApp", "Enviar cotización por WhatsApp")}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label htmlFor="quote-piece" className="block text-xs font-semibold mb-1">
-                    Nome da peça
+                    {tr("Nome da peça", "Nombre de la pieza")}
                   </label>
                   <input
                     id="quote-piece"
@@ -315,40 +349,40 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 </div>
                 <div>
                   <label htmlFor="quote-client" className="block text-xs font-semibold mb-1">
-                    Nome da cliente (opcional)
+                    {tr("Nome da cliente (opcional)", "Nombre de la clienta (opcional)")}
                   </label>
                   <input
                     id="quote-client"
                     type="text"
                     value={quoteClientName}
                     onChange={(e) => setQuoteClientName(e.target.value)}
-                    placeholder="Ex: Dona Lúcia"
+                    placeholder={tr("Ex: Dona Lúcia", "Ej.: Lucía")}
                     className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
                   />
                 </div>
                 <div>
                   <label htmlFor="quote-phone" className="block text-xs font-semibold mb-1">
-                    WhatsApp com DDD (opcional)
+                    {tr("WhatsApp com DDD (opcional)", "WhatsApp con código de país (opcional)")}
                   </label>
                   <input
                     id="quote-phone"
                     type="tel"
                     value={quoteClientPhone}
                     onChange={(e) => setQuoteClientPhone(e.target.value)}
-                    placeholder="(11) 99999-9999"
+                    placeholder={tr("(11) 99999-9999", "+52 55 1234 5678")}
                     className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
                   />
                 </div>
                 <div>
                   <label htmlFor="quote-date" className="block text-xs font-semibold mb-1">
-                    Prazo de entrega
+                    {tr("Prazo de entrega", "Plazo de entrega")}
                   </label>
                   <input
                     id="quote-date"
                     type="text"
                     value={quoteDeliveryDate}
                     onChange={(e) => setQuoteDeliveryDate(e.target.value)}
-                    placeholder="Ex: 7 dias úteis"
+                    placeholder={tr("Ex: 7 dias úteis", "Ej.: 7 días hábiles")}
                     className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-[#D8D4CC] bg-[#FAFAF8] text-sm"
                   />
                 </div>
@@ -362,7 +396,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                   className="min-h-[46px] px-5 py-2.5 rounded-xl bg-[#1B5E4A] text-white text-sm font-bold hover:bg-[#144838] inline-flex items-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Abrir orçamento no WhatsApp</span>
+                  <span>{tr("Abrir orçamento no WhatsApp", "Abrir cotización en WhatsApp")}</span>
                 </a>
                 <button
                   type="button"
@@ -388,37 +422,37 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E5E2DC] p-5 sm:p-7 space-y-5">
             <div>
               <span className="text-sm font-semibold text-[#1B5E4A]">
-                Preço sugerido de venda
+                {tr("Preço sugerido de venda", "Precio de venta sugerido (moneda local)")}
               </span>
               <p
                 data-testid="biz-suggested-price"
                 className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#1F2421] tabular-nums"
               >
-                {formatBRL(pricing.suggestedPrice)}
+                {formatCalculatorAmount(pricing.suggestedPrice)}
               </p>
             </div>
 
             <dl className="space-y-3 pt-4 border-t border-[#EFECE6] text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Custo total (material + extras + mão de obra)</dt>
+                <dt className="text-[#575D59]">{tr("Custo total (material + extras + mão de obra)", "Costo total (materiales + extras + mano de obra)")}</dt>
                 <dd
                   data-testid="biz-total-cost"
                   className="font-mono font-semibold text-[#1F2421] tabular-nums"
                 >
-                  {formatBRL(pricing.totalCost)}
+                  {formatCalculatorAmount(pricing.totalCost)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#1B5E4A] font-semibold">Lucro estimado</dt>
+                <dt className="text-[#1B5E4A] font-semibold">{tr("Lucro estimado", "Ganancia estimada")}</dt>
                 <dd
                   data-testid="biz-estimated-profit"
                   className="font-mono font-bold text-[#1B5E4A] tabular-nums"
                 >
-                  {formatBRL(pricing.estimatedProfit)}
+                  {formatCalculatorAmount(pricing.estimatedProfit)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Margem de lucro real (sobre a venda)</dt>
+                <dt className="text-[#575D59]">{tr("Margem de lucro real (sobre a venda)", "Margen de ganancia real (sobre la venta)")}</dt>
                 <dd
                   data-testid="biz-real-margin"
                   className="font-mono font-bold text-[#1B5E4A] tabular-nums"
@@ -427,7 +461,7 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#575D59]">Acréscimo equivalente sobre o custo (Markup)</dt>
+                <dt className="text-[#575D59]">{tr("Acréscimo equivalente sobre o custo (Markup)", "Recargo equivalente sobre el costo (markup)")}</dt>
                 <dd
                   data-testid="biz-markup-percent"
                   className="font-mono font-semibold text-[#1F2421] tabular-nums"
@@ -439,16 +473,15 @@ export const BusinessView: React.FC<BusinessViewProps> = ({ business, onUpdateBu
 
             <div className="rounded-2xl bg-[#FAFAF8] border border-[#EFECE6] p-4 text-xs text-[#575D59] leading-relaxed space-y-1">
               <p className="font-bold text-[#1F2421]">
-                Margem real vs. Acréscimo sobre o custo
+                {tr("Margem real vs. Acréscimo sobre o custo", "Margen real frente al recargo sobre el costo")}
               </p>
               <p>
-                Se você apenas somasse {desiredMarginPercent}% ao custo, cobraria{' '}
+                {tr(`Se você apenas somasse ${desiredMarginPercent}% ao custo, cobraria`, `Si solo sumaras un ${desiredMarginPercent}% al costo, cobrarías`)}{' '}
                 <strong className="font-mono text-[#1F2421]">
-                  {formatBRL(pricing.markupComparisonPrice)}
+                  {formatCalculatorAmount(pricing.markupComparisonPrice)}
                 </strong>{' '}
-                (ganho menor que {desiredMarginPercent}% sobre o valor vendido). Usando a margem real{' '}
-                <span className="font-mono">Custo ÷ (1 − {desiredMarginPercent}%)</span>, os{' '}
-                {desiredMarginPercent}% sobram de verdade após cobrir todos os custos.
+                {tr(`(ganho menor que ${desiredMarginPercent}% sobre o valor vendido). Usando a margem real`, `(una ganancia menor al ${desiredMarginPercent}% del precio de venta). Con el margen real`)}{' '}
+                <span className="font-mono">{tr('Custo', 'Costo')} ÷ (1 − {desiredMarginPercent}%)</span>{tr(`, os ${desiredMarginPercent}% sobram de verdade após cobrir todos os custos.`, `, te queda el ${desiredMarginPercent}% después de cubrir todos los costos.`)}
               </p>
             </div>
           </div>
