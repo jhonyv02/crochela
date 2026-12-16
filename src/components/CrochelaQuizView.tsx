@@ -3,7 +3,7 @@ import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts, playConfettiPop } fr
 import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, internationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calculator, Check, ListOrdered, LockKeyhole, RotateCcw } from 'lucide-react';
 import { motion } from 'motion/react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
 import { trackMeta } from '../tracking/browser';
@@ -98,19 +98,19 @@ const compactProfiles = {
     label: 'Aprender',
     title: 'Teje tu próxima pieza paso a paso',
     summary: 'Elige un patrón y empieza con la lista de materiales y la primera vuelta.',
-    features: ['Patrones por nivel', 'Instrucciones paso a paso', 'Contador de vueltas'],
+    features: ['Patrones por nivel', 'Instrucciones paso a paso', 'Listas de materiales'],
   },
   organizar: {
     label: 'Organizar',
     title: 'Retoma tu crochet donde lo dejaste',
     summary: 'Guarda tu patrón y registra la última vuelta para no tener que contar otra vez.',
-    features: ['Progreso de tus proyectos', 'Contador de vueltas', 'Patrones favoritos'],
+    features: ['Progreso de tus proyectos', 'Biblioteca con búsqueda', 'Patrones favoritos'],
   },
   vender: {
     label: 'Vender',
     title: 'Ponle precio a tu crochet',
     summary: 'Suma los materiales y tus horas de trabajo antes de dar un presupuesto.',
-    features: ['Calculadora de precios', 'Estimación de materiales', 'Registro del tiempo'],
+    features: ['Estimación de materiales', 'Registro del tiempo'],
   },
 } as const;
 
@@ -381,6 +381,27 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
             <a href={internationalCheckoutHref()} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-center text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">Acceso completo por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
             <p className="mt-2 text-center text-xs font-semibold text-[#4a6157]">Pago único · Sin mensualidad</p>
             <p className="mt-1 text-center text-xs text-[#62585b]">Consulta el total en Cakto antes de pagar.</p>
+
+            <section aria-labelledby="quiz-bonus-title" className="mt-4 rounded-2xl border border-[#dbe7dc] bg-[#f0f6ef] px-3 py-3">
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#214b3b]">Incluidos con tu acceso · Sin costo adicional</p>
+              <h2 id="quiz-bonus-title" className="mt-1 font-display text-xl font-bold text-[#214b3b]">2 bonos para tus proyectos</h2>
+              <ul className="mt-2 grid gap-2">
+                <li className="flex items-start gap-2.5 rounded-xl bg-[#fffcf7] px-3 py-2.5">
+                  <ListOrdered aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#214b3b]" />
+                  <div>
+                    <h3 className="text-sm font-bold">Contador de vueltas</h3>
+                    <p className="text-xs leading-relaxed text-[#544951]">Marca cada vuelta y retoma donde te quedaste, sin volver a contar.</p>
+                  </div>
+                </li>
+                <li className="flex items-start gap-2.5 rounded-xl bg-[#fffcf7] px-3 py-2.5">
+                  <Calculator aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-[#214b3b]" />
+                  <div>
+                    <h3 className="text-sm font-bold">Calculadora de precios</h3>
+                    <p className="text-xs leading-relaxed text-[#544951]">Suma los materiales y tus horas de trabajo antes de decidir cuánto cobrar.</p>
+                  </div>
+                </li>
+              </ul>
+            </section>
 
             <div className="mt-4 border-t border-[#e7e1d5] pt-3">
               <h2 className="font-display text-xl font-bold">Qué incluye Crochela</h2>
