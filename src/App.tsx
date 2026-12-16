@@ -1,4 +1,5 @@
 import { paymentMarket, internationalCheckoutHref } from './paymentMarket';
+import { tr } from './i18n';
 import {JourneyView} from './components/JourneyView';
 import { BASIC_RECIPE_COUNT, isBasicReference } from './plans';
 /**
@@ -392,7 +393,7 @@ function AppContent({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
           {isBasic && <div className="m-3 rounded-xl border border-[#edd0dc] bg-[#fff5f8] p-3 text-sm flex flex-wrap items-center justify-between gap-2"><span>Você está no Crochela Básico · 32 receitas iniciais</span><a href="/checkout?plan=complete" className="font-bold underline text-[#8e194b]">Conhecer o Completo</a></div>}
           {!selectedRecipe && (activeTab==='inicio'||activeTab==='receitas') && <section className="mx-auto max-w-6xl px-4 pt-4 space-y-3">
             {lastRecipe&&!progress.completed.includes(lastRecipe.id)&&<button type="button" onClick={()=>{handleOpenRecipe(lastRecipe.id);setIsCrochetingMode(true)}} className="w-full flex items-center gap-3 rounded-2xl border border-[#CDE0D5] bg-white p-3 text-left"><img src={lastRecipe.imageUrl} alt="" className="size-16 rounded-lg object-cover"/><span className="min-w-0 flex-1"><span className="block font-bold text-[#1B5E4A]">Continue de onde parou</span><span className="block text-sm">{lastRecipe.title} · Passo {lastRecipeStep} · Carreira {lastRecipeRows}</span></span><span className="font-bold text-[#1B5E4A]">Continuar ›</span></button>}
-            <button type="button" onClick={()=>handleSelectTab('jornada')} className="w-full flex flex-wrap gap-2 items-center justify-between rounded-2xl border border-[#EDD0DC] bg-[#FFF5F8] p-4 text-left"><span><span className="block font-bold text-[#8E194B]">Minha jornada e conquistas</span><span className="block text-sm text-[#604858]">Seu desafio de 7 dias, álbum de peças e opinião.</span></span><span className="font-bold text-[#8E194B]">Abrir ›</span></button>
+            <button type="button" onClick={()=>handleSelectTab('jornada')} className="w-full flex flex-wrap gap-2 items-center justify-between rounded-2xl border border-[#EDD0DC] bg-[#FFF5F8] p-4 text-left"><span><span className="block font-bold text-[#8E194B]">{tr('Minha jornada e conquistas', 'Mi camino y logros')}</span><span className="block text-sm text-[#604858]">{tr('Seu desafio de 7 dias, álbum de peças e opinião.', 'Tu reto de 7 días, álbum de proyectos y comentarios.')}</span></span><span className="font-bold text-[#8E194B]">{tr('Abrir ›', 'Abrir ›')}</span></button>
           </section>}
           {selectedRecipe && isCrochetingMode ? (
             <CrochetingModeView

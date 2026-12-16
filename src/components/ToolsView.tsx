@@ -16,6 +16,8 @@ import {
   calculateRequiredYarn,
   formatBRL,
 } from '../utils/crochetLogic';
+import { tr } from '../i18n';
+import { localizeRecipe } from '../data/localizeRecipe';
 
 export type ToolsSubTab = 'contador' | 'preco' | 'materiais';
 
@@ -98,7 +100,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
         kind: 'recipe',
         key: `recipe:${r.id}`,
         recipeId: r.id,
-        name: r.title,
+        name: localizeRecipe(r).title,
         rows: recipeRows[r.id] ?? 0,
         targetRows: r.targetRows,
       }));
@@ -174,11 +176,11 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
       <div
         className="fixed inset-0 z-50 bg-[#F9F6EF] flex flex-col justify-between p-4 sm:p-8"
         role="region"
-        aria-label="Contador de carreiras em tela cheia"
+        aria-label={tr("Contador de carreiras em tela cheia", "Contador de vueltas en pantalla completa")}
       >
         <div className="flex items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold text-[#48634E]">Contador em tela cheia</p>
+            <p className="text-xs font-semibold text-[#48634E]">{tr("Contador em tela cheia", "Contador en pantalla completa")}</p>
             <h2 className="font-display text-2xl font-bold text-[#35332D]">{activeUnified.name}</h2>
           </div>
           <button
@@ -187,7 +189,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             className="min-h-[48px] px-4 py-2 rounded-xl bg-white border border-[#D8CFC0] text-sm font-semibold text-[#35332D] inline-flex items-center gap-2 cursor-pointer"
           >
             <Minimize2 className="w-4 h-4" aria-hidden="true" />
-            <span>Sair da tela cheia</span>
+            <span>{tr("Sair da tela cheia", "Salir de pantalla completa")}</span>
           </button>
         </div>
 
@@ -196,7 +198,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             {activeUnified.rows}
           </span>
           <p className="text-base text-[#615B51] tabular-nums">
-            Meta: {activeUnified.targetRows} carreiras
+            {tr(`Meta: ${activeUnified.targetRows} carreiras`, `Meta: ${activeUnified.targetRows} vueltas`)}
           </p>
         </div>
 
@@ -204,12 +206,12 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           <button
             type="button"
             onClick={handleTapIncrement}
-            aria-label="Somar +1 carreira"
+            aria-label={tr("Somar +1 carreira", "Sumar una vuelta")}
             className="w-full min-h-[200px] rounded-3xl bg-[#48634E] text-white hover:bg-[#354C3C] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 shadow-lg cursor-pointer"
           >
             <span className="font-mono text-5xl font-bold">+1</span>
             <span className="text-base font-medium text-white/90">
-              Toque aqui sem precisar olhar
+              {tr("Toque aqui sem precisar olhar", "Toca aquí sin tener que mirar")}
             </span>
           </button>
 
@@ -220,7 +222,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               className="min-h-[56px] rounded-2xl bg-white border border-[#D8CFC0] text-base font-semibold text-[#35332D] inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Minus className="w-5 h-5" aria-hidden="true" />
-              <span>Voltar 1</span>
+              <span>{tr("Voltar 1", "Restar 1")}</span>
             </button>
             <button
               type="button"
@@ -228,7 +230,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               className="min-h-[56px] rounded-2xl bg-white border border-[#D8CFC0] text-base font-semibold text-[#35332D] inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <RotateCcw className="w-5 h-5" aria-hidden="true" />
-              <span>Zerar</span>
+              <span>{tr("Zerar", "Reiniciar")}</span>
             </button>
           </div>
         </div>
@@ -240,18 +242,17 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
     <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <div className="space-y-2 border-b border-[#E4DDD0] pb-6">
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#35332D]">
-          Ferramentas de execução
+          {tr("Ferramentas de execução", "Herramientas de crochet")}
         </h1>
         <p className="text-base text-[#615B51]">
-          Conte carreiras sincronizadas com sua receita, calcule preços e estime a quantidade de
-          novelos antes de comprar.
+          {tr("Conte carreiras sincronizadas com sua receita, calcule preços e estime a quantidade de novelos antes de comprar.", "Cuenta las vueltas de tu patrón, calcula precios y estima cuántos ovillos necesitas antes de comprar.")}
         </p>
       </div>
 
       {/* Sub-navigation Tabs */}
       <div
         role="tablist"
-        aria-label="Escolha uma ferramenta"
+        aria-label={tr("Escolha uma ferramenta", "Elige una herramienta")}
         className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1.5 rounded-2xl bg-[#EDE6D9]"
       >
         <button
@@ -266,7 +267,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           }`}
         >
           <Sparkles className="w-4 h-4" aria-hidden="true" />
-          <span>Contador de carreiras</span>
+          <span>{tr("Contador de carreiras", "Contador de vueltas")}</span>
         </button>
         <button
           type="button"
@@ -280,7 +281,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           }`}
         >
           <Calculator className="w-4 h-4" aria-hidden="true" />
-          <span>Calculadora de preço</span>
+          <span>{tr("Calculadora de preço", "Calculadora de precios")}</span>
         </button>
         <button
           type="button"
@@ -294,7 +295,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           }`}
         >
           <Ruler className="w-4 h-4" aria-hidden="true" />
-          <span>Calculadora de materiais</span>
+          <span>{tr("Calculadora de materiais", "Calculadora de materiales")}</span>
         </button>
       </div>
 
@@ -309,7 +310,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                     {activeUnified.name}
                   </h2>
                   <p className="text-sm text-[#615B51] tabular-nums">
-                    Progresso: {activeUnified.rows} de {activeUnified.targetRows} carreiras
+                    {tr(`Progresso: ${activeUnified.rows} de ${activeUnified.targetRows} carreiras`, `Progreso: ${activeUnified.rows} de ${activeUnified.targetRows} vueltas`)}
                   </p>
                 </div>
                 <button
@@ -318,7 +319,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   className="min-h-[44px] px-4 py-2 rounded-xl bg-[#F1ECE1] text-sm font-semibold text-[#35332D] hover:bg-[#E4DDD0] inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Maximize2 className="w-4 h-4" aria-hidden="true" />
-                  <span>Abrir em tela cheia</span>
+                  <span>{tr("Abrir em tela cheia", "Abrir en pantalla completa")}</span>
                 </button>
               </div>
 
@@ -329,18 +330,18 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 >
                   {activeUnified.rows}
                 </span>
-                <span className="mt-1 block text-sm text-[#615B51]">carreiras contadas</span>
+                <span className="mt-1 block text-sm text-[#615B51]">{tr("carreiras contadas", "vueltas contadas")}</span>
               </div>
 
               <button
                 type="button"
                 onClick={handleTapIncrement}
-                aria-label="Somar +1 carreira"
+                aria-label={tr("Somar +1 carreira", "Sumar una vuelta")}
                 className="w-full min-h-[200px] rounded-3xl bg-[#48634E] text-white hover:bg-[#354C3C] active:scale-[0.98] transition-all flex flex-col items-center justify-center gap-2 cursor-pointer"
               >
-                <span className="font-display text-6xl font-bold">+1</span><span className="text-lg font-semibold">Toque para avançar</span>
+                <span className="font-display text-6xl font-bold">+1</span><span className="text-lg font-semibold">{tr("Toque para avançar", "Toca para avanzar")}</span>
                 <span className="text-sm text-white/90">
-                  Sincronizado automaticamente com sua receita
+                  {tr("Sincronizado automaticamente com sua receita", "Sincronizado automáticamente con tu patrón")}
                 </span>
               </button>
 
@@ -351,7 +352,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D8CFC0] bg-white text-sm font-semibold text-[#35332D] hover:bg-[#F7F6F3] inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Minus className="w-4 h-4" aria-hidden="true" />
-                  <span>Diminuir 1</span>
+                  <span>{tr("Diminuir 1", "Restar 1")}</span>
                 </button>
                 <button
                   type="button"
@@ -359,18 +360,17 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   className="min-h-[48px] px-4 py-3 rounded-xl border border-[#D8CFC0] bg-white text-sm font-semibold text-[#35332D] hover:bg-[#F7F6F3] inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                  <span>Zerar contador</span>
+                  <span>{tr("Zerar contador", "Reiniciar contador")}</span>
                 </button>
               </div>
             </div>
           ) : (
             <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 text-center space-y-3">
               <h2 className="font-display text-2xl font-bold text-[#35332D]">
-                Nenhum contador ativo no momento
+                {tr("Nenhum contador ativo no momento", "No hay ningún contador activo")}
               </h2>
               <p className="text-sm sm:text-base text-[#615B51]">
-                Inicie qualquer receita da biblioteca ou crie um contador avulso abaixo para sua
-                peça livre.
+                {tr("Inicie qualquer receita da biblioteca ou crie um contador avulso abaixo para sua peça livre.", "Abre un patrón de la biblioteca o crea aquí un contador independiente para tu proyecto.")}
               </p>
             </div>
           )}
@@ -378,7 +378,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           {/* Lista unificada + Criação */}
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E4DDD0] p-6 space-y-5">
             <h3 className="font-display text-xl font-bold text-[#35332D]">
-              Receitas e contadores
+              {tr("Receitas e contadores", "Patrones y contadores")}
             </h3>
 
             {unifiedItems.length > 0 && (
@@ -414,7 +414,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
             {activeUnified && activeUnified.kind === 'custom' && (
               <div className="pt-3 border-t border-[#EDE6D9] space-y-2">
                 <label htmlFor="target-rows-input" className="block text-sm font-semibold text-[#35332D]">
-                  Meta de carreiras do contador
+                  {tr("Meta de carreiras do contador", "Meta de vueltas del contador")}
                 </label>
                 <input
                   id="target-rows-input"
@@ -442,7 +442,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               className="pt-3 border-t border-[#EDE6D9] space-y-2"
             >
               <label htmlFor="new-project-name" className="block text-sm font-semibold text-[#35332D]">
-                Criar novo contador avulso
+                {tr("Criar novo contador avulso", "Crear un contador independiente")}
               </label>
               <div className="flex gap-2">
                 <input
@@ -450,14 +450,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   type="text"
                   value={newProjectName}
                   onChange={(e) => setNewProjectName(e.target.value)}
-                  placeholder="Ex: Sousplat verde"
+                  placeholder={tr("Ex: Sousplat verde", "Ej.: Individual verde")}
                   className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-sm"
                 />
                 <button
                   type="submit"
                   className="min-h-[44px] px-4 py-2 rounded-xl bg-[#48634E] text-white text-sm font-semibold hover:bg-[#354C3C] cursor-pointer whitespace-nowrap"
                 >
-                  Adicionar
+                  {tr("Adicionar", "Agregar")}
                 </button>
               </div>
             </form>
@@ -471,18 +471,17 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
               <h2 className="font-display text-2xl font-bold text-[#35332D]">
-                Calculadora de preço rápida
+                {tr("Calculadora de preço rápida", "Calculadora rápida de precios")}
               </h2>
               <p className="mt-1 text-sm text-[#615B51]">
-                Valorize seu tempo e material. Para calcular com margem líquida real e enviar
-                orçamento no WhatsApp, use também a área Meu Negócio.
+                {tr("Valorize seu tempo e material. Para calcular com margem líquida real e enviar orçamento no WhatsApp, use também a área Meu Negócio.", "Dale valor a tu tiempo y a tus materiales. Para calcular con un margen real y enviar un presupuesto por WhatsApp, usa Mi negocio.")}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="calc-material" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Custo dos materiais (R$)
+                  {tr("Custo dos materiais (R$)", "Costo de los materiales (R$)")}
                 </label>
                 <input
                   id="calc-material"
@@ -497,7 +496,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               <div>
                 <label htmlFor="calc-extras" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Embalagem e extras (R$)
+                  {tr("Embalagem e extras (R$)", "Empaque y extras (R$)")}
                 </label>
                 <input
                   id="calc-extras"
@@ -512,7 +511,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               <div>
                 <label htmlFor="calc-hours" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Horas trabalhadas
+                  {tr("Horas trabalhadas", "Horas trabajadas")}
                 </label>
                 <input
                   id="calc-hours"
@@ -527,7 +526,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               <div>
                 <label htmlFor="calc-rate" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Valor da sua hora (R$/h)
+                  {tr("Valor da sua hora (R$/h)", "Valor de tu hora (R$/h)")}
                 </label>
                 <input
                   id="calc-rate"
@@ -542,7 +541,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               <div className="sm:col-span-2">
                 <label htmlFor="calc-margin" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Acréscimo sobre o custo (%)
+                  {tr("Acréscimo sobre o custo (%)", "Recargo sobre el costo (%)")}
                 </label>
                 <input
                   id="calc-margin"
@@ -562,14 +561,14 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 onClick={onOpenBusinessPricing}
                 className="min-h-[44px] px-4 py-2 rounded-xl border border-[#48634E]/40 bg-[#EEF2E8] text-[#48634E] text-sm font-bold cursor-pointer"
               >
-                Abrir calculadora avançada com margem real em Meu Negócio
+                {tr("Abrir calculadora avançada com margem real em Meu Negócio", "Abrir calculadora avanzada con margen real en Mi negocio")}
               </button>
             )}
           </div>
 
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
-              <span className="text-sm font-semibold text-[#48634E]">Preço sugerido de venda</span>
+              <span className="text-sm font-semibold text-[#48634E]">{tr("Preço sugerido de venda", "Precio de venta sugerido")}</span>
               <p
                 data-testid="price-suggested-total"
                 className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#35332D] tabular-nums"
@@ -580,26 +579,26 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
             <dl className="space-y-3 pt-4 border-t border-[#EDE6D9] text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-[#615B51]">Materiais + extras</dt>
+                <dt className="text-[#615B51]">{tr("Materiais + extras", "Materiales + extras")}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {formatBRL(priceResult.materialAndExtras)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#615B51]">Sua mão de obra ({hoursWorked}h)</dt>
+                <dt className="text-[#615B51]">{tr(`Sua mão de obra (${hoursWorked}h)`, `Tu mano de obra (${hoursWorked} h)`)}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {formatBRL(priceResult.laborCost)}
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#615B51]">Custo base total</dt>
+                <dt className="text-[#615B51]">{tr("Custo base total", "Costo base total")}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
                   {formatBRL(priceResult.baseCost)}
                 </dd>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-[#EDE6D9]">
                 <dt className="text-[#48634E] font-semibold">
-                  Acréscimo adicional ({profitMarginPercent}%)
+                  {tr(`Acréscimo adicional (${profitMarginPercent}%)`, `Recargo adicional (${profitMarginPercent}%)`)}
                 </dt>
                 <dd className="font-mono font-bold text-[#48634E] tabular-nums">
                   {formatBRL(priceResult.profitAmount)}
@@ -616,18 +615,17 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
           <div className="lg:col-span-7 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
               <h2 className="font-display text-2xl font-bold text-[#35332D]">
-                Calculadora de materiais
+                {tr("Calculadora de materiais", "Calculadora de materiales")}
               </h2>
               <p className="mt-1 text-sm text-[#615B51]">
-                Estime quantos metros e novelos comprar para não faltar fio no meio da peça nem
-                desperdiçar material.
+                {tr("Estime quantos metros e novelos comprar para não faltar fio no meio da peça nem desperdiçar material.", "Estima cuántos metros y ovillos comprar para no quedarte sin hilo ni desperdiciar material.")}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="mat-shape" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Formato da peça
+                  {tr("Formato da peça", "Forma de la pieza")}
                 </label>
                 <select
                   id="mat-shape"
@@ -635,15 +633,15 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   onChange={(e) => setShape(e.target.value as PieceShape)}
                   className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-base cursor-pointer"
                 >
-                  <option value="retangular">Retangular (tapete, manta, trilho)</option>
-                  <option value="redonda">Redonda (mandala, sousplat, cesto)</option>
-                  <option value="vestuario">Vestuário (blusa, cardigã)</option>
+                  <option value="retangular">{tr("Retangular (tapete, manta, trilho)", "Rectangular (alfombra, manta, camino de mesa)")}</option>
+                  <option value="redonda">{tr("Redonda (mandala, sousplat, cesto)", "Redonda (mandala, individual, canasta)")}</option>
+                  <option value="vestuario">{tr("Vestuário (blusa, cardigã)", "Ropa (blusa, cárdigan)")}</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="mat-stitch" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Ponto principal
+                  {tr("Ponto principal", "Punto principal")}
                 </label>
                 <select
                   id="mat-stitch"
@@ -651,16 +649,16 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                   onChange={(e) => setStitch(e.target.value as StitchDensity)}
                   className="w-full min-h-[48px] px-3.5 py-2 rounded-xl border border-[#D8CFC0] bg-[#F9F6EF] text-base cursor-pointer"
                 >
-                  <option value="alto">Ponto Alto (rende mais)</option>
-                  <option value="meio_alto">Meio Ponto Alto</option>
-                  <option value="baixo">Ponto Baixo (trama fechada)</option>
-                  <option value="fantasia">Ponto Pipoca / Relevo</option>
+                  <option value="alto">{tr("Ponto Alto (rende mais)", "Punto alto (rinde más)")}</option>
+                  <option value="meio_alto">{tr("Meio Ponto Alto", "Medio punto alto")}</option>
+                  <option value="baixo">{tr("Ponto Baixo (trama fechada)", "Punto bajo (trama cerrada)")}</option>
+                  <option value="fantasia">{tr("Ponto Pipoca / Relevo", "Punto popcorn / relieve")}</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="mat-width" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  {shape === 'redonda' ? 'Diâmetro desejado (cm)' : 'Largura (cm)'}
+                  {shape === 'redonda' ? tr('Diâmetro desejado (cm)', 'Diámetro deseado (cm)') : tr('Largura (cm)', 'Ancho (cm)')}
                 </label>
                 <input
                   id="mat-width"
@@ -675,7 +673,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
               {shape !== 'redonda' && (
                 <div>
                   <label htmlFor="mat-length" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                    Comprimento / Altura (cm)
+                    {tr("Comprimento / Altura (cm)", "Largo / alto (cm)")}
                   </label>
                   <input
                     id="mat-length"
@@ -690,7 +688,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               <div>
                 <label htmlFor="mat-skein-m" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Metragem do novelo (m)
+                  {tr("Metragem do novelo (m)", "Longitud del ovillo (m)")}
                 </label>
                 <input
                   id="mat-skein-m"
@@ -704,7 +702,7 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
 
               <div>
                 <label htmlFor="mat-skein-g" className="block text-sm font-semibold text-[#35332D] mb-1.5">
-                  Peso do novelo (g)
+                  {tr("Peso do novelo (g)", "Peso del ovillo (g)")}
                 </label>
                 <input
                   id="mat-skein-g"
@@ -725,42 +723,42 @@ export const ToolsView: React.FC<ToolsViewProps> = ({
                 className="w-5 h-5 accent-[#48634E] rounded cursor-pointer"
               />
               <span className="text-sm font-medium text-[#35332D]">
-                Incluir margem de segurança de +10% para variações de tensão
+                {tr("Incluir margem de segurança de +10% para variações de tensão", "Incluir un 10% extra por variaciones de tensión")}
               </span>
             </label>
           </div>
 
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E4DDD0] p-6 sm:p-8 space-y-5">
             <div>
-              <span className="text-sm font-semibold text-[#48634E]">Quantidade para comprar</span>
+              <span className="text-sm font-semibold text-[#48634E]">{tr("Quantidade para comprar", "Cantidad para comprar")}</span>
               <p
                 data-testid="material-skeins-needed"
                 className="mt-1 font-mono text-4xl sm:text-5xl font-bold text-[#35332D] tabular-nums"
               >
                 {materialResult.skeinsNeeded}{' '}
                 <span className="text-2xl font-sans font-semibold">
-                  {materialResult.skeinsNeeded === 1 ? 'novelo' : 'novelos'}
+                  {materialResult.skeinsNeeded === 1 ? tr('novelo', 'ovillo') : tr('novelos', 'ovillos')}
                 </span>
               </p>
             </div>
 
             <dl className="space-y-3 pt-4 border-t border-[#EDE6D9] text-sm">
               <div className="flex items-center justify-between">
-                <dt className="text-[#615B51]">Metragem estimada</dt>
+                <dt className="text-[#615B51]">{tr("Metragem estimada", "Longitud estimada")}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
-                  {materialResult.estimatedMeters.toLocaleString('pt-BR')} m
+                  {materialResult.estimatedMeters.toLocaleString(tr('pt-BR', 'es-MX'))} m
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#615B51]">Peso total estimado</dt>
+                <dt className="text-[#615B51]">{tr("Peso total estimado", "Peso total estimado")}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
-                  {materialResult.estimatedGrams.toLocaleString('pt-BR')} g
+                  {materialResult.estimatedGrams.toLocaleString(tr('pt-BR', 'es-MX'))} g
                 </dd>
               </div>
               <div className="flex items-center justify-between">
-                <dt className="text-[#615B51]">Área aproximada da peça</dt>
+                <dt className="text-[#615B51]">{tr("Área aproximada da peça", "Área aproximada de la pieza")}</dt>
                 <dd className="font-mono font-semibold text-[#35332D] tabular-nums">
-                  {materialResult.areaCm2.toLocaleString('pt-BR')} cm²
+                  {materialResult.areaCm2.toLocaleString(tr('pt-BR', 'es-MX'))} cm²
                 </dd>
               </div>
             </dl>
