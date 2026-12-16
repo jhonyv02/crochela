@@ -3,7 +3,8 @@ import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts, playConfettiPop } fr
 import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, internationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, LoaderCircle, LockKeyhole, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw } from 'lucide-react';
+import { motion } from 'motion/react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
 import { trackMeta } from '../tracking/browser';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
@@ -113,12 +114,12 @@ const compactProfiles = {
   },
 } as const;
 
-const resultIntroCopy: Record<Profile, string> = {
-  aprender: 'Buscando un buen patrón para empezar.',
-  organizar: 'Preparando una forma de retomar tus proyectos.',
-  vender: 'Preparando una guía para calcular cuánto cobrar.',
+const resultIntroCopy: Record<Profile, { nickname: string; recommendation: string }> = {
+  aprender: { nickname: 'Tejedora curiosa', recommendation: 'Patrón guiado paso a paso' },
+  organizar: { nickname: 'Guardiana de las vueltas', recommendation: 'Contador de vueltas' },
+  vender: { nickname: 'Tejedora emprendedora', recommendation: 'Calculadora de precios' },
 };
-const RESULT_INTRO_MS = 650;
+const RESULT_INTRO_MS = 2050;
 
 const compactRecipes: Partial<Record<RecipeCategory, string>> = {
   Bolsas: 'bolsa-tote-alca-madeira',
@@ -195,6 +196,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const profile = getProfile(answers);
   const result = profiles[profile];
   const compactResult = compactProfiles[profile];
+  const resultIntro = resultIntroCopy[profile];
   const useCompactResult = !question && paymentMarket === 'international' && isSpanishLatamQuiz();
   const categories = answers[1]?.categories;
   const matchingRecipes = !question && categories && recipes ? recipes.filter(recipe =>
@@ -327,18 +329,34 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
         </main>
       ) : useCompactResult && showResultIntro ? (
         <main className="mx-auto max-w-[500px] px-4 py-6 sm:py-8">
-          <div role="status" className="grid min-h-[210px] place-content-center justify-items-center rounded-3xl border border-[#e7e1d5] bg-[#fffcf7] px-5 py-8 text-center shadow-sm">
-            <span className="mb-3 grid size-11 place-items-center rounded-full bg-[#e7efe4] text-[#214b3b]">
-              <LoaderCircle aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
-            </span>
-            <p className="font-display text-2xl font-bold">Preparando tu resultado…</p>
-            <p className="mt-2 text-sm text-[#544951]">{resultIntroCopy[profile]}</p>
-          </div>
+          <section aria-labelledby="quiz-intro-result" className="rounded-3xl border border-[#e7e1d5] bg-[#fffcf7] px-4 py-5 shadow-sm sm:px-6">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#214b3b]">Tus respuestas, tu recomendación</p>
+            <h1 ref={heading} id="quiz-intro-result" tabIndex={-1} className="mt-2 font-display text-2xl font-bold leading-tight focus:outline-none">Preparando tu resultado…</h1>
+            <ul className="mt-4 space-y-2">
+              {[
+                ['Tu meta', compactResult.label],
+                ['Tu pieza', answers[1]?.label],
+                ['Te recomendamos', resultIntro.recommendation],
+              ].filter(([, value]) => Boolean(value)).map(([label, value], index) => (
+                <motion.li key={label} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.16, delay: 0.12 + index * 0.26 }}
+                  className="flex items-center gap-2.5 rounded-xl border border-[#e7e1d5] bg-white px-3 py-2 text-sm">
+                  <Check aria-hidden="true" className="size-4 shrink-0 text-[#214b3b]" />
+                  <span><span className="font-bold text-[#214b3b]">{label}:</span> {value}</span>
+                </motion.li>
+              ))}
+            </ul>
+            <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.22, delay: 0.96 }}
+              className="mt-4 rounded-2xl bg-[#e7efe4] px-3 py-3 text-center text-[#214b3b]">
+              <p className="text-[11px] font-bold uppercase tracking-wide">Tu perfil de crochet</p>
+              <p className="mt-1 font-display text-xl font-bold">{resultIntro.nickname}</p>
+            </motion.div>
+            <button type="button" onClick={() => setShowResultIntro(false)} className="mt-2 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#8d2950] underline">Ver mi resultado<ArrowRight aria-hidden="true" className="size-4" /></button>
+          </section>
         </main>
       ) : useCompactResult ? (
         <main className="mx-auto max-w-[500px] px-4 pb-7 pt-4 sm:py-7">
           <section aria-labelledby="quiz-result" className="min-w-0 rounded-3xl border border-[#e7e1d5] bg-[#fffcf7] px-4 py-5 shadow-sm sm:px-6">
-            <p className="inline-flex rounded-full bg-[#e7efe4] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#214b3b]">{compactResult.label}</p>
+            <p className="inline-flex rounded-full bg-[#e7efe4] px-3 py-1 text-xs font-bold uppercase tracking-wide text-[#214b3b]">{resultIntro.nickname}</p>
             <h1 ref={heading} tabIndex={-1} id="quiz-result" className="mt-2 font-display text-[clamp(1.68rem,7.5vw,2.25rem)] font-bold leading-[1.09] focus:outline-none">{compactResult.title}</h1>
             <p className="mt-2 text-sm leading-relaxed text-[#544951]">{compactResult.summary}</p>
 
