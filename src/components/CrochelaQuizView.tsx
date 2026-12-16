@@ -394,7 +394,11 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               <button type="button" onClick={() => setRetryCount(n => n + 1)} className="mt-3 py-2 text-sm font-semibold text-[#8d2950] underline">Volver a cargar la demostración</button>
             ) : <p className="mt-3 text-sm text-[#544951]" role="status">Preparando el patrón de demostración…</p>}
 
-            <a href={internationalCheckoutHref(preparedCheckoutUrl)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-center text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">Acceso completo por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+            <div id="quiz-mx-price-estimate" className="mt-3 rounded-xl border border-[#e7e1d5] bg-[#f6f3ec] px-3 py-2 text-center">
+              <p className="text-sm font-bold text-[#214b3b]">En México: aprox. $231.50 MXN en total</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#62585b]">Incluye el cargo de Cakto y el IVA. El monto puede variar; verás el total antes de pagar.</p>
+            </div>
+            <a aria-describedby="quiz-mx-price-estimate" href={internationalCheckoutHref(preparedCheckoutUrl)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#214b3b] px-3 py-3 text-center text-sm font-bold text-white hover:bg-[#17372b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b] sm:text-base">Acceso completo por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
             <p className="mt-2 text-center text-xs font-semibold text-[#4a6157]">Pago único · Sin mensualidad</p>
             <p className="mt-1 text-center text-xs text-[#62585b]">Cakto añade un cargo por servicio. Según tu país, también pueden aplicarse impuestos. Verás el total antes de pagar.</p>
 
