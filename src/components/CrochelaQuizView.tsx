@@ -32,7 +32,7 @@ function QuizWhatsAppSupport() {
   );
 }
 
-function QuizResultGift({ gift }: { gift: (typeof latamQuizGifts)[keyof typeof latamQuizGifts] }) {
+function QuizResultGift({ gift, pricingGuide = false }: { gift: (typeof latamQuizGifts)[keyof typeof latamQuizGifts]; pricingGuide?: boolean }) {
   const asset = '/quiz-regalos/' + gift.file;
   return (
     <section aria-labelledby="quiz-result-gift-title" className="mt-4 flex items-start gap-3 rounded-2xl border border-[#EBDDE2] bg-[#F7E4E9] px-3 py-3">
@@ -40,8 +40,9 @@ function QuizResultGift({ gift }: { gift: (typeof latamQuizGifts)[keyof typeof l
       <div className="min-w-0">
         <p className="text-xs font-semibold text-[#78374F]">Tu regalo gratis · Sin necesidad de comprar</p>
         <h2 id="quiz-result-gift-title" className="mt-0.5 text-sm font-bold text-[#352A30]">{gift.title}</h2>
+        {pricingGuide && <p className="mt-1 text-xs leading-relaxed text-[#786B72]">Una guía gratis para hacer tu primer cálculo.</p>}
         <a href={asset + '.pdf'} download className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-bold text-[#78374F] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2">
-          <Download size={16} aria-hidden="true" /> Descargar mi regalo gratis
+          <Download size={16} aria-hidden="true" /> {pricingGuide ? 'Descargar mi guía gratis' : 'Descargar mi regalo gratis'}
         </a>
       </div>
     </section>
@@ -144,8 +145,8 @@ const compactProfiles = {
   },
   vender: {
     label: 'Vender',
-    title: 'Teje piezas que te encantan. Cobra por el trabajo que llevan.',
-    summary: 'Te recomendamos empezar con la calculadora de Crochela: suma hilo, materiales y horas de trabajo antes de dar tu próximo presupuesto.',
+    title: 'No pongas precio a tu crochet a ojo',
+    summary: 'Antes de dar tu próximo presupuesto, suma lo que gastaste en hilo, el tiempo que te tomó tejer y los demás costos de la pieza.',
     screen: '04-calculadora',
     screenAlt: 'Calculadora de precios de Crochela en español',
     screenHeight: 850,
@@ -251,8 +252,9 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const shouldLoadRecipes = step >= 2;
   const shouldPrepareCheckout = step >= 1 && paymentMarket === 'international';
   const showResult = !question;
-  const giftKey = showResult && isSpanishLatamQuiz() ? answers.find(answer => answer?.gift)?.gift : undefined;
-  const resultGift = giftKey ? <QuizResultGift gift={latamQuizGifts[giftKey]} /> : null;
+  const showPricingOffer = useCompactResult && profile === 'vender';
+  const giftKey = showPricingOffer ? 'precios' : showResult && isSpanishLatamQuiz() ? answers.find(answer => answer?.gift)?.gift : undefined;
+  const resultGift = giftKey ? <QuizResultGift gift={latamQuizGifts[giftKey]} pricingGuide={showPricingOffer} /> : null;
 
   // Resolve provider-specific copy while the visitor answers. The server decides
   // the actual destination even if the metadata request is unavailable.
@@ -408,12 +410,16 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
             <h1 ref={heading} tabIndex={-1} id="quiz-result" className="mt-2 font-display text-[clamp(1.68rem,7.5vw,2.25rem)] font-bold leading-[1.09] focus:outline-none">{compactResult.title}</h1>
             <p className="mt-2 text-sm leading-relaxed text-[#786B72]">{compactResult.summary}</p>
 
+            {showPricingOffer && resultGift}
+
             <section aria-labelledby="quiz-crochela-offer" className="mt-4 rounded-2xl border border-[#EBDDE2] bg-[#F7E4E9] p-3">
-              <h2 id="quiz-crochela-offer" className="font-display text-xl font-bold text-[#78374F]">Tu crochet, en un solo lugar</h2>
-              <p className="mt-1 text-sm text-[#786B72]">Elige tu próxima pieza, guárdala y vuelve a tejer a tu ritmo.</p>
+              <h2 id="quiz-crochela-offer" className="font-display text-xl font-bold text-[#78374F]">{showPricingOffer ? 'Haz el cálculo de cada pieza con Crochela' : 'Tu crochet, en un solo lugar'}</h2>
+              <p className="mt-1 text-sm text-[#786B72]">{showPricingOffer ? 'Usa la calculadora de precios para sumar materiales, horas de trabajo y otros gastos. Después, elige tu próxima pieza y guarda tu avance vuelta por vuelta.' : 'Elige tu próxima pieza, guárdala y vuelve a tejer a tu ritmo.'}</p>
               <figure className="mt-3 rounded-xl bg-white px-3 py-2 text-center">
                 <img src={'/telas-app/es/' + compactResult.screen + '.webp'} alt={compactResult.screenAlt} width={compactResult.screen === '01-biblioteca-varias-pecas' ? 1067 : 1090} height={compactResult.screenHeight} decoding="async" className="mx-auto block h-[150px] w-full object-contain sm:h-[178px]" />
-                <figcaption className="mt-1 text-xs font-semibold text-[#786B72]">Así se ve Crochela en español</figcaption>
+                <figcaption className="mt-1 text-xs font-semibold text-[#786B72]">
+                  {showPricingOffer ? <a href="/telas-app/es/04-calculadora.webp" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center text-[#78374F] underline underline-offset-2">Ampliar la calculadora en español</a> : 'Así se ve Crochela en español'}
+                </figcaption>
               </figure>
               <ul className="mt-3 space-y-1.5 text-sm text-[#786B72]">
                 <li className="flex gap-2"><Check aria-hidden="true" className="size-4 shrink-0 text-[#78374F]" /><strong>{recipes?.length ?? 288} patrones de crochet</strong></li>
@@ -430,12 +436,12 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                 <p className="text-sm font-bold text-[#78374F]">En México: aprox. $231.50 MXN en total</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-[#786B72]">Incluye el cargo de Cakto y el IVA. El monto puede variar; verás el total antes de pagar.</p>
               </div>}
-              <a aria-describedby={checkoutProvider === 'cakto' ? 'quiz-mx-price-estimate' : undefined} href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F] sm:text-base">¡Quiero desbloquear mi acceso!<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+              <a aria-describedby={checkoutProvider === 'cakto' ? 'quiz-mx-price-estimate' : undefined} href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F] sm:text-base">{showPricingOffer ? 'Quiero mi acceso a Crochela' : '¡Quiero desbloquear mi acceso!'}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
               <div className="mt-2"><PurchaseGuarantee compact /></div>
               <p className="mt-1 text-xs text-[#786B72]">{checkoutProvider === 'hotmart' ? 'Pago por Hotmart. Verás el total en tu moneda antes de pagar.' : 'Verás los métodos disponibles y el total antes de pagar.'}</p>
             </section>
 
-            {resultGift}
+            {!showPricingOffer && resultGift}
 
             <section aria-labelledby="quiz-demo-title" className="mt-4 border-t border-[#EBDDE2] pt-3">
               <h2 id="quiz-demo-title" className="font-display text-xl font-bold text-[#78374F]">Prueba un patrón antes de comprar</h2>
