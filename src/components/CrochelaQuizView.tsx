@@ -3,7 +3,7 @@ import { isSpanishLatamQuiz, LatamQuizGift, latamQuizGifts, playConfettiPop } fr
 import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, internationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Calculator, Check, ListOrdered, LockKeyhole, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calculator, Check, ListOrdered, LockKeyhole, RotateCcw, MessageCircle } from 'lucide-react';
 import { motion } from 'motion/react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
 import { trackMeta } from '../tracking/browser';
@@ -15,6 +15,21 @@ import { BASIC_PRICE_CENTS, planPrice } from '../plans';
 
 // Keep checkout implementation and recipe catalogue out of the initial quiz bundle.
 const formatBRLFromCents = (amount: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount / 100);
+
+function QuizWhatsAppSupport() {
+  const message = tr("Olá! Vim pelo quiz da Crochela e gostaria de tirar uma dúvida antes de comprar.", "¡Hola! Vengo del cuestionario de Crochela y tengo una duda antes de comprar.");
+  const href = 'https://wa.me/5522981383963?text=' + encodeURIComponent(message);
+  return (
+    <section aria-label={tr("Atendimento Crochela", "Atención de Crochela")} className="mt-5 rounded-2xl border border-[#dbe7dc] bg-[#f0f6ef] px-4 py-4 text-center">
+      <h2 className="font-display text-lg font-bold text-[#214b3b]">{tr("Ainda tem dúvidas?", "¿Todavía tienes dudas?")}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-[#544951]">{tr("Fale com nossa equipe antes de comprar.", "Habla con nuestro equipo antes de comprar.")}</p>
+      <a href={href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl border border-[#b9d5bf] bg-white px-3 py-2.5 text-sm font-bold text-[#214b3b] hover:bg-[#e7efe4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#214b3b]">
+        <MessageCircle aria-hidden="true" className="size-5 shrink-0" />
+        {tr("Falar pelo WhatsApp", "Hablar por WhatsApp")}
+      </a>
+    </section>
+  );
+}
 
 type Profile = 'aprender' | 'organizar' | 'vender';
 type Choice = {
@@ -436,6 +451,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               <p className="text-xs text-[#62585b]">Capturas reales en español. Desliza para ver más y toca para ampliar.</p>
               <SpanishScreenGallery />
             </details>
+            <QuizWhatsAppSupport />
             <button type="button" onClick={restart} className="mt-1 inline-flex min-h-9 cursor-pointer items-center gap-1 text-xs font-semibold text-[#8d2950]"><RotateCcw aria-hidden="true" className="size-3.5" />Repetir el cuestionario</button>
           </section>
         </main>
@@ -524,6 +540,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               <p className="mt-2 flex items-center gap-1.5 text-sm text-[#604858]">
                 <LockKeyhole aria-hidden="true" className="size-4" />{paymentMarket==='international'?tr('Pagamento único pela Cakto','Pago único por Cakto'):tr('Pagamento único pelo Mercado Pago','Pago único por Mercado Pago')}
               </p>
+              <QuizWhatsAppSupport />
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-semibold text-[#8e194b]">
                 <a href={language === 'es' ? '#por-dentro' : funnelHref('/#por-dentro')} className="py-2 underline">{tr("Ver o aplicativo por dentro", "Conocer la aplicación por dentro")}</a>
                 <button type="button" onClick={restart} className="inline-flex cursor-pointer items-center gap-1 py-2">
