@@ -4,7 +4,7 @@ import { language, tr } from '../i18n';
 import { paymentMarket, INTERNATIONAL_PRICE_LABEL, quizInternationalCheckoutHref } from '../paymentMarket';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw, MessageCircle, Download } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
 import { trackMeta } from '../tracking/browser';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
@@ -194,6 +194,114 @@ function funnelHref(path: string) {
     if (value && value.length <= (key === 'fbclid' ? 500 : 200)) target.searchParams.set(key, value);
   }
   return target.pathname + target.search + target.hash;
+}
+
+const quizBagModels = [
+  ['bolsa-tote-alca-madeira', 'Bolso tote con asa de madera'],
+  ['bolsa-02', 'Bolso verde oliva con tapa crema'],
+  ['bolsa-03', 'Bolso de mano color terracota'],
+  ['bolsa-06', 'Bolso negro con flores'],
+  ['bolsa-16', 'Bolso rosa con cadena'],
+  ['bolsa-19', 'Bolso azul y crema con motivo floral'],
+] as const;
+
+function QuizBagCarousel({ recipes }: { recipes: Recipe[] }) {
+  const reel = useRef<HTMLDivElement>(null);
+  const first = useRef<HTMLUListElement>(null);
+  const middle = useRef<HTMLUListElement>(null);
+  const holdUntil = useRef(0);
+  const touching = useRef(false);
+  const hovered = useRef(false);
+  const [paused, setPaused] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const bags = quizBagModels.flatMap(([id, title]) => {
+    const recipe = recipes.find(item => item.id === id);
+    return recipe?.imageUrl ? [{ id, title, image: recipe.imageUrl }] : [];
+  });
+  const looping = bags.length > 1 && !reduceMotion;
+
+  useEffect(() => {
+    const track = reel.current;
+    const start = first.current;
+    const center = middle.current;
+    if (!looping || !track || !start || !center) return;
+    const width = () => center.offsetLeft - start.offsetLeft;
+    if (track.scrollLeft === 0) track.scrollLeft = width();
+    let frame = 0;
+    let previous = 0;
+    let carry = 0;
+    const animate = (now: number) => {
+      frame = requestAnimationFrame(animate);
+      const elapsed = previous ? Math.min(now - previous, 64) : 0;
+      previous = now;
+      if (paused || touching.current || hovered.current || now < holdUntil.current || track.matches(':focus-within')) return;
+      const cycle = width();
+      if (cycle <= 0) return;
+      carry += elapsed * 0.034;
+      const advance = Math.floor(carry);
+      if (advance < 1) return;
+      carry -= advance;
+      const next = track.scrollLeft + advance;
+      track.scrollLeft = cycle + ((next % cycle) + cycle) % cycle;
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      previous = 0;
+      if (entry.isIntersecting && !paused) frame = requestAnimationFrame(animate);
+    });
+    observer.observe(track);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [looping, paused]);
+
+  useEffect(() => {
+    const release = () => {
+      if (!touching.current) return;
+      touching.current = false;
+      holdUntil.current = performance.now() + 1800;
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    return () => {
+      window.removeEventListener('pointerup', release);
+      window.removeEventListener('pointercancel', release);
+    };
+  }, []);
+
+  if (!bags.length) return null;
+  const groups = looping ? [0, 1, 2] : [0];
+  return (
+    <section aria-labelledby="quiz-bag-catalog" className="mt-4 min-w-0 rounded-2xl border border-[#EBDDE2] bg-white px-3 py-3">
+      <h2 id="quiz-bag-catalog" className="font-display text-xl font-bold text-[#78374F]">Bolsos del catálogo de Crochela</h2>
+      <p className="mt-1 text-xs text-[#786B72]">Ideas para tu próxima pieza. Desliza para ver más modelos.</p>
+      <div ref={reel} role="region" aria-label="Galería de bolsos de crochet" tabIndex={0}
+        onPointerEnter={event => { if (event.pointerType === 'mouse') hovered.current = true; }}
+        onPointerLeave={() => { hovered.current = false; }}
+        onPointerDown={() => { touching.current = true; holdUntil.current = performance.now() + 1800; }}
+        onPointerUp={() => { touching.current = false; holdUntil.current = performance.now() + 1800; }}
+        onPointerCancel={() => { touching.current = false; holdUntil.current = performance.now() + 1800; }}
+        onWheel={() => { holdUntil.current = performance.now() + 1800; }}
+        className="relative mt-3 flex min-w-0 overflow-x-auto overscroll-x-contain rounded-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F]">
+        {groups.map(group => (
+          <ul key={group} ref={group === 0 ? first : group === 1 ? middle : undefined}
+            aria-hidden={looping && group !== 1 ? true : undefined} className="flex w-max shrink-0 gap-2.5 pr-2.5">
+            {bags.map(bag => (
+              <li key={bag.id} className="w-[152px] shrink-0 overflow-hidden rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] sm:w-[176px]">
+                <img src={bag.image} alt="" width={176} height={176} loading="lazy" decoding="async" draggable={false} className="aspect-square w-full object-cover" />
+                <p className="p-2 text-xs font-semibold text-[#352A30]">{bag.title}</p>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 text-xs text-[#786B72]">
+        <p>Imágenes de referencia del catálogo.</p>
+        {looping && <button type="button" onClick={() => setPaused(value => !value)} className="min-h-9 text-[#78374F] underline underline-offset-2">{paused ? 'Reanudar movimiento' : 'Pausar movimiento'}</button>}
+      </div>
+    </section>
+  );
 }
 
 function SpanishScreenGallery() {
@@ -427,6 +535,8 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
               </ul>
               <p className="mt-2 text-xs text-[#786B72]">Incluye contenido en español. Algunos patrones conservan el portugués original.</p>
             </section>
+
+            {recipes && categories?.includes('Bolsas') && <QuizBagCarousel recipes={recipes} />}
 
             <section aria-labelledby="quiz-price-title" className="mt-4 text-center">
               <h2 id="quiz-price-title" className="text-sm font-semibold text-[#786B72]">Acceso completo a Crochela</h2>
