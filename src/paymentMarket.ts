@@ -79,6 +79,15 @@ export function internationalCheckoutHref(configuredUrl?: string | null): string
   }
   return target === fallback ? target.pathname + target.search : target.href;
 }
+export function quizInternationalCheckoutHref(): string {
+  const params = new URLSearchParams(window.location.search);
+  const target = new URL('/api/latam/redirect', window.location.origin);
+  for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid']) {
+    const value = params.get(key);
+    if (value && value.length <= 500) target.searchParams.set(key, value);
+  }
+  return target.pathname + target.search;
+}
 export function marketCheckoutHref(market: PaymentMarket): string {
   const target = new URL(window.location.href);
   target.pathname = '/checkout';

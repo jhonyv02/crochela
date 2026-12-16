@@ -554,10 +554,11 @@ export function createAuthAndSyncRouter(options: AuthRouterOptions): Router {
     const emailNorm = normalizeEmail(email);
     let user = appStore.getUserByEmail(emailNorm);
     if (user) {
-      if (ent.orderId.startsWith('cakto:')) {
+      if (ent.orderId.startsWith('cakto:') || ent.orderId.startsWith('hotmart:')) {
         // A receipt must not reset an existing account password. Require its credential.
         if (!verifyPassword(newPassword,user.passwordHash)) {
-          res.status(403).json({error:'Para vincular uma compra Cakto a uma conta existente, informe a senha atual. / Para vincular una compra Cakto a una cuenta existente, introduce tu contraseña actual.'});
+          const provider = ent.orderId.startsWith('hotmart:') ? 'Hotmart' : 'Cakto';
+          res.status(403).json({error:`Para vincular uma compra ${provider} a uma conta existente, informe a senha atual. / Para vincular una compra de ${provider} a una cuenta existente, introduce tu contraseña actual.`});
           return;
         }
       } else {
