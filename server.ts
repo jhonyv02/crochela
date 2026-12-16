@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
+import { createHotmartRouter } from './src/server/hotmartRouter.ts';
 import { createCaktoRouter } from './src/server/caktoRouter.ts';
 import { createAiRouter } from './src/server/aiRouter.ts';
 import { SqliteAppStore } from './src/server/appStore.ts';
@@ -47,6 +48,7 @@ async function startServer() {
     res.json({country:country && /^[A-Z]{2}$/.test(country) && !['XX','ZZ','EU','AP','AA','OO','T1'].includes(country) ? country : null});
   });
   app.use(createCaktoRouter(appStore));
+  app.use(createHotmartRouter(appStore));
   app.use(
     createCheckoutRouter({
       store,
