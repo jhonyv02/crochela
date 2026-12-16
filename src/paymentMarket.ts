@@ -79,14 +79,24 @@ export function internationalCheckoutHref(configuredUrl?: string | null): string
   }
   return target === fallback ? target.pathname + target.search : target.href;
 }
-export function quizInternationalCheckoutHref(): string {
+export function quizInternationalCheckoutHref(offer?: { provider: 'hotmart' | 'cakto'; url: string | null } | null): string {
   const params = new URLSearchParams(window.location.search);
-  const target = new URL('/api/latam/redirect', window.location.origin);
+  const fallback = new URL('/api/latam/redirect', window.location.origin);
+  let target = fallback;
+  if (offer?.url) {
+    try {
+      const url = new URL(offer.url);
+      const valid = offer.provider === 'hotmart'
+        ? url.origin === 'https://pay.hotmart.com' && /^\/[A-Z]\d+[A-Z]\/?$/.test(url.pathname) && !url.hash
+        : url.origin === 'https://pay.cakto.com.br' && url.pathname.length > 1;
+      if (valid && !url.username && !url.password) target = url;
+    } catch { /* The server redirect stays available. */ }
+  }
   for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid']) {
     const value = params.get(key);
     if (value && value.length <= 500) target.searchParams.set(key, value);
   }
-  return target.pathname + target.search;
+  return target === fallback ? target.pathname + target.search : target.href;
 }
 export function marketCheckoutHref(market: PaymentMarket): string {
   const target = new URL(window.location.href);

@@ -1,4 +1,5 @@
 import express from 'express';
+import { configuredCaktoCheckout } from './caktoRouter.ts';
 import type { SqliteAppStore } from './appStore.ts';
 import { hotmartConfig, hotmartTokenMatches, parseHotmartPurchase } from './hotmartPurchase.ts';
 
@@ -21,7 +22,7 @@ export function createHotmartRouter(store: SqliteAppStore, env = process.env) {
   const checkout = configuredHotmartCheckout(env);
   router.get('/api/latam/checkout', (_req,res) => {
     res.setHeader('Cache-Control','no-store');
-    res.json({provider:checkout ? 'hotmart' : 'cakto'});
+    res.json({provider:checkout ? 'hotmart' : 'cakto', url: (checkout ?? configuredCaktoCheckout(env))?.href ?? null});
   });
   router.get('/api/latam/redirect', (req,res) => {
     res.setHeader('Cache-Control','no-store');
