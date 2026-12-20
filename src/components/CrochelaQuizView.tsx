@@ -7,6 +7,8 @@ import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw, MessageCircle, Do
 import { motion, useReducedMotion } from 'motion/react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
 import { trackMeta } from '../tracking/browser';
+import { trackVexa, vexaCheckout } from '../tracking/vexa';
+import type { MouseEvent } from 'react';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
 import { UTM_KEYS } from '../tracking/shared';
 import type { Recipe, RecipeCategory } from '../types/crochet';
@@ -387,6 +389,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const [retryCount, setRetryCount] = useState(0);
   const started = useRef(false);
   const completed = useRef(false);
+  const vexaOfferViewed = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const question = questions[step];
   const profile = getProfile(answers);
@@ -455,10 +458,34 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
     }
   }, [step, showResultIntro]);
 
+  useEffect(() => {
+    if (!showResult) { vexaOfferViewed.current = false; return; }
+    if (!showResultIntro && useCompactResult && !vexaOfferViewed.current) {
+      vexaOfferViewed.current = true;
+      trackVexa('OfferView');
+    }
+  }, [showResult, showResultIntro, useCompactResult]);
+
+  function handleInternationalCheckoutClick(event: MouseEvent<HTMLAnchorElement>) {
+    trackMeta('QuizCheckoutClick', { plan: 'complete' }, undefined, true);
+    // Keep native new-tab/modifier behavior and never mutate the anchor.
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (paymentMarket !== 'international' || !isSpanishLatamQuiz()) return;
+    const original = event.currentTarget.href;
+    const destination = vexaCheckout(original);
+    if (destination !== original) {
+      try {
+        window.location.assign(destination);
+        event.preventDefault();
+      } catch { /* The original link remains usable. */ }
+    }
+  }
+
   function select(choice: Choice) {
     if (!started.current) {
       started.current = true;
       try { trackMeta('QuizStart', {}, undefined, true); } catch {}
+      trackVexa('QuizStart');
     }
     setAnswers(previous => {
       const updated = [...previous];
@@ -468,6 +495,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
     if (step === questions.length - 1 && !completed.current) {
       completed.current = true;
       try { trackMeta('QuizComplete', {}, undefined, true); } catch {}
+      trackVexa('QuizComplete');
     }
     if (step === questions.length - 1 && initialSound && answers.some(answer => answer?.gift) && isSpanishLatamQuiz()) {
       playConfettiPop();
@@ -595,7 +623,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                 <p className="text-sm font-bold text-[#78374F]">En México: aprox. $231.50 MXN en total</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-[#786B72]">Incluye el cargo de Cakto y el IVA. El monto puede variar; verás el total antes de pagar.</p>
               </div>}
-              <a aria-describedby={checkoutProvider === 'cakto' ? 'quiz-mx-price-estimate' : undefined} href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F] sm:text-base">{showPricingOffer ? 'Quiero mi acceso a Crochela' : '¡Quiero desbloquear mi acceso!'}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+              <a aria-describedby={checkoutProvider === 'cakto' ? 'quiz-mx-price-estimate' : undefined} href={quizInternationalCheckoutHref(checkoutOffer)} onClick={handleInternationalCheckoutClick} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F] sm:text-base">{showPricingOffer ? 'Quiero mi acceso a Crochela' : '¡Quiero desbloquear mi acceso!'}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
               <div className="mt-2"><PurchaseGuarantee compact /></div>
               <p className="mt-1 text-xs text-[#786B72]">{checkoutProvider === 'hotmart' ? 'Pago por Hotmart. Verás el total en tu moneda antes de pagar.' : 'Verás los métodos disponibles y el total antes de pagar.'}</p>
             </section>
@@ -623,7 +651,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
             <section aria-labelledby="quiz-guarantee-title" className="mt-4 rounded-2xl border border-[#EBDDE2] bg-[#F7E4E9] p-3 text-center">
               <h2 id="quiz-guarantee-title" className="font-display text-xl font-bold text-[#78374F]">Tienes 7 días de garantía</h2>
               <p className="mt-1 text-xs leading-relaxed text-[#786B72]">Si Crochela no es para ti, puedes solicitar el reembolso hasta 7 días después de la compra.</p>
-              <a href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F]">Quiero acceder por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+              <a href={quizInternationalCheckoutHref(checkoutOffer)} onClick={handleInternationalCheckoutClick} className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F]">Quiero acceder por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
               {checkoutProvider === 'hotmart' && <details className="mt-2 text-left text-xs text-[#786B72]">
                 <summary className="cursor-pointer py-2 font-semibold">¿Cómo recibo mi acceso?</summary>
                 <p>Cuando se apruebe tu pago, usa el correo de compra y el código de transacción de Hotmart para activar tu acceso a Crochela.</p>
@@ -694,7 +722,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                 <p className="mt-1 text-sm leading-relaxed text-[#786B72]">{tr(`Acesso à Crochela com ${recipes ? recipes.length + ' receitas' : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.`, `Acceso a Crochela con ${recipes ? recipes.length + ' patrones' : 'patrones'} y herramientas de crochet desde el celular, tableta o computadora. Es una aplicación digital, no una pieza terminada.`)}</p>
                 <p className="mt-2 text-sm font-semibold text-[#78374F]">{tr("Pagamento único · Sem mensalidade", "Pago único · Sin mensualidad")}</p>
               </div>
-              {paymentMarket === 'international' ? <a href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#AD526F] px-4 py-3 text-center font-bold text-white hover:bg-[#78374F] sm:w-auto">{tr('Quero acesso completo por','Quiero acceso completo por')} {INTERNATIONAL_PRICE_LABEL} <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a> : <button
+              {paymentMarket === 'international' ? <a href={quizInternationalCheckoutHref(checkoutOffer)} onClick={handleInternationalCheckoutClick} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#AD526F] px-4 py-3 text-center font-bold text-white hover:bg-[#78374F] sm:w-auto">{tr('Quero acesso completo por','Quiero acceso completo por')} {INTERNATIONAL_PRICE_LABEL} <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a> : <button
                 type="button"
                 aria-expanded={showPlans}
                 onClick={() => {
