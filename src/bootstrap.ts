@@ -5,7 +5,10 @@ import { UTM_KEYS } from './tracking/shared';
 
 applyDocumentLanguage();
 const marketReady = initializePaymentMarket();
-if (language === 'es') {
+if (/^\/quiz-latam\/?$/.test(window.location.pathname)) {
+  document.title = 'Crochela — Descubre tu perfil de crochet';
+  document.querySelector('meta[name="description"]')?.setAttribute('content', 'Descubre tu perfil de crochet y encuentra patrones y herramientas para tejer a tu ritmo.');
+} else if (language === 'es') {
   document.title = 'Crochela — Patrones y herramientas de crochet';
   document.querySelector('meta[name="description"]')?.setAttribute('content', 'Biblioteca de patrones de crochet paso a paso, audio, contador de vueltas, cronómetro y calculadoras.');
 }

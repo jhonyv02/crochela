@@ -21,13 +21,17 @@ export function mount(options: EntryOptions = {}) {
   const root = createRoot(document.getElementById('root')!);
   const route = window.location.pathname.replace(/\/+$/, '');
   function showLoadError() {
-    root.render(<main style={{ padding: 24 }}><p>Não foi possível abrir a Crochela.</p><button onClick={() => window.location.reload()}>Tentar novamente</button></main>);
+    root.render(<main style={{ padding: 24 }}><p>{route === '/quiz-latam' ? 'No se pudo abrir Crochela.' : 'Não foi possível abrir a Crochela.'}</p><button onClick={() => window.location.reload()}>{route === '/quiz-latam' ? 'Intentar de nuevo' : 'Tentar novamente'}</button></main>);
   }
   if (route === '/quiz-novo') {
     void import('./components/CrochelaNewQuizView').then(({ CrochelaQuizView: View }) => {
       root.render(<QuizEntry View={View} route={route} options={options} />);
     }).catch(showLoadError);
-  } else if (route === '/quiz' || route === '/quiz-latam') {
+  } else if (route === '/quiz-latam') {
+    void import('./components/LatamConversionQuiz').then(({ LatamConversionQuiz: View }) => {
+      root.render(<QuizEntry View={View} route="/quiz-latam" options={options} />);
+    }).catch(showLoadError);
+  } else if (route === '/quiz') {
     root.render(<QuizEntry View={CrochelaQuizView} route="/quiz" options={options} />);
   } else {
     void import('./App.tsx').then(({ default: App }) => {

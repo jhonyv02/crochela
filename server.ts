@@ -129,7 +129,12 @@ async function startServer() {
             .replaceAll('&family=JetBrains+Mono:wght@500;600;700', '')
             .replaceAll('Plus+Jakarta+Sans:wght@400;500;600;700', 'Plus+Jakarta+Sans:wght@400..700');
           const preload = '<link rel="preload" as="image" fetchpriority="high" href="/assets/' + encodeURIComponent(quizHero ?? '') + '">';
-          const page = quizHero ? html.replace('</head>', preload + '\n</head>') : html;
+          const isLatamQuiz = /^\/quiz-latam\/?$/.test(req.path);
+          const page = isLatamQuiz
+            ? html.replace('lang="pt-BR"', 'lang="es"')
+              .replaceAll('Crochela — Receitas de Crochê e Ferramentas', 'Crochela — Descubre tu perfil de crochet')
+              .replaceAll('Biblioteca de receitas de crochê em passo a passo com áudio, contador de carreiras, cronômetro, calculadoras e dicionário de pontos.', 'Descubre tu perfil de crochet y encuentra patrones y herramientas para tejer a tu ritmo.')
+            : quizHero ? html.replace('</head>', preload + '\n</head>') : html;
           res.type('html').send(page);
           return;
         }

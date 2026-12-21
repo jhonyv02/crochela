@@ -30,8 +30,8 @@ const product = { content_ids: [MAIN_PRODUCT_ID], content_type: 'product' };
 export function MarketingTracking({ route, editing, onClose }: { route: string; editing: boolean; onClose: () => void }) {
   const [consent, setChoice] = useState(getConsent);
   const lastRoute = useRef('');
-  const isQuiz = route === '/quiz' || route === '/quiz-novo';
-  const clarityQuiz = route === '/quiz' && isSpanishLatamQuiz();
+  const isQuiz = route === '/quiz' || route === '/quiz-novo' || route === '/quiz-latam';
+  const clarityQuiz = (route === '/quiz' || route === '/quiz-latam') && isSpanishLatamQuiz();
   const publicPage = route === '/' || route === '/checkout' || isQuiz;
 
   useEffect(() => {
@@ -65,20 +65,20 @@ export function MarketingTracking({ route, editing, onClose }: { route: string; 
 
   return (
     <aside
-      aria-label="Preferências de privacidade"
+      aria-label={clarityQuiz ? 'Preferencias de privacidad' : 'Preferências de privacidade'}
       className="fixed bottom-3 left-3 right-3 z-[100] max-w-[27rem] rounded-2xl border border-[#ded8dc] bg-white p-3 text-sm text-[#1F2421] shadow-lg sm:w-[27rem]"
     >
-      <p>{automaticPixel ? 'O Pixel da Meta é usado para medir anúncios e compras. Você pode desativar esse rastreamento. A autorização adicional permite enviar dados de atribuição e e-mail protegido por hash à Meta.' : 'Usamos cookies opcionais da Meta para medir anúncios e compras. Ao aceitar, dados de atribuição e seu e-mail protegido por hash podem ser enviados à Meta.'}</p>
+      <p>{clarityQuiz ? (automaticPixel ? 'Usamos el píxel de Meta para medir anuncios y compras. Puedes desactivar esta medición. Con tu autorización adicional, podemos enviar datos de atribución y tu correo protegido mediante hash a Meta.' : 'Usamos cookies opcionales de Meta para medir anuncios y compras. Si aceptas, podemos enviar datos de atribución y tu correo protegido mediante hash a Meta.') : automaticPixel ? 'O Pixel da Meta é usado para medir anúncios e compras. Você pode desativar esse rastreamento. A autorização adicional permite enviar dados de atribuição e e-mail protegido por hash à Meta.' : 'Usamos cookies opcionais da Meta para medir anúncios e compras. Ao aceitar, dados de atribuição e seu e-mail protegido por hash podem ser enviados à Meta.'}</p>
       {clarityQuiz && <p className="mt-2" lang="es">Con tu permiso, Microsoft Clarity registra interacciones con el cuestionario, como clics y desplazamientos, para entender dónde se interrumpe.</p>}
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => choose('yes')} className="rounded-xl bg-[#1B5E4A] px-3 py-2 text-white">{automaticPixel ? 'Autorizar dados adicionais' : 'Aceitar opcionais'}</button>
-        <button type="button" onClick={() => choose('no')} className="rounded-xl border px-3 py-2">{automaticPixel ? 'Desativar rastreamento' : 'Recusar'}</button>
+        <button type="button" onClick={() => choose('yes')} className="rounded-xl bg-[#1B5E4A] px-3 py-2 text-white">{clarityQuiz ? (automaticPixel ? 'Autorizar datos adicionales' : 'Aceptar opcionales') : automaticPixel ? 'Autorizar dados adicionais' : 'Aceitar opcionais'}</button>
+        <button type="button" onClick={() => choose('no')} className="rounded-xl border px-3 py-2">{clarityQuiz ? (automaticPixel ? 'Desactivar medición' : 'Rechazar') : automaticPixel ? 'Desativar rastreamento' : 'Recusar'}</button>
         <button
           type="button"
           onClick={onClose}
           className="px-2 py-2 text-[#575D59] underline"
         >
-          Fechar
+          {clarityQuiz ? 'Cerrar' : 'Fechar'}
         </button>
       </div>
     </aside>
