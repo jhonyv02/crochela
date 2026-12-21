@@ -5,7 +5,8 @@ import {
   RotateCcw, ShieldCheck, Smartphone, Sparkles, Sprout, Wallet, Zap,
 } from 'lucide-react';
 import { latamQuizGifts } from './LatamQuizGift';
-import { INTERNATIONAL_PRICE_LABEL, quizInternationalCheckoutHref } from '../paymentMarket';
+import { quizInternationalCheckoutHref } from '../paymentMarket';
+import { LATAM_COUNTRIES, getLatamOfferPrice, latamCountryFromLocales, latamCountrySelection, type LatamCountrySelection } from '../latamPricing';
 import { trackMeta } from '../tracking/browser';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
 import type { Recipe } from '../types/crochet';
@@ -135,6 +136,12 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   const [answers, setAnswers] = useState<number[]>([]);
   const [name, setName] = useState('');
   const [offer, setOffer] = useState<CheckoutOffer | null>(null);
+  const [campaignCountry] = useState(() => latamCountrySelection(new URLSearchParams(window.location.search).get('country')));
+  const [country, setCountry] = useState<LatamCountrySelection>(() => campaignCountry || latamCountryFromLocales(navigator.languages?.length ? navigator.languages : [navigator.language]));
+  const [countryFromDbip, setCountryFromDbip] = useState(false);
+  const countryChanged = useRef(false);
+  const price = getLatamOfferPrice(country, offer?.provider);
+
   const heading = useRef<HTMLHeadingElement>(null);
   const started = useRef(false);
   const completed = useRef(false);
@@ -167,6 +174,23 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
       }).catch(() => {});
     return () => controller.abort();
   }, [step >= 1]);
+
+  useEffect(() => {
+    if (step < 1 || campaignCountry) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 2500);
+    void fetch('/api/latam/country', { cache: 'no-store', signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (controller.signal.aborted || countryChanged.current) return;
+        const detected = latamCountrySelection(data?.country);
+        if (detected) {
+          setCountry(detected);
+          setCountryFromDbip(data?.source === 'dbip');
+        }
+      }).catch(() => {}).finally(() => window.clearTimeout(timer));
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [step >= 1, campaignCountry]);
 
   function select(choice: number) {
     if (selecting.current) return;
@@ -209,9 +233,9 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   }
 
   const checkoutHref = quizInternationalCheckoutHref(offer);
-  const cta = <a className="lc-cta" href={checkoutHref} onClick={checkout}>Quiero mi acceso por {INTERNATIONAL_PRICE_LABEL}<ArrowRight size={18} aria-hidden="true" /></a>;
+  const cta = <a className="lc-cta" href={checkoutHref} onClick={checkout}>Quiero mi acceso por {price.label}<ArrowRight size={18} aria-hidden="true" /></a>;
   const faqs = [
-    ['¿El pago es mensual?', 'No. El acceso completo cuesta US$ 7,90 en un solo pago, sin mensualidades. El total en tu moneda se muestra antes de pagar.'],
+    ['¿El pago es mensual?', 'No. Es una compra única, sin mensualidades. El precio de referencia es ' + price.label + '. El checkout confirma el total y las opciones de pago.'],
     ['¿Qué incluye mi acceso?', 'El catálogo de patrones, instrucciones paso a paso, listas de materiales, contador de vueltas, organización de proyectos y calculadoras.'],
     ['¿Es un curso de crochet?', 'Crochela es una aplicación de patrones y herramientas. Puedes consultar instrucciones escritas y listas de materiales para avanzar a tu ritmo.'],
     ['¿Está en español?', 'La interfaz y parte del contenido están disponibles en español. Algunos patrones conservan el portugués original.'],
@@ -281,13 +305,28 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
             <h2 id="lc-offer-title">{firstName ? firstName + ', ' : ''}{recommendation.selling ? 'ponle precio a tu talento' : 'disfruta más cada puntada'}</h2>
             <p>Con todo lo que necesitas para tejer, organizarte y avanzar a tu ritmo.</p>
             <div className="lc-offer-note"><BookOpen size={19} /><p><strong>Que no te quede ninguna duda:</strong> Crochela es una aplicación de patrones y herramientas, no un curso. Incluye contenido en español; algunos patrones conservan el portugués original.</p></div>
+            <div className="lc-country-picker">
+              <label htmlFor="lc-country">País de compra</label>
+              <select id="lc-country" value={country} onChange={event => {
+                countryChanged.current = true;
+                setCountryFromDbip(false);
+                setCountry(latamCountrySelection(event.target.value));
+              }}>
+                <option value="">Selecciona tu país</option>
+                {LATAM_COUNTRIES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                <option value="OTHER">Otro país</option>
+              </select>
+            </div>
             <div className="lc-plan">
-              <div className="lc-plan-title"><span><CheckCircle2 size={21} /> Acceso completo a Crochela</span><strong>{INTERNATIONAL_PRICE_LABEL}</strong></div>
+              <div className="lc-plan-title"><span><CheckCircle2 size={21} /> Acceso completo a Crochela</span><strong aria-live="polite">{price.label}</strong></div>
+              <p className="lc-local-price-note">{price.localized ? 'Precio de referencia en tu moneda' : 'Precio base internacional'}</p>
+              {price.taxNote && <p className="lc-local-price-note">{price.taxNote} {price.feesUrl && <a href={price.feesUrl} target="_blank" rel="noopener noreferrer">Más información</a>}</p>}
+              {price.installments && <p className="lc-local-price-note">{price.installments}</p>}
               <ul>{features.map(feature => <li key={feature}><Check size={16} />{feature}</li>)}</ul>
             </div>
-            <p className="lc-payment">Pago único · Sin mensualidades</p>
+            <p className="lc-payment">Compra única · Sin mensualidades</p>
             {cta}
-            <p className="lc-small">{offer?.provider === 'hotmart' ? 'Pago mediante Hotmart. ' : ''}Verás el total en tu moneda y las formas de pago disponibles antes de pagar.</p>
+            <p className="lc-small">{offer?.provider === 'hotmart' ? 'Pago mediante Hotmart. ' : ''}El importe final, los impuestos y las cuotas se confirman en la página de pago y pueden variar.</p>
             <div className="lc-trust">
               <div><LockKeyhole size={19} /> Pago seguro</div><div><ShieldCheck size={19} /> 7 días de garantía</div><div><CheckCircle2 size={19} /> Sin mensualidades</div><div><Zap size={19} /> Acceso tras confirmar el pago</div>
             </div>
@@ -303,14 +342,15 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
             {faqs.map(([title, answer]) => <details key={title}><summary>{title}<ChevronDown size={17} aria-hidden="true" /></summary><p>{answer}</p></details>)}
           </section>
           <section className="lc-closing">
-            <h2>{INTERNATIONAL_PRICE_LABEL}, una sola vez.</h2>
+            <h2>{price.label}, una sola compra.</h2>
             <p>Patrones, contador de vueltas y calculadoras para tener tu crochet al alcance de tu mano. Sin cuotas mensuales.</p>
             {cta}
+            <p className="lc-final-note">Precio de referencia. Confirma el total antes de pagar.</p>
           </section>
           <a className="lc-support" href={'https://wa.me/5522981383963?text=' + encodeURIComponent('¡Hola! Vengo del cuestionario de Crochela y tengo una duda antes de comprar.')} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} /> ¿Tienes dudas? Escríbenos por WhatsApp</a>
           <button type="button" className="lc-text-btn" onClick={restart}><RotateCcw size={14} /> Repetir el cuestionario</button>
         </>}
-        <footer className="lc-footer"><button type="button" onClick={onOpenPrivacy}>Preferencias de privacidad</button></footer>
+        <footer className="lc-footer"><button type="button" onClick={onOpenPrivacy}>Preferencias de privacidad</button>{result && countryFromDbip && <a className="lc-geo-credit" href="https://db-ip.com" target="_blank" rel="noopener noreferrer">Geolocalización IP por DB-IP</a>}</footer>
       </main>
     </div>
   );

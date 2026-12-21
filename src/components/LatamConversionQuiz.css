@@ -29,3 +29,12 @@
 .lc-closing{background:var(--lc-wine);color:#fff;text-align:center;border-radius:18px;padding:20px 16px}.lc-closing h2{color:#f5d1b2}.lc-closing p{color:#fef1f3;font-size:13px;line-height:1.6;margin:0 0 14px}.lc-support{min-height:48px;display:flex;justify-content:center;align-items:center;gap:6px;text-align:center;color:var(--lc-green);font-weight:700;font-size:12px;margin:12px 0 0;text-decoration:underline}
 @keyframes lc-enter{from{opacity:.94;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:390px){.lc-main{padding:24px 12px 16px}.lc-question-title{padding:20px 16px}.lc-options{padding:14px;gap:8px}.lc-options button{font-size:12px;min-height:91px}.lc-options-list button{min-height:54px}.lc-plan-title{flex-wrap:wrap}.lc-profile{padding:18px 14px;grid-template-columns:51px 1fr}.lc-profile-icon{width:48px;height:48px}.lc-trust{grid-template-columns:repeat(2,1fr)}.lc-trust>div{min-height:58px}}
+.lc-country-picker{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;text-align:left}
+.lc-country-picker label{font-size:12px;font-weight:700;color:var(--lc-wine)}
+.lc-country-picker select{min-width:0;max-width:68%;width:205px;min-height:42px;border:1px solid var(--lc-line);border-radius:10px;background:#fff;padding:8px 10px;font:inherit;font-size:13px;color:var(--lc-ink);cursor:pointer}
+.lc-page select:focus-visible{outline:3px solid var(--lc-pink);outline-offset:3px}
+.lc-plan-title{flex-wrap:wrap}.lc-plan-title>strong{font-size:clamp(22px,5vw,26px);white-space:normal}
+.lc-local-price-note{font-size:12px;line-height:1.5;color:var(--lc-muted);margin:6px 0 0;font-weight:500}
+.lc-local-price-note a{color:var(--lc-wine);text-decoration:underline}
+.lc-closing .lc-final-note{font-size:11px;line-height:1.45;margin:10px 0 0;color:#fff3e8}
+.lc-geo-credit{display:block;text-align:center;color:var(--lc-muted);font-size:10px;text-decoration:underline;margin-top:2px}

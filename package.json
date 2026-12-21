@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
+    "@ip-location-db/dbip-country-mmdb": "2.3.2026060120",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "autoprefixer": "^10.4.21",
@@ -20,6 +21,7 @@
     "esbuild": "0.28.2",
     "express": "^4.21.2",
     "lucide-react": "^0.546.0",
+    "maxmind": "5.1.1",
     "motion": "^12.23.24",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",

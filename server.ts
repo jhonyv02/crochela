@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
+import { detectLatamCountry } from './src/server/latamCountry.ts';
 import { createHotmartRouter } from './src/server/hotmartRouter.ts';
 import { createCaktoRouter } from './src/server/caktoRouter.ts';
 import { createAiRouter } from './src/server/aiRouter.ts';
@@ -46,6 +47,14 @@ async function startServer() {
     const raw = /^[a-z0-9-]+$/.test(header) ? req.get(header) : undefined;
     const country = raw?.trim().toUpperCase();
     res.json({country:country && /^[A-Z]{2}$/.test(country) && !['XX','ZZ','EU','AP','AA','OO','T1'].includes(country) ? country : null});
+  });
+  // Separate display-only country resolution for the LATAM quiz. Payment routing,
+  // entitlement validation and the checkout destination are never changed by this.
+  app.get('/api/latam/country', async (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    const header = process.env.CROCHELA_COUNTRY_HEADER?.trim().toLowerCase() || 'cf-ipcountry';
+    const raw = /^[a-z0-9-]+$/.test(header) ? req.get(header) : undefined;
+    res.json(await detectLatamCountry(raw, req.ip));
   });
   app.use(createCaktoRouter(appStore));
   app.use(createHotmartRouter(appStore));
