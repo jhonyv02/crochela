@@ -1,4 +1,5 @@
 import { language } from './i18n.ts';
+import { normalizePriceCountry } from './latamPrice.ts';
 
 export const INTERNATIONAL_PRICE_CENTS = 790;
 export const INTERNATIONAL_PRICE_LABEL = 'US$ '+(INTERNATIONAL_PRICE_CENTS/100).toFixed(2).replace('.',',');
@@ -79,9 +80,11 @@ export function internationalCheckoutHref(configuredUrl?: string | null): string
   }
   return target === fallback ? target.pathname + target.search : target.href;
 }
-export function quizInternationalCheckoutHref(offer?: { provider: 'hotmart' | 'cakto'; url: string | null } | null): string {
+export function quizInternationalCheckoutHref(offer?: { provider: 'hotmart' | 'cakto'; url: string | null } | null, country?: string | null): string {
   const params = new URLSearchParams(window.location.search);
   const fallback = new URL('/api/latam/redirect', window.location.origin);
+  const priceCountry = normalizePriceCountry(country);
+  if (priceCountry) fallback.searchParams.set('country',priceCountry);
   let target = fallback;
   if (offer?.url) {
     try {

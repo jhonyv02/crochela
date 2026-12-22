@@ -1,4 +1,6 @@
 import express from 'express';
+import { normalizePriceCountry } from '../latamPrice.ts';
+import { mexicoFixedOffer, verifiedConvertedMexicoQuote } from './hotmartLatamPrice.ts';
 import { configuredCaktoCheckout } from './caktoRouter.ts';
 import type { SqliteAppStore } from './appStore.ts';
 import { hotmartConfig, hotmartTokenMatches, parseHotmartPurchase } from './hotmartPurchase.ts';
@@ -20,19 +22,29 @@ export function createHotmartRouter(store: SqliteAppStore, env = process.env) {
   const router = express.Router();
   const config = hotmartConfig(env);
   const checkout = configuredHotmartCheckout(env);
-  router.get('/api/latam/checkout', (_req,res) => {
-    res.setHeader('Cache-Control','no-store');
-    res.json({provider:checkout ? 'hotmart' : 'cakto', url: (checkout ?? configuredCaktoCheckout(env))?.href ?? null});
+  function selectedCheckout(country: unknown) {
+    if (checkout && normalizePriceCountry(country) === 'MX') {
+      const fixed = mexicoFixedOffer(env);
+      if (fixed) return {url:fixed.url,quote:fixed.quote};
+      return {url:checkout,quote:verifiedConvertedMexicoQuote(checkout)};
+    }
+    return {url:checkout,quote:null};
+  }
+  router.get('/api/latam/checkout', (req,res) => {
+    res.setHeader('Cache-Control','private, no-store');
+    const selected = selectedCheckout(req.query.country);
+    res.json({provider:selected.url ? 'hotmart' : 'cakto', url: (selected.url ?? configuredCaktoCheckout(env))?.href ?? null, quote:selected.quote});
   });
   router.get('/api/latam/redirect', (req,res) => {
     res.setHeader('Cache-Control','no-store');
-    const url = new URL(checkout?.href ?? 'https://crochela.invalid/api/cakto/redirect');
+    const selected = selectedCheckout(req.query.country);
+    const url = new URL(selected.url?.href ?? 'https://crochela.invalid/api/cakto/redirect');
     for (const key of checkoutTracking) {
       if ((key === 'sck' || key === 'xcod') && url.searchParams.has(key)) continue;
       const value = req.query[key];
       if (typeof value === 'string' && value.length <= 500) url.searchParams.set(key,value);
     }
-    res.redirect(302,checkout ? url.href : url.pathname + url.search);
+    res.redirect(302,selected.url ? url.href : url.pathname + url.search);
   });
   const parseJson = express.json({limit:'128kb', strict:true});
   router.post('/api/webhooks/hotmart', (req, res, next) => {

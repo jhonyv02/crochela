@@ -1,8 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { mexicoFixedOffer } from './hotmartLatamPrice.ts';
 
 export type HotmartOrder = { id: string; status: 'paid'; email: string }
   | { id: string; status: 'refunded' | 'chargedback' };
-type Config = { token: string; productId: string; priceCents: number; currency: string };
+type Config = { token: string; productId: string; priceCents: number; currency: string; mexicoOffer?: { code: string; priceCents: number } };
 const fields = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
 
@@ -14,7 +15,8 @@ export function hotmartConfig(env: NodeJS.ProcessEnv): Config | null {
   if (env.HOTMART_WEBHOOK_ENABLED !== 'true' || !token || !productId || !/^[1-9]\d*$/.test(productId) ||
       !cents || !/^[1-9]\d*$/.test(cents) || !Number.isSafeInteger(Number(cents)) ||
       !currency || !/^[A-Z]{3}$/.test(currency)) return null;
-  return { token, productId, priceCents: Number(cents), currency };
+  const mx = mexicoFixedOffer(env);
+  return { token, productId, priceCents: Number(cents), currency, ...(mx ? {mexicoOffer:{code:mx.code,priceCents:mx.quote.baseCents}} : {}) };
 }
 
 export function hotmartTokenMatches(token: string | undefined, expected: string): boolean {
@@ -52,11 +54,15 @@ export function parseHotmartPurchase(payload: unknown, config: Config):
   if (subscription.subscriber != null || subscription.plan != null ||
       Number(purchase.recurrence_number ?? 0) > 1) return {kind:'ignore'};
   const price = fields(purchase.original_offer_price ?? purchase.price);
-  const value = price.value;
-  if (typeof value !== 'number' || !Number.isFinite(value) ||
-      price.currency_value !== config.currency || Math.abs(value * 100 - config.priceCents) > 1e-6) {
-    return {kind:'ignore'};
-  }
+  const matches = (p: Record<string, unknown>, currency: string, cents: number) =>
+    typeof p.value === 'number' && Number.isFinite(p.value) && p.currency_value === currency &&
+    Math.abs(p.value * 100 - cents) <= 1e-6;
+  const mx = config.mexicoOffer;
+  const isMexicoOffer = !!mx && fields(purchase.offer).code === mx.code;
+  const valid = isMexicoOffer
+    ? matches(fields(purchase.original_offer_price), 'MXN', mx.priceCents) || matches(fields(purchase.price), 'MXN', mx.priceCents)
+    : matches(price,config.currency,config.priceCents);
+  if (!valid) return {kind:'ignore'};
   const email = fields(data.buyer).email;
   if (typeof email !== 'string' || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     return {kind:'invalid'};

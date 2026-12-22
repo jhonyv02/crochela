@@ -89,10 +89,10 @@ export function trackVexaLatam(name: string, data: Record<string, unknown> = {})
   void ready().then(api => { if (api && permitted) api.track(name, props); }).catch(() => {});
 }
 
-export function vexaLatamCheckoutUrl(url: string): string {
+export function vexaLatamCheckoutUrl(url: string, price?: { value: number; currency: string }): string {
   if (!isVexaLatamRoute() || !permitted || !sdk?.hasConsent()) return url;
   try {
     // A click is NOT an initiated checkout or a purchase.
-    return sdk.navigateToCheckout(url, { value: 7.9, currency: 'USD' });
+    return sdk.navigateToCheckout(url, price ?? {});
   } catch { return url; }
 }

@@ -1,8 +1,10 @@
 import { localizeRecipe, localizeDifficulty } from '../data/localizeRecipe';
 import { isSpanishLatamQuiz, latamQuizGifts, playConfettiPop } from './LatamQuizGift';
 import { language, tr } from '../i18n';
-import { paymentMarket, INTERNATIONAL_PRICE_LABEL, quizInternationalCheckoutHref } from '../paymentMarket';
-import { useEffect, useRef, useState } from 'react';
+import { paymentMarket, quizInternationalCheckoutHref } from '../paymentMarket';
+import { labelLatamPrice, readLatamPriceQuote, resolvePriceCountry, type LatamCheckoutOffer } from '../latamPrice';
+import { isVexaLatamRoute, vexaLatamCheckoutUrl } from '../tracking/vexaLatam';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowLeft, ArrowRight, Check, LockKeyhole, RotateCcw, MessageCircle, Download } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import HERO_IMAGE from '../assets/images/quiz-hero-640.webp';
@@ -381,8 +383,19 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const [showResultIntro, setShowResultIntro] = useState(false);
   const plansHeading = useRef<HTMLDivElement>(null);
   const [recipes, setRecipes] = useState<Recipe[] | null>(null);
-  const [checkoutOffer, setCheckoutOffer] = useState<{ provider: 'hotmart' | 'cakto'; url: string | null } | null>(null);
+  const [checkoutOffer, setCheckoutOffer] = useState<LatamCheckoutOffer | null>(null);
+  const [priceCountry, setPriceCountry] = useState<string | null>(() => resolvePriceCountry(typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('country'), null, isVexaLatamRoute()));
+  const [geoSource, setGeoSource] = useState<string | null>(null);
   const checkoutProvider = checkoutOffer?.provider;
+  const priceQuote = checkoutOffer?.quote ?? null;
+  const priceLabel = labelLatamPrice(priceQuote);
+  const checkoutHref = typeof window === 'undefined' ? '/api/latam/redirect' : quizInternationalCheckoutHref(checkoutOffer, priceCountry);
+  function onInternationalCheckout(event: MouseEvent<HTMLAnchorElement>) {
+    if (isVexaLatamRoute()) {
+      const quote = priceQuote ? {value: priceQuote.totalCents/100, currency:priceQuote.currency} : undefined;
+      event.currentTarget.href = vexaLatamCheckoutUrl(checkoutHref, quote);
+    } else { trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true); }
+  }
   const [recipeLoadFailed, setRecipeLoadFailed] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const started = useRef(false);
@@ -413,19 +426,46 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
   const giftKey = showPricingOffer ? 'precios' : showResult && isSpanishLatamQuiz() ? answers.find(answer => answer?.gift)?.gift : undefined;
   const resultGift = giftKey ? <QuizResultGift gift={latamQuizGifts[giftKey]} pricingGuide={showPricingOffer} /> : null;
 
-  // Resolve provider-specific copy while the visitor answers. The server decides
-  // the actual destination even if the metadata request is unavailable.
+  // Detect country while the visitor answers. This only selects the offer and
+  // price shown; it does not change language, consent, or access entitlements.
   useEffect(() => {
-    if (!shouldPrepareCheckout || checkoutProvider) return;
+    if (!shouldPrepareCheckout) return;
     const controller = new AbortController();
-    void fetch('/api/latam/checkout', { cache: 'no-store', signal: controller.signal })
-      .then(response => response.ok ? response.json() : null)
-      .then(data => {
-        if (!controller.signal.aborted && (data?.provider === 'hotmart' || data?.provider === 'cakto')) setCheckoutOffer({ provider: data.provider, url: typeof data.url === 'string' ? data.url : null });
-      })
-      .catch(() => { /* The original redirect remains available. */ });
-    return () => controller.abort();
-  }, [shouldPrepareCheckout, checkoutProvider]);
+    const explicit = new URLSearchParams(window.location.search).get('country');
+    const isMexicoCampaign = isVexaLatamRoute();
+    const deadline = window.setTimeout(() => controller.abort(), 4000);
+    async function prepare() {
+      let detected: unknown = null;
+      if (!explicit) {
+        try {
+          const response = await fetch('/api/latam/country',{cache:'no-store',signal:controller.signal});
+          if (response.ok) {
+            const data = await response.json();
+            detected = data?.country;
+            if (!controller.signal.aborted) setGeoSource(data?.source === 'dbip' ? 'dbip' : null);
+          }
+        } catch { /* Campaign fallback stays available. */ }
+      }
+      const country = resolvePriceCountry(explicit,detected,isMexicoCampaign);
+      if (controller.signal.aborted) return;
+      setPriceCountry(country);
+      try {
+        const params = new URLSearchParams();
+        if (country) params.set('country',country);
+        const response = await fetch('/api/latam/checkout?' + params, {cache:'no-store',signal:controller.signal});
+        const data = response.ok ? await response.json() : null;
+        if (!controller.signal.aborted && (data?.provider === 'hotmart' || data?.provider === 'cakto')) {
+          setCheckoutOffer({
+            provider:data.provider,
+            url:typeof data.url === 'string' ? data.url : null,
+            quote:data.provider === 'hotmart' ? readLatamPriceQuote(data.quote,country) : null,
+          });
+        }
+      } catch { /* No unverified total is displayed. The server redirect remains available. */ }
+    }
+    void prepare().finally(() => clearTimeout(deadline));
+    return () => { clearTimeout(deadline); controller.abort(); };
+  }, [shouldPrepareCheckout]);
 
   // Load result-only content after the visitor has started answering, never on arrival.
   useEffect(() => {
@@ -589,15 +629,13 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
 
             <section aria-labelledby="quiz-price-title" className="mt-4 text-center">
               <h2 id="quiz-price-title" className="text-sm font-semibold text-[#786B72]">Acceso completo a Crochela</h2>
-              <p className="mt-1 font-display text-3xl font-bold text-[#78374F]">{INTERNATIONAL_PRICE_LABEL}</p>
+              <p className="mt-1 font-display text-3xl font-bold text-[#78374F]">{priceLabel ?? 'Consulta tu precio'}</p>
               <p className="mt-1 text-xs font-semibold text-[#786B72]">Pago único · Sin mensualidad</p>
-              {checkoutProvider === 'cakto' && <div id="quiz-mx-price-estimate" className="mt-3 rounded-xl border border-[#EBDDE2] bg-[#FFF9F3] px-3 py-2">
-                <p className="text-sm font-bold text-[#78374F]">En México: aprox. $231.50 MXN en total</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-[#786B72]">Incluye el cargo de Cakto y el IVA. El monto puede variar; verás el total antes de pagar.</p>
-              </div>}
-              <a aria-describedby={checkoutProvider === 'cakto' ? 'quiz-mx-price-estimate' : undefined} href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F] sm:text-base">{showPricingOffer ? 'Quiero mi acceso a Crochela' : '¡Quiero desbloquear mi acceso!'}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+              {priceQuote && <p className="mt-1 text-xs font-semibold text-[#786B72]">IVA incluido · Pago en pesos mexicanos{priceQuote.kind === 'verified' ? ' (precio verificado; sujeto al tipo de cambio)' : ''}</p>}
+              <a href={checkoutHref} onClick={onInternationalCheckout} className="mt-2 inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F] sm:text-base">{showPricingOffer ? 'Quiero mi acceso a Crochela' : '¡Quiero desbloquear mi acceso!'}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
               <div className="mt-2"><PurchaseGuarantee compact /></div>
-              <p className="mt-1 text-xs text-[#786B72]">{checkoutProvider === 'hotmart' ? 'Pago por Hotmart. Verás el total en tu moneda antes de pagar.' : 'Verás los métodos disponibles y el total antes de pagar.'}</p>
+              <p className="mt-1 text-xs text-[#786B72]">{checkoutProvider === 'hotmart' ? 'Pago por Hotmart. El total se confirma antes de pagar.' : 'Verás los métodos disponibles y el total antes de pagar.'}</p>
+              {geoSource === 'dbip' && <p className="mt-1 text-[10px] text-[#786B72]">País aproximado: <a className="underline" href="https://db-ip.com/" target="_blank" rel="noreferrer">DB-IP</a></p>}
             </section>
 
             {!showPricingOffer && resultGift}
@@ -623,7 +661,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
             <section aria-labelledby="quiz-guarantee-title" className="mt-4 rounded-2xl border border-[#EBDDE2] bg-[#F7E4E9] p-3 text-center">
               <h2 id="quiz-guarantee-title" className="font-display text-xl font-bold text-[#78374F]">Tienes 7 días de garantía</h2>
               <p className="mt-1 text-xs leading-relaxed text-[#786B72]">Si Crochela no es para ti, puedes solicitar el reembolso hasta 7 días después de la compra.</p>
-              <a href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F]">Quiero acceder por {INTERNATIONAL_PRICE_LABEL}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+              <a href={checkoutHref} onClick={onInternationalCheckout} className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#78374F] px-3 py-3 text-sm font-bold text-white hover:bg-[#78374F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#78374F]">{priceLabel ? 'Quiero acceder por ' + priceLabel : 'Quiero mi acceso'}<ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
               {checkoutProvider === 'hotmart' && <details className="mt-2 text-left text-xs text-[#786B72]">
                 <summary className="cursor-pointer py-2 font-semibold">¿Cómo recibo mi acceso?</summary>
                 <p>Cuando se apruebe tu pago, usa el correo de compra y el código de transacción de Hotmart para activar tu acceso a Crochela.</p>
@@ -694,7 +732,7 @@ export function CrochelaQuizView({ onOpenPrivacy, initialSound = true }: { onOpe
                 <p className="mt-1 text-sm leading-relaxed text-[#786B72]">{tr(`Acesso à Crochela com ${recipes ? recipes.length + ' receitas' : 'receitas'} e ferramentas de crochê no celular, tablet ou computador. É um aplicativo digital, não uma peça pronta.`, `Acceso a Crochela con ${recipes ? recipes.length + ' patrones' : 'patrones'} y herramientas de crochet desde el celular, tableta o computadora. Es una aplicación digital, no una pieza terminada.`)}</p>
                 <p className="mt-2 text-sm font-semibold text-[#78374F]">{tr("Pagamento único · Sem mensalidade", "Pago único · Sin mensualidad")}</p>
               </div>
-              {paymentMarket === 'international' ? <a href={quizInternationalCheckoutHref(checkoutOffer)} onClick={()=>trackMeta('QuizCheckoutClick',{plan:'complete'},undefined,true)} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#AD526F] px-4 py-3 text-center font-bold text-white hover:bg-[#78374F] sm:w-auto">{tr('Quero acesso completo por','Quiero acceso completo por')} {INTERNATIONAL_PRICE_LABEL} <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a> : <button
+              {paymentMarket === 'international' ? <a href={checkoutHref} onClick={onInternationalCheckout} className="mt-6 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#AD526F] px-4 py-3 text-center font-bold text-white hover:bg-[#78374F] sm:w-auto">{priceLabel ? tr('Quero acesso completo por','Quiero acceso completo por') + ' ' + priceLabel : tr('Quero acesso completo','Quiero acceso completo')} <ArrowRight aria-hidden="true" className="size-5 shrink-0" /></a> : <button
                 type="button"
                 aria-expanded={showPlans}
                 onClick={() => {
