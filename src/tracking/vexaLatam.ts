@@ -1,5 +1,7 @@
 // VexaTrack for the dedicated Crochela LATAM funnel. The Brazil funnel is not affected.
-const SDK_URL = 'https://track.appvexa.online/vexa.js';
+// Versioned, first-party SDK: avoids an additional cross-origin script request on mobile.
+const SDK_PATH = '/vexa-latam-v2.js';
+const LEGACY_SDK_URL = 'https://track.appvexa.online/vexa.js';
 const PROJECT_KEY = 'vx_pk_8516a799ef3749bc9b1e18c5405fc9db';
 const ENDPOINT = 'https://sbcllherthaytmkutxow.supabase.co/functions/v1/api-events';
 
@@ -38,13 +40,14 @@ let pageViewSent = false;
 
 function loadSdk(): Promise<VexaApi | null> {
   if (loadPromise) return loadPromise;
+  const sdkUrl = new URL(SDK_PATH, window.location.href).href;
   // Do not initialize a second SDK or interfere with another existing installation.
-  if ((window as VexaWindow).VexaTrack || Array.from(document.scripts).some(s => s.src === SDK_URL)) {
+  if ((window as VexaWindow).VexaTrack || Array.from(document.scripts).some(s => s.src === sdkUrl || s.src === LEGACY_SDK_URL)) {
     return Promise.resolve(null);
   }
   loadPromise = new Promise<VexaApi | null>(resolve => {
     const script = document.createElement('script');
-    script.src = SDK_URL;
+    script.src = sdkUrl;
     script.async = true;
     script.id = 'crochela-vexatrack-latam';
     // Explicit init below is equivalent to data-project/data-endpoint and

@@ -41,7 +41,7 @@ test('LATAM — default analytics, no marketing until authorized, quiz and check
   tracker.trackVexaLatam('PageView');
   tracker.trackVexaLatam('QuizStart', {quiz_id:'quiz_latam_v2', name:'must-not-send'});
   assert.equal(env.scripts.length, 1);
-  assert.equal(env.scripts[0].src, 'https://track.appvexa.online/vexa.js');
+  assert.equal(env.scripts[0].src, 'https://crochela.appvexa.online/vexa-latam-v2.js');
   env.fakeWindow.VexaTrack = env.api;
   env.scripts[0].onload();
   await tick();
