@@ -5,6 +5,7 @@ function browser(path = '/quiz-latam', existing = false) {
   const scripts = [];
   const events = [];
   const initializations = [];
+  const flushes = [];
   let prefs = {analytics:false, marketing:false};
   const api = {
     init: opts => initializations.push(opts),
@@ -12,7 +13,9 @@ function browser(path = '/quiz-latam', existing = false) {
     getConsentPreferences: () => ({...prefs}),
     setConsent: value => { prefs = typeof value === 'boolean' ? {analytics:value,marketing:value} : {...value}; },
     track: (name, properties) => { events.push({name, properties}); return name + '-' + events.length; },
-    navigateToCheckout: (url, props) => { events.push({name: 'CheckoutClick', properties: props}); const out = new URL(url); out.searchParams.set('sck', 'vxt_mock'); out.searchParams.set('xcod', 'vxt_mock'); return out.href; },
+    decorateUrl: url => { const out = new URL(url); out.searchParams.set('sck', 'vxt_mock'); out.searchParams.set('xcod', 'vxt_mock'); return out.href; },
+    flush: async () => { flushes.push(events.map(e => e.name)); },
+    navigateToCheckout: (url, props) => { events.push({name: 'CheckoutClick', properties: props}); return api.decorateUrl(url); },
   };
   const fakeWindow = { location: { pathname: path, href: 'https://crochela.appvexa.online' + path } };
   if (existing) fakeWindow.VexaTrack = api;
@@ -21,7 +24,7 @@ function browser(path = '/quiz-latam', existing = false) {
     scripts, createElement: () => ({ remove() { scripts.splice(scripts.indexOf(this), 1); } }),
     head: { appendChild: script => scripts.push(script) },
   }, configurable: true });
-  return { scripts, events, initializations, api, fakeWindow };
+  return { scripts, events, initializations, flushes, api, fakeWindow };
 }
 let testId = 0;
 const moduleFresh = () => import('../src/tracking/vexaLatam.ts?test=' + (++testId));
@@ -140,6 +143,8 @@ test('early checkout waits briefly for SDK and sends a click once', async () => 
   assert.equal(url.searchParams.has('fbclid'), false);
   assert.equal(url.searchParams.get('sck'), 'vxt_mock');
   assert.deepEqual(env.events.map(e => e.name), ['PageView', 'CheckoutClick']);
+  assert.ok(env.flushes.length >= 1);
+  assert.ok(env.flushes[0].includes('CheckoutClick'));
 });
 test('SDK network failure never prevents checkout', async () => {
   const env = browser();
@@ -149,4 +154,28 @@ test('SDK network failure never prevents checkout', async () => {
   env.scripts[0].onerror();
   assert.equal(await pending, 'https://pay.hotmart.com/F109002305X');
   assert.equal(env.events.length, 0);
+});
+
+test('checkout awaits delivery before decorating and never tracks twice', async () => {
+  const env = browser();
+  const tracker = await moduleFresh();
+  tracker.syncVexaLatamConsent(null);
+  env.fakeWindow.VexaTrack = env.api;
+  env.scripts[0].onload();
+  await tick();
+  let release;
+  const blocked = new Promise(resolve => { release = resolve; });
+  let calls = 0;
+  env.api.flush = async () => { if (++calls === 1) await blocked; };
+  let done = false;
+  const pending = tracker.prepareVexaLatamCheckoutUrl('https://pay.hotmart.com/F109002305X?off=abc').then(url => { done = true; return url; });
+  await tick();
+  assert.equal(done, false);
+  assert.equal(env.events.filter(e => e.name === 'CheckoutClick').length, 1);
+  release();
+  const url = new URL(await pending);
+  assert.equal(url.searchParams.get('off'), 'abc');
+  assert.equal(url.searchParams.get('sck'), 'vxt_mock');
+  assert.equal(env.events.filter(e => e.name === 'CheckoutClick').length, 1);
+  assert.equal(calls, 2);
 });

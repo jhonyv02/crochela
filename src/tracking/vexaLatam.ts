@@ -10,6 +10,8 @@ type VexaApi = {
   setConsent: (granted: boolean | { analytics: boolean; marketing: boolean }) => void;
   track: (name: string, properties?: Record<string, unknown>) => string | null;
   navigateToCheckout: (url: string, properties?: Record<string, unknown>) => string;
+  decorateUrl: (url: string) => string;
+  flush: () => Promise<void>;
 };
 type VexaWindow = Window & { VexaTrack?: VexaApi };
 
@@ -134,18 +136,36 @@ export function vexaLatamCheckoutUrl(url: string, price?: { value: number; curre
   } catch { return destination; }
 }
 
-// Very fast clicks may happen before the SDK finishes loading. Give it a
-// bounded opportunity to initialize, but never block checkout on measurement.
-export async function prepareVexaLatamCheckoutUrl(url: string, price?: { value: number; currency: string }): Promise<string> {
-  if (!isVexaLatamRoute() || !permitted || sdk?.hasConsent()) return vexaLatamCheckoutUrl(url, price);
+// Allow a bounded opportunity for measurement while keeping payment accessible.
+async function within<T>(work: Promise<T>, milliseconds: number): Promise<T | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Promise.race([
-      ready().catch(() => null),
-      new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 400); }),
+    return await Promise.race([
+      work.catch(() => null),
+      new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), milliseconds); }),
     ]);
   } finally {
     if (timer !== undefined) clearTimeout(timer);
   }
-  return vexaLatamCheckoutUrl(url, price);
+}
+
+export async function prepareVexaLatamCheckoutUrl(url: string, price?: { value: number; currency: string }): Promise<string> {
+  const destination = checkoutUrlForChoice(url);
+  if (!isVexaLatamRoute() || !permitted) return destination;
+  const api = sdk?.hasConsent() ? sdk : await within(ready(), 400);
+  if (!api || !permitted || !api.hasConsent() || !isVexaLatamRoute()) return checkoutUrlForChoice(url);
+  try {
+    // Queue exactly one click and send it with the normal acknowledged transport BEFORE
+    // navigation. A cross-origin unload beacon can be lost while CORS is negotiating.
+    // Retrying flush (not track) handles a previous in-flight batch; the SDK retains
+    // the same event ID and its pagehide beacon remains a fallback.
+    api.track('CheckoutClick', price ?? {});
+    await within((async () => {
+      await api.flush();
+      if (!permitted || !api.hasConsent()) return;
+      await new Promise<void>(resolve => setTimeout(resolve, 75));
+      if (permitted && api.hasConsent()) await api.flush();
+    })(), 650);
+    return permitted && api.hasConsent() ? api.decorateUrl(destination) : checkoutUrlForChoice(url);
+  } catch { return checkoutUrlForChoice(url); }
 }
