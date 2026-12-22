@@ -6,7 +6,8 @@ import {
 } from 'lucide-react';
 import { latamQuizGifts } from './LatamQuizGift';
 import { quizInternationalCheckoutHref } from '../paymentMarket';
-import { LATAM_COUNTRIES, getLatamOfferPrice, latamCountryFromLocales, latamCountrySelection, type LatamCountrySelection } from '../latamPricing';
+import { LATAM_COUNTRIES, getLatamOfferPrice, latamCountryFromLocales, latamCountrySelection, type LatamCountrySelection, type LocalOfferPrice } from '../latamPricing';
+import { labelLatamPrice, readLatamPriceQuote, type LatamCheckoutOffer } from '../latamPrice';
 import { trackMeta } from '../tracking/browser';
 import { vexaLatamCheckoutUrl } from '../tracking/vexaLatam';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
@@ -83,7 +84,7 @@ export function getLatamRecommendation(answers: number[]) {
   return { profile, storageText, countingText, priceText, priority: priorities[obstacle], giftKey, selling };
 }
 
-type CheckoutOffer = { provider: 'hotmart' | 'cakto'; url: string | null };
+type CheckoutOffer = LatamCheckoutOffer & { country: LatamCountrySelection };
 
 function ScreenshotGallery() {
   const [index, setIndex] = useState(0);
@@ -138,10 +139,21 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   const [name, setName] = useState('');
   const [offer, setOffer] = useState<CheckoutOffer | null>(null);
   const [campaignCountry] = useState(() => latamCountrySelection(new URLSearchParams(window.location.search).get('country')));
-  const [country, setCountry] = useState<LatamCountrySelection>(() => campaignCountry || latamCountryFromLocales(navigator.languages?.length ? navigator.languages : [navigator.language]));
+  const [country, setCountry] = useState<LatamCountrySelection>(() => campaignCountry || latamCountryFromLocales(navigator.languages?.length ? navigator.languages : [navigator.language]) || 'MX');
   const [countryFromDbip, setCountryFromDbip] = useState(false);
   const countryChanged = useRef(false);
-  const price = getLatamOfferPrice(country, offer?.provider);
+  const selectedOffer = offer?.country === country ? offer : null;
+  const quote = selectedOffer?.quote ?? null;
+  const verifiedPriceLabel = labelLatamPrice(quote);
+  const price: LocalOfferPrice & { localized: boolean } = country === 'MX'
+    ? {label:verifiedPriceLabel ?? 'Consulta tu precio',currency:'MXN',localized:Boolean(quote),
+       ...(quote ? {taxNote:'IVA incluido (' + new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',currencyDisplay:'narrowSymbol'}).format(quote.taxCents/100) + ' MXN)'} : {})}
+    : getLatamOfferPrice(country, selectedOffer?.provider);
+  const showPriceInCta = country !== 'MX' || Boolean(verifiedPriceLabel);
+  const priceNote = quote?.kind === 'fixed' ? 'Precio en pesos mexicanos'
+    : quote?.kind === 'verified' ? 'Precio verificado en México · sujeto al tipo de cambio'
+    : country === 'MX' ? 'Verás el total en pesos mexicanos al pagar'
+    : price.localized ? 'Precio de referencia en tu moneda' : 'Precio base internacional';
 
   const heading = useRef<HTMLHeadingElement>(null);
   const started = useRef(false);
@@ -166,15 +178,18 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   useEffect(() => {
     if (step < 1) return;
     const controller = new AbortController();
-    void fetch('/api/latam/checkout', { cache: 'no-store', signal: controller.signal })
+    const params = new URLSearchParams();
+    if (country && country !== 'OTHER') params.set('country',country);
+    void fetch('/api/latam/checkout?' + params, { cache: 'no-store', signal: controller.signal })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (!controller.signal.aborted && (data?.provider === 'hotmart' || data?.provider === 'cakto')) {
-          setOffer({ provider: data.provider, url: typeof data.url === 'string' ? data.url : null });
+          setOffer({ country, provider:data.provider, url:typeof data.url === 'string' ? data.url : null,
+            quote:data.provider === 'hotmart' ? readLatamPriceQuote(data.quote,country) : null });
         }
       }).catch(() => {});
     return () => controller.abort();
-  }, [step >= 1]);
+  }, [step >= 1, country]);
 
   useEffect(() => {
     if (step < 1 || campaignCountry) return;
@@ -217,7 +232,7 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
     event?.preventDefault();
     if (!resultViewed.current) {
       resultViewed.current = true;
-      trackMeta('ViewContent', { content_ids: ['crochela'], content_type: 'product', value: 7.9, currency: 'USD' });
+      trackMeta('ViewContent', { content_ids: ['crochela'], content_type: 'product', ...(quote ? {value:quote.totalCents/100,currency:quote.currency} : {}) });
     }
     setStep(questions.length + 1);
   }
@@ -231,18 +246,18 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   }
 
   function checkout(event: MouseEvent<HTMLAnchorElement>) {
-    event.currentTarget.href = vexaLatamCheckoutUrl(event.currentTarget.href);
+    event.currentTarget.href = vexaLatamCheckoutUrl(event.currentTarget.href, quote ? {value:quote.totalCents/100,currency:quote.currency} : undefined);
   }
 
-  const checkoutHref = quizInternationalCheckoutHref(offer);
-  const cta = <a className="lc-cta" href={checkoutHref} onClick={checkout}>Quiero mi acceso por {price.label}<ArrowRight size={18} aria-hidden="true" /></a>;
+  const checkoutHref = quizInternationalCheckoutHref(selectedOffer,country === 'OTHER' ? null : country);
+  const cta = <a className="lc-cta" href={checkoutHref} onClick={checkout}>{showPriceInCta ? 'Quiero mi acceso por ' + price.label : 'Quiero mi acceso'}<ArrowRight size={18} aria-hidden="true" /></a>;
   const faqs = [
-    ['¿El pago es mensual?', 'No. Es una compra única, sin mensualidades. El precio de referencia es ' + price.label + '. El checkout confirma el total y las opciones de pago.'],
+    ['¿El pago es mensual?', 'No. Es una compra única, sin mensualidades. ' + (showPriceInCta ? 'El precio mostrado es ' + price.label + '. ' : '') + 'El checkout confirma el total y las opciones de pago.'],
     ['¿Qué incluye mi acceso?', 'El catálogo de patrones, instrucciones paso a paso, listas de materiales, contador de vueltas, organización de proyectos y calculadoras.'],
     ['¿Es un curso de crochet?', 'Crochela es una aplicación de patrones y herramientas. Puedes consultar instrucciones escritas y listas de materiales para avanzar a tu ritmo.'],
     ['¿Está en español?', 'La interfaz y parte del contenido están disponibles en español. Algunos patrones conservan el portugués original.'],
     ['¿Funciona en mi celular?', 'Sí. Puedes abrir Crochela desde el navegador de tu celular o computadora con conexión a internet.'],
-    ['¿Cómo recibo mi acceso?', offer?.provider === 'hotmart' ? 'Una vez confirmado tu pago, abre Crochela y elige Recuperar acceso. Usa el correo de compra y el código de transacción de Hotmart que comienza con HP.' : 'Una vez confirmado tu pago, sigue las instrucciones de acceso de la plataforma de pago y entra a Crochela con el correo de tu compra.'],
+    ['¿Cómo recibo mi acceso?', selectedOffer?.provider === 'hotmart' ? 'Una vez confirmado tu pago, abre Crochela y elige Recuperar acceso. Usa el correo de compra y el código de transacción de Hotmart que comienza con HP.' : 'Una vez confirmado tu pago, sigue las instrucciones de acceso de la plataforma de pago y entra a Crochela con el correo de tu compra.'],
     ['¿Y si Crochela no es para mí?', 'Puedes solicitar el reembolso durante los 7 días posteriores a la compra, según las instrucciones de la plataforma de pago.'],
   ];
 
@@ -321,7 +336,7 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
             </div>
             <div className="lc-plan">
               <div className="lc-plan-title"><span><CheckCircle2 size={21} /> Acceso completo a Crochela</span><strong aria-live="polite">{price.label}</strong></div>
-              <p className="lc-local-price-note">{price.localized ? 'Precio de referencia en tu moneda' : 'Precio base internacional'}</p>
+              <p className="lc-local-price-note">{priceNote}</p>
               {price.taxNote && <p className="lc-local-price-note">{price.taxNote} {price.feesUrl && <a href={price.feesUrl} target="_blank" rel="noopener noreferrer">Más información</a>}</p>}
               {price.installments && <p className="lc-local-price-note">{price.installments}</p>}
               <ul>{features.map(feature => <li key={feature}><Check size={16} />{feature}</li>)}</ul>
@@ -344,10 +359,10 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
             {faqs.map(([title, answer]) => <details key={title}><summary>{title}<ChevronDown size={17} aria-hidden="true" /></summary><p>{answer}</p></details>)}
           </section>
           <section className="lc-closing">
-            <h2>{price.label}, una sola compra.</h2>
+            <h2>{showPriceInCta ? price.label + ', una sola compra.' : 'Una sola compra, sin mensualidades.'}</h2>
             <p>Patrones, contador de vueltas y calculadoras para tener tu crochet al alcance de tu mano. Sin cuotas mensuales.</p>
             {cta}
-            <p className="lc-final-note">Precio de referencia. Confirma el total antes de pagar.</p>
+            <p className="lc-final-note">{quote?.kind === 'fixed' ? 'Confirma el total y método de pago en Hotmart.' : 'Confirma el total antes de pagar.'}</p>
           </section>
           <a className="lc-support" href={'https://wa.me/5522981383963?text=' + encodeURIComponent('¡Hola! Vengo del cuestionario de Crochela y tengo una duda antes de comprar.')} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} /> ¿Tienes dudas? Escríbenos por WhatsApp</a>
           <button type="button" className="lc-text-btn" onClick={restart}><RotateCcw size={14} /> Repetir el cuestionario</button>
