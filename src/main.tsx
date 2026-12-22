@@ -3,13 +3,14 @@ import { createRoot } from 'react-dom/client';
 import { CrochelaQuizView } from './components/CrochelaQuizView';
 import { MarketingTracking } from './tracking/MarketingTracking';
 import { getConsent } from './tracking/browser';
+import { hasSeenVexaLatamNotice } from './tracking/vexaLatam';
 import './quiz.css';
 
 type EntryOptions = { started?: boolean; sound?: boolean; privacy?: boolean };
 type QuizProps = { onOpenPrivacy: () => void; initialStarted?: boolean; initialSound?: boolean };
 
 function QuizEntry({ View, route, options }: { View: ComponentType<QuizProps>; route: string; options: EntryOptions }) {
-  const [editingPrivacy, setEditingPrivacy] = useState(() => Boolean(options.privacy) || (route === '/quiz-latam' && getConsent() === null));
+  const [editingPrivacy, setEditingPrivacy] = useState(() => Boolean(options.privacy) || (route === '/quiz-latam' && getConsent() === null && !hasSeenVexaLatamNotice()));
   return (
     <>
       <View onOpenPrivacy={() => setEditingPrivacy(true)} initialStarted={options.started} initialSound={options.sound} />

@@ -9,7 +9,7 @@ import { quizInternationalCheckoutHref } from '../paymentMarket';
 import { LATAM_COUNTRIES, getLatamOfferPrice, latamCountryFromLocales, latamCountrySelection, type LatamCountrySelection, type LocalOfferPrice } from '../latamPricing';
 import { labelLatamPrice, readLatamPriceQuote, type LatamCheckoutOffer } from '../latamPrice';
 import { trackMeta } from '../tracking/browser';
-import { vexaLatamCheckoutUrl } from '../tracking/vexaLatam';
+import { prepareVexaLatamCheckoutUrl, vexaLatamCheckoutUrl } from '../tracking/vexaLatam';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
 import type { Recipe } from '../types/crochet';
 import './LatamConversionQuiz.css';
@@ -246,7 +246,16 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   }
 
   function checkout(event: MouseEvent<HTMLAnchorElement>) {
-    event.currentTarget.href = vexaLatamCheckoutUrl(event.currentTarget.href, quote ? {value:quote.totalCents/100,currency:quote.currency} : undefined);
+    const href = event.currentTarget.href;
+    const price = quote ? {value:quote.totalCents/100,currency:quote.currency} : undefined;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      event.currentTarget.href = vexaLatamCheckoutUrl(href, price);
+      return;
+    }
+    event.preventDefault();
+    void prepareVexaLatamCheckoutUrl(href, price)
+      .then(destination => window.location.assign(destination))
+      .catch(() => window.location.assign(href));
   }
 
   const checkoutHref = quizInternationalCheckoutHref(selectedOffer,country === 'OTHER' ? null : country);

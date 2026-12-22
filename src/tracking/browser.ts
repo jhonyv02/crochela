@@ -26,7 +26,7 @@ const browserPixelAllowed = () => {
 export function setConsent(value:'yes'|'no') {
   memoryConsent=value;
   try{localStorage.setItem(CONSENT,value);}catch{}
-  syncVexaLatamConsent(value === 'yes');
+  syncVexaLatamConsent(value);
   if(value==='no'){
     win().fbq?.('consent','revoke');
     try{localStorage.removeItem(ATTRIBUTION);const id=localStorage.getItem(CONSENT_ID);if(id)localStorage.setItem(REVOKE_PENDING,id);localStorage.removeItem(CONSENT_ID);}catch{}
@@ -76,7 +76,7 @@ export function trackMeta(name:string, data:Record<string,unknown>={}, id?:strin
   // LATAM uses VexaTrack CAPI only. Do not fire either legacy browser pixel here.
   // Other routes (including Brazil) retain their existing Pixel behavior.
   if (isVexaLatamRoute()) {
-    syncVexaLatamConsent(marketingAllowed());
+    syncVexaLatamConsent(memoryConsent ?? getConsent());
     trackVexaLatam(name, data);
     return;
   }
