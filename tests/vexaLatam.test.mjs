@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 function browser(path = '/quiz-latam', existing = false) {
+  Object.defineProperty(globalThis, 'fetch', { value: async () => ({ok:true,json:async()=>({country:'MX'})}), configurable:true });
   const scripts = [];
   const events = [];
   const initializations = [];
@@ -41,7 +42,7 @@ test('LATAM — default analytics, no marketing until authorized, quiz and check
   tracker.trackVexaLatam('PageView');
   tracker.trackVexaLatam('QuizStart', {quiz_id:'quiz_latam_v2', name:'must-not-send'});
   assert.equal(env.scripts.length, 1);
-  assert.equal(env.scripts[0].src, 'https://crochela.appvexa.online/vexa-latam-v2.js');
+  assert.equal(env.scripts[0].src, 'https://crochela.appvexa.online/vexa-latam-v3.js');
   env.fakeWindow.VexaTrack = env.api;
   env.scripts[0].onload();
   await tick();
@@ -50,6 +51,7 @@ test('LATAM — default analytics, no marketing until authorized, quiz and check
   assert.equal(env.initializations[0].consentMode, 'opt_in');
   assert.equal(env.initializations[0].pixelMode, 'capi_only');
   assert.equal(env.initializations[0].autoPageView, false);
+  assert.equal(env.initializations[0].country, 'MX');
   assert.deepEqual(env.events.map(e => e.name), ['PageView','QuizStart']);
   assert.deepEqual(env.api.getConsentPreferences(), {analytics:true,marketing:false});
   assert.deepEqual(env.events[1].properties, {quiz_id:'quiz_latam_v2'});

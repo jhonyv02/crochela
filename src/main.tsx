@@ -4,6 +4,7 @@ import { CrochelaQuizView } from './components/CrochelaQuizView';
 import { MarketingTracking } from './tracking/MarketingTracking';
 import { getConsent } from './tracking/browser';
 import { hasSeenVexaLatamNotice } from './tracking/vexaLatam';
+import { legacyLatamDestination } from './tracking/latamRoute';
 import './quiz.css';
 
 type EntryOptions = { started?: boolean; sound?: boolean; privacy?: boolean };
@@ -20,6 +21,8 @@ function QuizEntry({ View, route, options }: { View: ComponentType<QuizProps>; r
 }
 
 export function mount(options: EntryOptions = {}) {
+  const destination = legacyLatamDestination(window.location.pathname, window.location.search, window.location.hash);
+  if (destination) { window.location.replace(destination); return; }
   const root = createRoot(document.getElementById('root')!);
   const route = window.location.pathname.replace(/\/+$/, '');
   function showLoadError() {

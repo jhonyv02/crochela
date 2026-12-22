@@ -1,12 +1,12 @@
 // VexaTrack for the dedicated Crochela LATAM funnel. The Brazil funnel is not affected.
 // Versioned, first-party SDK: avoids an additional cross-origin script request on mobile.
-const SDK_PATH = '/vexa-latam-v2.js';
+const SDK_PATH = '/vexa-latam-v3.js';
 const LEGACY_SDK_URL = 'https://track.appvexa.online/vexa.js';
 const PROJECT_KEY = 'vx_pk_8516a799ef3749bc9b1e18c5405fc9db';
 const ENDPOINT = 'https://sbcllherthaytmkutxow.supabase.co/functions/v1/api-events';
 
 type VexaApi = {
-  init: (options: { projectKey: string; endpoint: string; consentMode: 'opt_in'; pixelMode: 'capi_only'; autoPageView: boolean; originParamStrategy: 'preserve' }) => void;
+  init: (options: { projectKey: string; endpoint: string; consentMode: 'opt_in'; pixelMode: 'capi_only'; autoPageView: boolean; originParamStrategy: 'preserve'; country?: string }) => void;
   hasConsent: () => boolean;
   getConsentPreferences: () => { analytics: boolean; marketing: boolean };
   setConsent: (granted: boolean | { analytics: boolean; marketing: boolean }) => void;
@@ -37,6 +37,21 @@ let sdk: VexaApi | undefined;
 let loadPromise: Promise<VexaApi | null> | undefined;
 let initialized = false;
 let pageViewSent = false;
+let countryPromise: Promise<string | undefined> | undefined;
+function resolveCountry(): Promise<string | undefined> {
+  if (!countryPromise) countryPromise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1000);
+    try {
+      const result = await fetch('/api/latam/country', { cache: 'no-store', signal: controller.signal });
+      if (!result.ok) return undefined;
+      const data = await result.json();
+      const country = typeof data?.country === 'string' ? data.country.toUpperCase() : '';
+      return /^(?!XX|ZZ|EU|AP|AA|OO)[A-Z]{2}$/.test(country) ? country : undefined;
+    } catch { return undefined; } finally { clearTimeout(timer); }
+  })();
+  return countryPromise;
+}
 
 function loadSdk(): Promise<VexaApi | null> {
   if (loadPromise) return loadPromise;
@@ -64,13 +79,13 @@ function loadSdk(): Promise<VexaApi | null> {
 
 async function ready(): Promise<VexaApi | null> {
   if (!isVexaLatamRoute() || !permitted) return null;
-  const api = await loadSdk();
+  const [api, country] = await Promise.all([loadSdk(), resolveCountry()]);
   if (!api || !permitted || !isVexaLatamRoute()) return null;
   if (!initialized) {
     api.init({
       projectKey: PROJECT_KEY, endpoint: ENDPOINT,
       consentMode: 'opt_in', pixelMode: 'capi_only',
-      autoPageView: false, originParamStrategy: 'preserve',
+      autoPageView: false, originParamStrategy: 'preserve', country,
     });
     sdk = api;
     initialized = true;
