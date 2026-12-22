@@ -3,7 +3,7 @@ import { configuredCaktoCheckout } from './caktoRouter.ts';
 import type { SqliteAppStore } from './appStore.ts';
 import { hotmartConfig, hotmartTokenMatches, parseHotmartPurchase } from './hotmartPurchase.ts';
 
-const checkoutTracking = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid'] as const;
+const checkoutTracking = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','campaign_id','adset_id','ad_id','placement','site_source_name','fbclid','sck','xcod'] as const;
 
 export function configuredHotmartCheckout(env: NodeJS.ProcessEnv): URL | null {
   if (env.LATAM_CHECKOUT_PROVIDER !== 'hotmart') return null;
@@ -28,6 +28,7 @@ export function createHotmartRouter(store: SqliteAppStore, env = process.env) {
     res.setHeader('Cache-Control','no-store');
     const url = new URL(checkout?.href ?? 'https://crochela.invalid/api/cakto/redirect');
     for (const key of checkoutTracking) {
+      if ((key === 'sck' || key === 'xcod') && url.searchParams.has(key)) continue;
       const value = req.query[key];
       if (typeof value === 'string' && value.length <= 500) url.searchParams.set(key,value);
     }

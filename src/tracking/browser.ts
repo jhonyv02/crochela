@@ -1,4 +1,5 @@
 import { META_PIXEL_ID, UTM_KEYS } from './shared';
+import { isVexaLatamRoute, syncVexaLatamConsent, trackVexaLatam } from './vexaLatam';
 const browserPixelIds = [META_PIXEL_ID, '2220594798669315'];
 const CONSENT = 'crochela_marketing_consent_v1';
 const ATTRIBUTION = 'crochela_attribution_v1';
@@ -25,6 +26,7 @@ const browserPixelAllowed = () => {
 export function setConsent(value:'yes'|'no') {
   memoryConsent=value;
   try{localStorage.setItem(CONSENT,value);}catch{}
+  syncVexaLatamConsent(value === 'yes');
   if(value==='no'){
     win().fbq?.('consent','revoke');
     try{localStorage.removeItem(ATTRIBUTION);const id=localStorage.getItem(CONSENT_ID);if(id)localStorage.setItem(REVOKE_PENDING,id);localStorage.removeItem(CONSENT_ID);}catch{}
@@ -71,6 +73,13 @@ export function checkoutAttribution(){
   return {consent:true, consentId:receipt(), fbp:cookie('_fbp'),fbc:cookie('_fbc')||data.fbc,utm:data.utm};
 }
 export function trackMeta(name:string, data:Record<string,unknown>={}, id?:string, custom=false){
+  // LATAM uses VexaTrack CAPI only. Do not fire either legacy browser pixel here.
+  // Other routes (including Brazil) retain their existing Pixel behavior.
+  if (isVexaLatamRoute()) {
+    syncVexaLatamConsent(marketingAllowed());
+    trackVexaLatam(name, data);
+    return;
+  }
   try {
     if(!browserPixelAllowed() || (id&&sent.has(id)))return;
     if(name==='PageView' && initialPageViewSent)return;

@@ -92,7 +92,8 @@ export function quizInternationalCheckoutHref(offer?: { provider: 'hotmart' | 'c
       if (valid && !url.username && !url.password) target = url;
     } catch { /* The server redirect stays available. */ }
   }
-  for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid']) {
+  for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','campaign_id','adset_id','ad_id','placement','site_source_name','fbclid','sck','xcod']) {
+    if ((key === 'sck' || key === 'xcod') && target.searchParams.has(key)) continue;
     const value = params.get(key);
     if (value && value.length <= 500) target.searchParams.set(key, value);
   }

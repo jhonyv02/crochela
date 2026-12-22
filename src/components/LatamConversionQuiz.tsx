@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import {
   ArrowLeft, ArrowRight, BookOpen, Calculator, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
   Clock3, Coffee, Compass, Download, FolderOpen, Heart, Layers, LockKeyhole, MessageCircle, NotebookText,
@@ -8,6 +8,7 @@ import { latamQuizGifts } from './LatamQuizGift';
 import { quizInternationalCheckoutHref } from '../paymentMarket';
 import { LATAM_COUNTRIES, getLatamOfferPrice, latamCountryFromLocales, latamCountrySelection, type LatamCountrySelection } from '../latamPricing';
 import { trackMeta } from '../tracking/browser';
+import { vexaLatamCheckoutUrl } from '../tracking/vexaLatam';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
 import type { Recipe } from '../types/crochet';
 import './LatamConversionQuiz.css';
@@ -204,6 +205,7 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
       next[step] = choice;
       return next;
     });
+    trackMeta('QuizStep', { step: step + 1, quiz_id: 'quiz_latam_v2' }, undefined, true);
     if (step === questions.length - 1 && !completed.current) {
       completed.current = true;
       trackMeta('QuizComplete', { quiz_id: 'quiz_latam_v2' }, undefined, true);
@@ -228,8 +230,8 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  function checkout() {
-    trackMeta('QuizCheckoutClick', { plan: 'complete', quiz_id: 'quiz_latam_v2' }, undefined, true);
+  function checkout(event: MouseEvent<HTMLAnchorElement>) {
+    event.currentTarget.href = vexaLatamCheckoutUrl(event.currentTarget.href);
   }
 
   const checkoutHref = quizInternationalCheckoutHref(offer);
