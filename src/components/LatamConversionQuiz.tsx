@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import {
-  ArrowLeft, ArrowRight, BookOpen, Calculator, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
-  Clock3, Coffee, Compass, Download, FolderOpen, Heart, Layers, LockKeyhole, MessageCircle, NotebookText,
-  RotateCcw, ShieldCheck, Smartphone, Sparkles, Sprout, Wallet, Zap,
+  ArrowLeft, ArrowRight, Bookmark, BookOpen, Calculator, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight,
+  Clock3, Coffee, Compass, Download, FolderOpen, Gift, Heart, Home, Layers, LockKeyhole, MessageCircle, NotebookText,
+  RotateCcw, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Sprout, Wallet, Zap,
 } from 'lucide-react';
 import { latamQuizGifts } from './LatamQuizGift';
 import { quizInternationalCheckoutHref } from '../paymentMarket';
@@ -15,39 +15,39 @@ import type { Recipe } from '../types/crochet';
 import './LatamConversionQuiz.css';
 
 const questions = [
+  { title: '¿Dónde guardas hoy tus patrones de crochet?', hint: 'Toca la opción que más se parezca a ti:', options: [
+    { label: 'Capturas de pantalla en el celular', icon: Smartphone },
+    { label: 'Pinterest, YouTube o Instagram', icon: Bookmark },
+    { label: 'WhatsApp, PDFs o cuadernos', icon: NotebookText },
+    { label: '¡Un poco en todos lados!', icon: FolderOpen },
+  ] },
   { title: '¿Qué es lo que más disfrutas del crochet?', hint: 'Elige la opción que mejor te represente.', options: [
     { label: 'Tejer para mi familia y regalar', icon: Heart },
     { label: 'Relajarme y desconectar', icon: Coffee },
     { label: 'Ganar un ingreso extra', icon: Wallet },
     { label: '¡Un poco de todo!', icon: Sparkles },
   ] },
-  { title: '¿Desde hace cuánto tiempo tejes a crochet?', options: [
-    { label: 'Estoy empezando', icon: Sprout },
-    { label: 'Entre 1 y 3 años', icon: BookOpen },
-    { label: 'Entre 3 y 5 años', icon: Layers },
-    { label: 'Más de 5 años', icon: Sparkles },
+  { title: '¿Te ha pasado perder la cuenta de las vueltas a mitad de un proyecto?', list: true, options: [
+    { label: 'Sí, seguido y termino deshaciendo vueltas', icon: Clock3 },
+    { label: 'A veces, sobre todo cuando me interrumpen', icon: Clock3 },
+    { label: 'Casi nunca, pero pierdo tiempo anotando', icon: CheckCircle2 },
   ] },
-  { title: '¿Dónde guardas tus patrones de crochet?', hint: 'No hay respuestas correctas o incorrectas.', options: [
-    { label: 'En grupos de WhatsApp', icon: MessageCircle },
-    { label: 'Guardados en Instagram', icon: Smartphone },
-    { label: 'En cuadernos o impresos', icon: NotebookText },
-    { label: 'Los tengo por todos lados', icon: FolderOpen },
+  { title: '¿Qué tipos de piezas te gustaría tejer próximamente?', hint: 'Así adaptamos tu recomendación entre los 288 patrones.', options: [
+    { label: 'Amigurumis y muñecos', icon: Heart },
+    { label: 'Bolsos, carteras y accesorios', icon: ShoppingBag },
+    { label: 'Prendas y decoración del hogar', icon: Home },
+    { label: '¡Un poco de todo!', icon: Sparkles },
   ] },
-  { title: '¿Alguna vez has perdido la cuenta de las vueltas en medio de un proyecto?', list: true, options: [
-    { label: 'Sí, me pasa seguido', icon: Clock3 },
-    { label: 'De vez en cuando', icon: Clock3 },
-    { label: 'Casi nunca', icon: CheckCircle2 },
+  { title: '¿Cuál es tu nivel actual en el crochet?', list: true, options: [
+    { label: 'Estoy empezando y busco guías paso a paso', icon: Sprout },
+    { label: 'Ya tejo varias piezas pero quiero más orden', icon: BookOpen },
+    { label: 'Tejo hace años y quiero ideas nuevas y practicidad', icon: Layers },
   ] },
-  { title: '¿Sabes cuánto cobrar por cada pieza que tejes?', list: true, options: [
-    { label: 'Sí, calculo bien mis precios', icon: CheckCircle2 },
-    { label: 'Pongo un precio aproximado', icon: Wallet },
-    { label: 'No sé por dónde empezar', icon: Compass },
-  ] },
-  { title: '¿Qué te gustaría mejorar en tu crochet?', hint: 'Elige lo que más necesitas en este momento.', options: [
-    { label: 'Encontrar nuevos patrones', icon: NotebookText },
-    { label: 'Organizar mejor mis proyectos', icon: FolderOpen },
-    { label: 'Aprovechar mejor mi tiempo', icon: Clock3 },
-    { label: 'Saber qué aprender después', icon: Compass },
+  { title: '¿Qué te gustaría resolver primero con Crochela?', list: true, options: [
+    { label: 'Tener 288 patrones organizados sin buscar en 5 apps', icon: FolderOpen },
+    { label: 'No volver a perder la cuenta de las vueltas', icon: Clock3 },
+    { label: 'Saber cuánto cobrar y ganar con mis piezas', icon: Wallet },
+    { label: 'Aprovechar mejor mis ratos libres tejiendo', icon: Compass },
   ] },
 ] as const;
 
@@ -66,22 +66,65 @@ const features = [
   'Tus patrones favoritos en un solo lugar',
 ];
 
+const storageDescriptions = [
+  'en capturas de pantalla en tu celular',
+  'en Pinterest, YouTube o Instagram',
+  'en WhatsApp, PDFs o cuadernos',
+  'repartidos en varios lugares',
+] as const;
+
 export function getLatamRecommendation(answers: number[]) {
-  const [goal, experience, storage, counting, pricing, obstacle] = answers;
-  const selling = goal === 2 || pricing === 2;
+  const [storage = 3, goal = 3, counting = 1, pieceType = 3, experience = 1, priorityChoice = 0] = answers;
+  const selling = goal === 2 || priorityChoice === 2;
   const starting = experience === 0;
-  const profile = selling ? 'Tejedora emprendedora' : starting ? 'Tejedora que empieza a crear' : obstacle === 0 ? 'Tejedora creativa' : 'Tejedora que quiere avanzar';
-  const storageText = ['en grupos de WhatsApp', 'en Instagram', 'en cuadernos o impresos', 'en diferentes lugares'][storage];
-  const countingText = counting === 0 ? 'A veces tienes que volver a contar las vueltas.' : counting === 1 ? 'En ocasiones pierdes la cuenta de las vueltas.' : 'Ya tienes una buena rutina para contar las vueltas.';
-  const priceText = pricing === 0 ? 'Ya sabes calcular tus precios.' : pricing === 1 ? 'Aún te basas en un precio aproximado.' : 'Todavía no sabes cómo ponerle precio a una pieza.';
+  const profile = selling
+    ? 'Tejedora emprendedora'
+    : starting
+      ? 'Tejedora que empieza a crear'
+      : priorityChoice === 0
+        ? 'Tejedora creativa'
+        : 'Tejedora que busca practicidad';
+  const storageText = storageDescriptions[storage] ?? storageDescriptions[3];
+  const countingText = counting === 0
+    ? 'Además, perder la cuenta de las vueltas te hace deshacer trabajo.'
+    : counting === 1
+      ? 'A veces una interrupción basta para perder la cuenta de las vueltas.'
+      : 'Prefieres no perder tiempo anotando cada vuelta a mano.';
+  const pieceText = ['amigurumis y muñecos', 'bolsos, carteras y accesorios', 'prendas y decoración del hogar', 'todo tipo de piezas'][pieceType] ?? 'todo tipo de piezas';
+  const goalChip = ['Familia y regalos', 'Relajarme', 'Ingreso extra', 'Un poco de todo'][goal] ?? 'Un poco de todo';
+  const levelChip = ['Principiante', 'Intermedio', 'Avanzado'][experience] ?? 'Intermedio';
+  const pieceChip = ['Amigurumis', 'Bolsos y accesorios', 'Prendas y hogar', 'Variedad de piezas'][pieceType] ?? 'Variedad de piezas';
+  const goalBenefit = selling
+    ? 'Con tus patrones, vueltas y calculadora en un solo lugar, terminas pedidos más rápido y cobras lo justo.'
+    : goal === 1
+      ? 'Así vuelves a disfrutar cada puntada sin perder tiempo buscando archivos ni volviendo a contar.'
+      : 'Tendrás siempre a mano proyectos claros y organizados para tejer a tu ritmo.';
   const priorities = [
-    'Encuentra ideas nuevas con patrones adecuados a tu nivel.',
-    'Guarda tus patrones y retoma cada proyecto donde lo dejaste.',
-    'Aprovecha tus ratos libres con proyectos que puedas continuar a tu ritmo.',
-    'Elige un patrón adecuado a tu nivel y sigue sus instrucciones paso a paso.',
+    'Centraliza tus 288 patrones y favoritos para empezar tu próxima pieza en segundos.',
+    'Usa el contador de vueltas integrado para pausar y retomar tu tejido sin errores.',
+    'Calcula materiales, horas y precio justo para valorar cada pieza que tejes.',
+    'Aprovecha tus ratos libres con proyectos ordenados paso a paso en tu celular.',
   ];
-  const giftKey: keyof typeof latamQuizGifts = selling || pricing === 1 ? 'precios' : obstacle === 1 ? 'patrones' : counting !== 2 ? 'vueltas' : 'hilo';
-  return { profile, storageText, countingText, priceText, priority: priorities[obstacle], giftKey, selling };
+  const giftKey: keyof typeof latamQuizGifts = selling
+    ? 'precios'
+    : priorityChoice === 0
+      ? 'patrones'
+      : priorityChoice === 1 || counting === 0
+        ? 'vueltas'
+        : 'hilo';
+  return {
+    profile,
+    storageText,
+    countingText,
+    pieceText,
+    goalChip,
+    levelChip,
+    pieceChip,
+    goalBenefit,
+    priority: priorities[priorityChoice] ?? priorities[0],
+    giftKey,
+    selling,
+  };
 }
 
 type CheckoutOffer = LatamCheckoutOffer & { country: LatamCountrySelection };
@@ -136,6 +179,8 @@ function DemoPattern() {
 
 export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
   const [step, setStep] = useState(0);
+  const [showValidation, setShowValidation] = useState(false);
+  const [analyzingStep, setAnalyzingStep] = useState(3);
   const [answers, setAnswers] = useState<number[]>([]);
   const [name, setName] = useState('');
   const [offer, setOffer] = useState<CheckoutOffer | null>(null);
@@ -179,10 +224,12 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   const scrollMilestones = useRef(new Set<number>());
   const question = questions[step];
   const personalizing = step === questions.length;
+  const analyzing = personalizing && analyzingStep < 3;
   const result = step > questions.length;
   const firstName = name.trim().split(/\s+/)[0] || '';
   const recommendation = getLatamRecommendation(answers);
   const gift = latamQuizGifts[recommendation.giftKey];
+  const validationScreen = answers[2] === 2 ? screens[0] : screens[1];
 
   useEffect(() => {
     if (started.current) {
@@ -190,7 +237,24 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
       heading.current?.focus({ preventScroll: true });
     }
     selecting.current = false;
-  }, [step]);
+  }, [step, showValidation, analyzing]);
+
+  useEffect(() => {
+    if (!personalizing) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setAnalyzingStep(3);
+      return;
+    }
+    setAnalyzingStep(0);
+    const t1 = window.setTimeout(() => setAnalyzingStep(1), 500);
+    const t2 = window.setTimeout(() => setAnalyzingStep(2), 1050);
+    const t3 = window.setTimeout(() => setAnalyzingStep(3), 1650);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.clearTimeout(t3);
+    };
+  }, [personalizing]);
 
   useEffect(() => {
     if (!result) return;
@@ -259,6 +323,8 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
       completed.current = true;
       trackMeta('QuizComplete', { quiz_id: 'quiz_latam_v2' }, undefined, true);
     }
+    if (step === questions.length - 1) setAnalyzingStep(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 3 : 0);
+    setShowValidation(step === 2);
     setStep(step + 1);
   }
 
@@ -273,11 +339,13 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
 
   function restart() {
     trackMeta('ButtonClick', { button_id: 'repetir_quiz' }, undefined, true);
+    scrollMilestones.current.clear();
     setName('');
     setAnswers([]);
+    setShowValidation(false);
+    setAnalyzingStep(3);
     setStep(0);
     started.current = completed.current = resultViewed.current = false;
-    scrollMilestones.current.clear();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -308,16 +376,39 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
     ['¿Cómo recibo mi acceso?', selectedOffer?.provider === 'hotmart' ? 'Una vez confirmado tu pago, abre Crochela y elige Recuperar acceso. Usa el correo de compra y el código de transacción de Hotmart que comienza con HP.' : 'Una vez confirmado tu pago, sigue las instrucciones de acceso de la plataforma de pago y entra a Crochela con el correo de tu compra.'],
     ['¿Y si Crochela no es para mí?', 'Puedes solicitar el reembolso durante los 7 días posteriores a la compra, según las instrucciones de la plataforma de pago.'],
   ];
+  const analyzingChecks = [
+    'Analizando cómo guardas tus patrones…',
+    'Seleccionando ideas de ' + recommendation.pieceText + ' entre los 288 patrones…',
+    'Preparando tu guía gratuita de regalo…',
+  ];
 
   return (
     <div className={'lc-page' + (result ? ' lc-result-page' : '')} lang="es">
       <main className="lc-main">
         <header className="lc-brand"><img src="/icon.svg" width="30" height="30" alt="" /><span>Crochela<span className="lc-brand-dot">.</span></span></header>
-        {question ? <>
+        {showValidation && question ? (
+          <section className="lc-validation" aria-labelledby="lc-validation-heading">
+            <div className="lc-complete"><Sparkles size={16} aria-hidden="true" /> ¡No estás sola!</div>
+            <h1 ref={heading} tabIndex={-1} id="lc-validation-heading">Tener tus patrones dispersos le quita lo relajante al crochet</h1>
+            <p>Guardar patrones {recommendation.storageText} hace que pierdas tiempo buscando en vez de tejer. Por eso creamos <strong>Crochela</strong>: 288 patrones, contador de vueltas y todas tus herramientas en un solo lugar.</p>
+            <div className="lc-validation-preview">
+              <img src={'/telas-app/es/' + validationScreen.file + '.webp'} alt={validationScreen.title} width={validationScreen.width} height={validationScreen.height} decoding="async" />
+              <span>{validationScreen.title} · {validationScreen.description}</span>
+            </div>
+            <button type="button" className="lc-cta" onClick={() => { trackMeta('ButtonClick', { button_id: 'seguir_perfil' }, undefined, true); setShowValidation(false); }}>Seguir con mi perfil <ArrowRight size={18} aria-hidden="true" /></button>
+            <button type="button" className="lc-back" onClick={() => { setShowValidation(false); setStep(2); }}><ArrowLeft size={15} /> Volver</button>
+          </section>
+        ) : question ? <>
+          {step === 0 && (
+            <div className="lc-entry-hook">
+              <span className="lc-entry-pill"><Gift size={14} aria-hidden="true" /> Test rápido · 1 minuto · Regalo gratis al final</span>
+              <p>Descubre cómo reunir <strong>288 patrones</strong> y tu <strong>contador de vueltas</strong> en un solo lugar.</p>
+            </div>
+          )}
           <div className="lc-progress">
             {step > 0 && <button type="button" className="lc-back" onClick={() => setStep(step - 1)}><ChevronLeft size={16} /> Volver</button>}
             <div className="lc-progress-body">
-              <div className="lc-progress-label"><span>Pregunta {step + 1} de {questions.length}</span><strong>{step === questions.length - 1 ? '¡Última!' : 'Faltan ' + (questions.length - step - 1)}</strong></div>
+              <div className="lc-progress-label"><span>Pregunta {step + 1} de {questions.length}</span><strong>{step === 0 ? 'Menos de 1 min' : step === questions.length - 1 ? '¡Última!' : 'Faltan ' + (questions.length - step - 1)}</strong></div>
               <div className="lc-progress-track" role="progressbar" aria-label="Progreso del cuestionario" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={step + 1}>
                 {questions.map((_, i) => <span key={i} className={i <= step ? 'lc-progress-filled' : ''} />)}
               </div>
@@ -325,7 +416,7 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
           </div>
           <section className="lc-question" key={step} aria-labelledby="lc-heading">
             <div className="lc-question-title">
-              <p>Pregunta {step + 1}</p>
+              <p>Paso {step + 1} de {questions.length}</p>
               <h1 ref={heading} id="lc-heading" tabIndex={-1}>{question.title}</h1>
               {'hint' in question && <span>{question.hint}</span>}
             </div>
@@ -335,18 +426,31 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
               </button>)}
             </div>
           </section>
-        </> : personalizing ? (
+        </> : analyzing ? (
+          <section className="lc-personal lc-analyzing" aria-labelledby="lc-analyzing-heading" aria-live="polite">
+            <div className="lc-complete"><Sparkles size={16} aria-hidden="true" /> Preparando tu espacio</div>
+            <h1 ref={heading} tabIndex={-1} id="lc-analyzing-heading">Armando tu recomendación…</h1>
+            <ul className="lc-analyzing-list">
+              {analyzingChecks.map((label, idx) => (
+                <li key={label} className={idx <= analyzingStep ? 'lc-check-done' : ''}>
+                  <CheckCircle2 size={18} aria-hidden="true" />
+                  <span>{label}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : personalizing ? (
           <section className="lc-personal" aria-labelledby="lc-personal-heading">
-            <div className="lc-complete"><CheckCircle2 size={17} /> ¡Cuestionario completo!</div>
+            <div className="lc-complete"><Gift size={16} aria-hidden="true" /> ¡Perfil y regalo listos!</div>
             <h1 ref={heading} tabIndex={-1} id="lc-personal-heading">¡Ya casi está!</h1>
-            <p>Tu recomendación está lista. ¿Cómo te gustaría que te llamemos?</p>
+            <p>Tu perfil y tu guía gratis <strong>“{gift.title}”</strong> están listos. ¿Cómo te gustaría que te llamemos?</p>
             <form onSubmit={showResult}>
               <label htmlFor="lc-name">Tu nombre (opcional)</label>
               <input id="lc-name" autoComplete="given-name" value={name} onChange={event => setName(event.target.value)} maxLength={60} placeholder="Escribe tu nombre" />
               <p className="lc-small">Solo lo usamos para personalizar el resultado en esta pantalla.</p>
-              <button type="submit" className="lc-cta">Ver mi resultado <ArrowRight size={18} /></button>
+              <button type="submit" className="lc-cta">Ver mi resultado y regalo <ArrowRight size={18} /></button>
             </form>
-            <button type="button" className="lc-text-btn" onClick={() => {setName(''); showResult();}}>Prefiero continuar sin escribir mi nombre</button>
+            <button type="button" className="lc-text-btn" onClick={() => {setName(''); showResult();}}>Continuar sin escribir mi nombre</button>
             <button type="button" className="lc-back" onClick={() => setStep(questions.length - 1)}><ArrowLeft size={15} /> Volver</button>
           </section>
         ) : <>
@@ -356,15 +460,20 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
             <div>
               <p className="lc-eyebrow">Tu perfil de crochet</p>
               <h1 ref={heading} tabIndex={-1}>{recommendation.profile}</h1>
-              <p>{firstName ? firstName + ', nos' : 'Nos'} contaste que guardas tus patrones {recommendation.storageText}. {recommendation.countingText} {recommendation.priceText}</p>
+              <p>{firstName ? firstName + ', nos' : 'Nos'} contaste que guardas tus patrones {recommendation.storageText} y te interesa tejer {recommendation.pieceText}. {recommendation.countingText} {recommendation.goalBenefit}</p>
+            </div>
+            <div className="lc-profile-chips" aria-label="Resumen de tus respuestas">
+              <span>{recommendation.goalChip}</span>
+              <span>Nivel: {recommendation.levelChip}</span>
+              <span>{recommendation.pieceChip}</span>
             </div>
             <div className="lc-profile-tip">{recommendation.priority}</div>
           </section>
           <section className="lc-solutions" aria-labelledby="lc-solutions-title">
             <h2 id="lc-solutions-title">Así puede ayudarte Crochela</h2>
-            <article><FolderOpen size={20} /><div><strong>Todos tus patrones a mano.</strong> Encuentra ideas y guarda tus favoritos en un solo lugar.</div></article>
-            <article><Layers size={20} /><div><strong>Retoma sin volver a contar.</strong> Registra las vueltas y continúa tu proyecto donde lo dejaste.</div></article>
-            <article><Calculator size={20} /><div><strong>Valora cada hora de trabajo.</strong> Calcula materiales, mano de obra y el precio de tus piezas.</div></article>
+            <article><FolderOpen size={20} /><div><strong>Todos tus patrones en un solo lugar.</strong> Explora 288 patrones y guarda tus favoritos sin depender de capturas sueltas.</div></article>
+            <article><Layers size={20} /><div><strong>Retoma sin volver a contar.</strong> Registra cada vuelta y continúa tu proyecto exactamente donde lo dejaste.</div></article>
+            <article><Calculator size={20} /><div><strong>Valora cada hora de trabajo.</strong> Calcula materiales, mano de obra y el precio justo de tus piezas.</div></article>
           </section>
           <section className="lc-offer" aria-labelledby="lc-offer-title">
             <h2 id="lc-offer-title">{firstName ? firstName + ', ' : ''}{recommendation.selling ? 'ponle precio a tu talento' : 'disfruta más cada puntada'}</h2>
@@ -399,20 +508,7 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
           <ScreenshotGallery />
           <section className="lc-gift" aria-labelledby="lc-gift-heading">
             <img src={'/quiz-regalos/' + gift.file + '.webp'} width="88" height="88" loading="lazy" alt="" />
-            <div>
-              <p>Tu regalo por completar el cuestionario</p>
-              <h2 id="lc-gift-heading">{gift.title}</h2>
-              <a
-                href={'/quiz-regalos/' + gift.file + '.pdf'}
-                download
-                onClick={() => {
-                  trackMeta('GiftDownload', { gift_id: gift.file }, undefined, true);
-                  trackMeta('ButtonClick', { button_id: 'descargar_regalo' }, undefined, true);
-                }}
-              >
-                <Download size={17} /> Descargar gratis
-              </a>
-            </div>
+            <div><p>Tu regalo por completar el cuestionario</p><h2 id="lc-gift-heading">{gift.title}</h2><a href={'/quiz-regalos/' + gift.file + '.pdf'} download onClick={() => { trackMeta('GiftDownload', { gift_id: gift.file }, undefined, true); trackMeta('ButtonClick', { button_id: 'descargar_regalo' }, undefined, true); }}><Download size={17} /> Descargar gratis</a></div>
           </section>
           <DemoPattern />
           <section className="lc-section lc-faq">
@@ -425,15 +521,7 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
             {bottomCta}
             <p className="lc-final-note">{quote?.kind === 'fixed' ? 'Confirma el total y método de pago en Hotmart.' : 'Confirma el total antes de pagar.'}</p>
           </section>
-          <a
-            className="lc-support"
-            href={'https://wa.me/5522981383963?text=' + encodeURIComponent('¡Hola! Vengo del cuestionario de Crochela y tengo una duda antes de comprar.')}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackMeta('ButtonClick', { button_id: 'whatsapp_dudas' }, undefined, true)}
-          >
-            <MessageCircle size={17} /> ¿Tienes dudas? Escríbenos por WhatsApp
-          </a>
+          <a className="lc-support" href={'https://wa.me/5522981383963?text=' + encodeURIComponent('¡Hola! Vengo del cuestionario de Crochela y tengo una duda antes de comprar.')} target="_blank" rel="noopener noreferrer" onClick={() => trackMeta('ButtonClick', { button_id: 'whatsapp_dudas' }, undefined, true)}><MessageCircle size={17} /> ¿Tienes dudas? Escríbenos por WhatsApp</a>
           <button type="button" className="lc-text-btn" onClick={restart}><RotateCcw size={14} /> Repetir el cuestionario</button>
         </>}
         <footer className="lc-footer"><button type="button" onClick={onOpenPrivacy}>Preferencias de privacidad</button>{result && countryFromDbip && <a className="lc-geo-credit" href="https://db-ip.com" target="_blank" rel="noopener noreferrer">Geolocalización IP por DB-IP</a>}</footer>
