@@ -91,9 +91,9 @@ async function ready(): Promise<VexaApi | null> {
     initialized = true;
   }
   const prefs = api.getConsentPreferences();
-  // Start analytics without granting optional marketing by default. opt_in at SDK
-  // initialization prevents its generic opt_out default from enabling both purposes.
-  const desired = { analytics: true, marketing: choice === 'yes' };
+  // LATAM funnel operates in opt-out mode: analytics and Meta CAPI marketing stay
+  // active by default so paid traffic feeds CAPI/fbclid, and stop immediately on explicit 'no'.
+  const desired = { analytics: true, marketing: choice !== 'no' };
   if (prefs.analytics !== desired.analytics || prefs.marketing !== desired.marketing) api.setConsent(desired);
   if (!pageViewSent && api.track('PageView')) pageViewSent = true;
   return api;
@@ -115,31 +115,29 @@ export function syncVexaLatamConsent(value: ConsentChoice): void {
 export function trackVexaLatam(name: string, data: Record<string, unknown> = {}): void {
   if (!permitted || !isVexaLatamRoute()) return;
   if (name === 'PageView') { void ready().catch(() => {}); return; }
-  // Only explicit, non-sensitive funnel interactions; no responses or names.
-  if (!['QuizStart', 'QuizComplete', 'QuizStep', 'ViewContent'].includes(name)) return;
+  // Only explicit, non-sensitive funnel & offer interactions; never Purchase, responses, or names.
+  if (!['QuizStart', 'QuizComplete', 'QuizStep', 'ViewContent', 'OfferView', 'GiftDownload', 'ButtonClick', 'ScrollDepth'].includes(name)) return;
   const props: Record<string, unknown> = {};
   // SDK/collector allow step_number (not step). Preserve different steps even
   // when the visitor advances quickly; no quiz answers are transmitted.
   const step = data.step_number ?? data.step;
   if (name === 'QuizStep' && typeof step === 'number' && Number.isInteger(step) && step > 0 && step <= 100) props.step_number = step;
-  for (const key of ['quiz_id', 'value', 'currency', 'content_type', 'content_ids']) {
+  for (const key of ['quiz_id', 'value', 'currency', 'content_type', 'content_ids', 'button_id', 'scroll_depth', 'gift_id', 'offer_id']) {
     if (Object.prototype.hasOwnProperty.call(data, key)) props[key] = data[key];
   }
   void ready().then(api => { if (api && permitted) api.track(name, props); }).catch(() => {});
 }
 
-// Preserve offer/payment parameters. With no marketing permission, do not
-// forward the individual Meta click identifier to the external checkout.
+// Preserve offer/payment parameters. On explicit opt-out ('no'), strip tracking
+// identifiers before redirecting to the external checkout.
 function checkoutUrlForChoice(url: string): string {
-  if (!isVexaLatamRoute() || choice === 'yes') return url;
+  if (!isVexaLatamRoute() || choice !== 'no') return url;
   try {
     const target = new URL(url, window.location.href);
     target.searchParams.delete('fbclid');
-    if (choice === 'no') {
-      for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','campaign_id','adset_id','ad_id','placement','site_source_name']) target.searchParams.delete(key);
-      for (const key of ['sck','xcod']) {
-        if (/^vxt_[a-f0-9]{24}$/.test(target.searchParams.get(key) ?? '')) target.searchParams.delete(key);
-      }
+    for (const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','utm_id','campaign_id','adset_id','ad_id','placement','site_source_name']) target.searchParams.delete(key);
+    for (const key of ['sck','xcod']) {
+      if (/^vxt_[a-f0-9]{24}$/.test(target.searchParams.get(key) ?? '')) target.searchParams.delete(key);
     }
     return target.href;
   } catch { return url; }

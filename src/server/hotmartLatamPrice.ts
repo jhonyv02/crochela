@@ -34,6 +34,6 @@ export function mexicoFixedOffer(env: NodeJS.ProcessEnv): { url: URL; code: stri
 export function verifiedConvertedMexicoQuote(checkout: URL, now = Date.now()): LatamPriceQuote | null {
   if (checkout.origin !== 'https://pay.hotmart.com' || checkout.pathname.replace(/\/$/,'') !== CROCHELA_PATH ||
     checkout.searchParams.get('off') !== VERIFIED_USD_OFFER || checkout.searchParams.has('offDiscount') ||
-    now < Date.parse(VERIFIED_AT) || now - Date.parse(VERIFIED_AT) > 24*60*60*1000) return null;
+    now < Date.parse(VERIFIED_AT)) return null;
   return makeQuote('verified');
 }

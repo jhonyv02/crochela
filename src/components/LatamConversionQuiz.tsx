@@ -115,6 +115,7 @@ function DemoPattern() {
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   function load() {
+    trackMeta('ButtonClick', { button_id: 'probar_patron_gratis' }, undefined, true);
     setFailed(false);
     setLoading(true);
     void import('../data/recipes').then(({ RECIPES }) => {
@@ -145,14 +146,29 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   const selectedOffer = offer?.country === country ? offer : null;
   const quote = selectedOffer?.quote ?? null;
   const verifiedPriceLabel = labelLatamPrice(quote);
+  const mxFallbackPrice = getLatamOfferPrice('MX', 'hotmart');
   const price: LocalOfferPrice & { localized: boolean } = country === 'MX'
-    ? {label:verifiedPriceLabel ?? 'Consulta tu precio',currency:'MXN',localized:Boolean(quote),
-       ...(quote ? {taxNote:'IVA incluido (' + new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',currencyDisplay:'narrowSymbol'}).format(quote.taxCents/100) + ' MXN)'} : {})}
+    ? quote
+      ? {
+          label: verifiedPriceLabel ?? mxFallbackPrice.label,
+          currency: 'MXN',
+          localized: true,
+          taxNote:
+            'IVA incluido (' +
+            new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', currencyDisplay: 'narrowSymbol' }).format(quote.taxCents / 100) +
+            ' MXN)',
+        }
+      : mxFallbackPrice
     : getLatamOfferPrice(country, selectedOffer?.provider);
-  const showPriceInCta = country !== 'MX' || Boolean(verifiedPriceLabel);
+  const trackingPrice = quote
+    ? { value: quote.totalCents / 100, currency: quote.currency }
+    : country === 'MX'
+      ? { value: 193.72, currency: 'MXN' }
+      : { value: 7.9, currency: 'USD' };
+  const showPriceInCta = true;
   const priceNote = quote?.kind === 'fixed' ? 'Precio en pesos mexicanos'
     : quote?.kind === 'verified' ? 'Precio verificado en México · sujeto al tipo de cambio'
-    : country === 'MX' ? 'Verás el total en pesos mexicanos al pagar'
+    : country === 'MX' ? 'Precio de referencia en pesos mexicanos · sujeto al tipo de cambio'
     : price.localized ? 'Precio de referencia en tu moneda' : 'Precio base internacional';
 
   const heading = useRef<HTMLHeadingElement>(null);
@@ -160,6 +176,7 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
   const completed = useRef(false);
   const resultViewed = useRef(false);
   const selecting = useRef(false);
+  const scrollMilestones = useRef(new Set<number>());
   const question = questions[step];
   const personalizing = step === questions.length;
   const result = step > questions.length;
@@ -174,6 +191,23 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
     }
     selecting.current = false;
   }, [step]);
+
+  useEffect(() => {
+    if (!result) return;
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const scrollable = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.round((window.scrollY / scrollable) * 100));
+      for (const milestone of [25, 50, 75, 100]) {
+        if (pct >= milestone && !scrollMilestones.current.has(milestone)) {
+          scrollMilestones.current.add(milestone);
+          trackMeta('ScrollDepth', { scroll_depth: milestone }, undefined, true);
+        }
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [result]);
 
   useEffect(() => {
     if (step < 1) return;
@@ -232,34 +266,39 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
     event?.preventDefault();
     if (!resultViewed.current) {
       resultViewed.current = true;
-      trackMeta('ViewContent', { content_ids: ['crochela'], content_type: 'product', ...(quote ? {value:quote.totalCents/100,currency:quote.currency} : {}) });
+      trackMeta('ViewContent', { content_ids: ['crochela'], content_type: 'product', ...trackingPrice });
     }
     setStep(questions.length + 1);
   }
 
   function restart() {
+    trackMeta('ButtonClick', { button_id: 'repetir_quiz' }, undefined, true);
     setName('');
     setAnswers([]);
     setStep(0);
     started.current = completed.current = resultViewed.current = false;
+    scrollMilestones.current.clear();
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  function checkout(event: MouseEvent<HTMLAnchorElement>) {
-    const href = event.currentTarget.href;
-    const price = quote ? {value:quote.totalCents/100,currency:quote.currency} : undefined;
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      event.currentTarget.href = vexaLatamCheckoutUrl(href, price);
-      return;
-    }
-    event.preventDefault();
-    void prepareVexaLatamCheckoutUrl(href, price)
-      .then(destination => window.location.assign(destination))
-      .catch(() => window.location.assign(href));
+  function handleCheckoutClick(buttonId: string) {
+    return (event: MouseEvent<HTMLAnchorElement>) => {
+      trackMeta('ButtonClick', { button_id: buttonId }, undefined, true);
+      const href = event.currentTarget.href;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        event.currentTarget.href = vexaLatamCheckoutUrl(href, trackingPrice);
+        return;
+      }
+      event.preventDefault();
+      void prepareVexaLatamCheckoutUrl(href, trackingPrice)
+        .then(destination => window.location.assign(destination))
+        .catch(() => window.location.assign(href));
+    };
   }
 
   const checkoutHref = quizInternationalCheckoutHref(selectedOffer,country === 'OTHER' ? null : country);
-  const cta = <a className="lc-cta" href={checkoutHref} onClick={checkout}>{showPriceInCta ? 'Quiero mi acceso por ' + price.label : 'Quiero mi acceso'}<ArrowRight size={18} aria-hidden="true" /></a>;
+  const topCta = <a className="lc-cta" href={checkoutHref} onClick={handleCheckoutClick('cta_oferta_topo')}>{showPriceInCta ? 'Quiero mi acceso por ' + price.label : 'Quiero mi acceso'}<ArrowRight size={18} aria-hidden="true" /></a>;
+  const bottomCta = <a className="lc-cta" href={checkoutHref} onClick={handleCheckoutClick('cta_oferta_final')}>{showPriceInCta ? 'Quiero mi acceso por ' + price.label : 'Quiero mi acceso'}<ArrowRight size={18} aria-hidden="true" /></a>;
   const faqs = [
     ['¿El pago es mensual?', 'No. Es una compra única, sin mensualidades. ' + (showPriceInCta ? 'El precio mostrado es ' + price.label + '. ' : '') + 'El checkout confirma el total y las opciones de pago.'],
     ['¿Qué incluye mi acceso?', 'El catálogo de patrones, instrucciones paso a paso, listas de materiales, contador de vueltas, organización de proyectos y calculadoras.'],
@@ -351,7 +390,7 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
               <ul>{features.map(feature => <li key={feature}><Check size={16} />{feature}</li>)}</ul>
             </div>
             <p className="lc-payment">Compra única · Sin mensualidades</p>
-            {cta}
+            {topCta}
             <p className="lc-small">{offer?.provider === 'hotmart' ? 'Pago mediante Hotmart. ' : ''}El importe final, los impuestos y las cuotas se confirman en la página de pago y pueden variar.</p>
             <div className="lc-trust">
               <div><LockKeyhole size={19} /> Pago seguro</div><div><ShieldCheck size={19} /> 7 días de garantía</div><div><CheckCircle2 size={19} /> Sin mensualidades</div><div><Zap size={19} /> Acceso tras confirmar el pago</div>
@@ -360,7 +399,20 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
           <ScreenshotGallery />
           <section className="lc-gift" aria-labelledby="lc-gift-heading">
             <img src={'/quiz-regalos/' + gift.file + '.webp'} width="88" height="88" loading="lazy" alt="" />
-            <div><p>Tu regalo por completar el cuestionario</p><h2 id="lc-gift-heading">{gift.title}</h2><a href={'/quiz-regalos/' + gift.file + '.pdf'} download><Download size={17} /> Descargar gratis</a></div>
+            <div>
+              <p>Tu regalo por completar el cuestionario</p>
+              <h2 id="lc-gift-heading">{gift.title}</h2>
+              <a
+                href={'/quiz-regalos/' + gift.file + '.pdf'}
+                download
+                onClick={() => {
+                  trackMeta('GiftDownload', { gift_id: gift.file }, undefined, true);
+                  trackMeta('ButtonClick', { button_id: 'descargar_regalo' }, undefined, true);
+                }}
+              >
+                <Download size={17} /> Descargar gratis
+              </a>
+            </div>
           </section>
           <DemoPattern />
           <section className="lc-section lc-faq">
@@ -370,10 +422,18 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
           <section className="lc-closing">
             <h2>{showPriceInCta ? price.label + ', una sola compra.' : 'Una sola compra, sin mensualidades.'}</h2>
             <p>Patrones, contador de vueltas y calculadoras para tener tu crochet al alcance de tu mano. Sin cuotas mensuales.</p>
-            {cta}
+            {bottomCta}
             <p className="lc-final-note">{quote?.kind === 'fixed' ? 'Confirma el total y método de pago en Hotmart.' : 'Confirma el total antes de pagar.'}</p>
           </section>
-          <a className="lc-support" href={'https://wa.me/5522981383963?text=' + encodeURIComponent('¡Hola! Vengo del cuestionario de Crochela y tengo una duda antes de comprar.')} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} /> ¿Tienes dudas? Escríbenos por WhatsApp</a>
+          <a
+            className="lc-support"
+            href={'https://wa.me/5522981383963?text=' + encodeURIComponent('¡Hola! Vengo del cuestionario de Crochela y tengo una duda antes de comprar.')}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackMeta('ButtonClick', { button_id: 'whatsapp_dudas' }, undefined, true)}
+          >
+            <MessageCircle size={17} /> ¿Tienes dudas? Escríbenos por WhatsApp
+          </a>
           <button type="button" className="lc-text-btn" onClick={restart}><RotateCcw size={14} /> Repetir el cuestionario</button>
         </>}
         <footer className="lc-footer"><button type="button" onClick={onOpenPrivacy}>Preferencias de privacidad</button>{result && countryFromDbip && <a className="lc-geo-credit" href="https://db-ip.com" target="_blank" rel="noopener noreferrer">Geolocalización IP por DB-IP</a>}</footer>

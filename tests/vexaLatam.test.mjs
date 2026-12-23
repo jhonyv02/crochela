@@ -31,7 +31,7 @@ let testId = 0;
 const moduleFresh = () => import('../src/tracking/vexaLatam.ts?test=' + (++testId));
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
-test('LATAM — default analytics, no marketing until authorized, quiz and checkout, revocation', async () => {
+test('LATAM — opt-out analytics & marketing by default, quiz, offer interactions, checkout, and revocation', async () => {
   const env = browser();
   const tracker = await moduleFresh();
   tracker.syncVexaLatamConsent('no');
@@ -53,14 +53,20 @@ test('LATAM — default analytics, no marketing until authorized, quiz and check
   assert.equal(env.initializations[0].autoPageView, false);
   assert.equal(env.initializations[0].country, 'MX');
   assert.deepEqual(env.events.map(e => e.name), ['PageView','QuizStart']);
-  assert.deepEqual(env.api.getConsentPreferences(), {analytics:true,marketing:false});
+  assert.deepEqual(env.api.getConsentPreferences(), {analytics:true,marketing:true});
   assert.deepEqual(env.events[1].properties, {quiz_id:'quiz_latam_v2'});
   tracker.trackVexaLatam('Purchase', {value:7.9});
   tracker.trackVexaLatam('QuizStep', {step:1, answer:'secret'});
   tracker.trackVexaLatam('QuizComplete');
+  tracker.trackVexaLatam('ScrollDepth', {scroll_depth: 50});
+  tracker.trackVexaLatam('ButtonClick', {button_id: 'cta_oferta_topo'});
+  tracker.trackVexaLatam('GiftDownload', {gift_id: 'precios'});
   await tick();
-  assert.deepEqual(env.events.map(e => e.name), ['PageView','QuizStart','QuizStep','QuizComplete']);
+  assert.deepEqual(env.events.map(e => e.name), ['PageView','QuizStart','QuizStep','QuizComplete','ScrollDepth','ButtonClick','GiftDownload']);
   assert.deepEqual(env.events[2].properties, {step_number:1});
+  assert.deepEqual(env.events[4].properties, {scroll_depth:50});
+  assert.deepEqual(env.events[5].properties, {button_id:'cta_oferta_topo'});
+  assert.deepEqual(env.events[6].properties, {gift_id:'precios'});
   tracker.trackVexaLatam('QuizStep', {step:2});
   await tick();
   assert.deepEqual(env.events.at(-1).properties, {step_number:2});
@@ -72,7 +78,7 @@ test('LATAM — default analytics, no marketing until authorized, quiz and check
   tracker.trackVexaLatam('QuizComplete');
   assert.equal(tracker.vexaLatamCheckoutUrl('https://pay.hotmart.com/F109002305X'), 'https://pay.hotmart.com/F109002305X');
   await tick();
-  assert.equal(env.events.length, 6);
+  assert.equal(env.events.length, 9);
   tracker.syncVexaLatamConsent('yes');
   await tick();
   assert.equal(env.events.filter(e => e.name === 'PageView').length, 1);
@@ -133,7 +139,7 @@ test('checkout stays available with explicit refusal and strips tracking tags', 
   assert.equal(url.searchParams.has('sck'), false);
   assert.equal(env.events.length, 0);
 });
-test('early checkout waits briefly for SDK and sends a click once', async () => {
+test('early checkout waits briefly for SDK, preserves fbclid in opt-out mode, and sends a click once', async () => {
   const env = browser();
   const tracker = await moduleFresh();
   tracker.syncVexaLatamConsent(null);
@@ -142,7 +148,7 @@ test('early checkout waits briefly for SDK and sends a click once', async () => 
   env.scripts[0].onload();
   const url = new URL(await pending);
   assert.equal(url.searchParams.get('campaign_id'), '123');
-  assert.equal(url.searchParams.has('fbclid'), false);
+  assert.equal(url.searchParams.get('fbclid'), 'id');
   assert.equal(url.searchParams.get('sck'), 'vxt_mock');
   assert.deepEqual(env.events.map(e => e.name), ['PageView', 'CheckoutClick']);
   assert.ok(env.flushes.length >= 1);

@@ -13,7 +13,7 @@ test('geography selects Mexico, not all Spanish speakers',()=>{
   assert.equal(resolvePriceCountry(null,null,false),null);
   assert.equal(resolvePriceCountry('MX','BR',true),'MX');
 });
-test('verified Mexico quote includes the exact checkout tax and expires safely',()=>{
+test('verified Mexico quote includes the exact checkout tax and stays active for the verified offer',()=>{
   const quote=verifiedConvertedMexicoQuote(checkout,now);
   assert.equal(quote?.baseCents,16700);
   assert.equal(quote?.taxCents,2672);
@@ -21,7 +21,7 @@ test('verified Mexico quote includes the exact checkout tax and expires safely',
   assert.equal(labelLatamPrice(readLatamPriceQuote(quote,'MX')),'$193.72 MXN');
   assert.equal(readLatamPriceQuote(quote,'CO'),null);
   assert.equal(readLatamPriceQuote({...quote,totalCents:16700},'MX'),null);
-  assert.equal(verifiedConvertedMexicoQuote(checkout,now+2*86400000),null);
+  assert.equal(verifiedConvertedMexicoQuote(checkout,now+2*86400000)?.totalCents,19372);
   assert.equal(verifiedConvertedMexicoQuote(new URL('https://pay.hotmart.com/F109002305X?off=othercode'),now),null);
 });
 test('base offer validation stays unchanged; MXN only when authorized offer code and exact amount match',()=>{
