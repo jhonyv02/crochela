@@ -11,6 +11,7 @@ import { labelLatamPrice, readLatamPriceQuote, type LatamCheckoutOffer } from '.
 import { trackMeta } from '../tracking/browser';
 import { prepareVexaLatamCheckoutUrl, vexaLatamCheckoutUrl } from '../tracking/vexaLatam';
 import { SalesRecipeDemo } from './SalesRecipeDemo';
+import { LATAM_TESTIMONIALS } from '../data/latamTestimonials';
 import type { Recipe } from '../types/crochet';
 import './LatamConversionQuiz.css';
 
@@ -168,11 +169,60 @@ function DemoPattern() {
     }).catch(() => setFailed(true)).finally(() => setLoading(false));
   }
   return (
-    <section className="lc-section">
-      <h2>Prueba antes de decidir</h2>
+    <section id="lc-demo-pattern" className="lc-section" aria-labelledby="lc-demo-pattern-title">
+      <h2 id="lc-demo-pattern-title">Prueba antes de decidir</h2>
       <p className="lc-muted">Explora un patrón y prueba el contador de vueltas, gratis y sin registro.</p>
       {recipe ? <SalesRecipeDemo recipe={recipe} /> : <button type="button" className="lc-outline" onClick={load} disabled={loading}>{loading ? 'Cargando el patrón…' : failed ? 'Volver a cargar el patrón' : 'Probar un patrón gratis'} <ArrowRight size={18} /></button>}
       {failed && <p role="status" className="lc-muted">No se pudo cargar el patrón. Inténtalo de nuevo.</p>}
+    </section>
+  );
+}
+
+function SocialProofSection() {
+  if (LATAM_TESTIMONIALS.length > 0) {
+    return (
+      <section className="lc-section lc-proof-section" aria-labelledby="lc-testimonials-title">
+        <h2 id="lc-testimonials-title">Lo que dicen otras tejedoras</h2>
+        <div className="lc-proof-cards">
+          {LATAM_TESTIMONIALS.map(item => (
+            <article key={item.id} className="lc-testimonial-card">
+              {item.screenshotUrl && (
+                <img src={item.screenshotUrl} alt={'Captura de opinión de ' + item.name} loading="lazy" decoding="async" />
+              )}
+              <blockquote>“{item.quote}”</blockquote>
+              <div className="lc-testimonial-meta">
+                <span><strong>{item.name}</strong> · {item.location}</span>
+                {(item.sourceLabel || item.translatedFromPortuguese) && (
+                  <div className="lc-testimonial-badges">
+                    {item.sourceLabel && <span className="lc-testimonial-badge">{item.sourceLabel}</span>}
+                    {item.translatedFromPortuguese && <span className="lc-testimonial-badge">Reseña traducida del portugués</span>}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="lc-section lc-proof-section" aria-labelledby="lc-proof-title">
+      <h2 id="lc-proof-title">Pruebas concretas antes de comprar</h2>
+      <div className="lc-proof-cards">
+        <article className="lc-proof-card">
+          <Smartphone size={20} aria-hidden="true" />
+          <div><strong>App real en español.</strong> Arriba puedes ver capturas reales de la biblioteca, el contador de vueltas y la calculadora.</div>
+        </article>
+        <article className="lc-proof-card">
+          <CheckCircle2 size={20} aria-hidden="true" />
+          <div><strong>Pruébala gratis sin registro.</strong> <a href="#lc-demo-pattern">Abre el patrón de prueba arriba</a> y prueba el contador de vueltas antes de pagar.</div>
+        </article>
+        <article className="lc-proof-card">
+          <ShieldCheck size={20} aria-hidden="true" />
+          <div><strong>Compra protegida y soporte directo.</strong> Pago único con 7 días de garantía y atención directa por WhatsApp si tienes cualquier duda.</div>
+        </article>
+      </div>
     </section>
   );
 }
@@ -395,6 +445,11 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
               <img src={'/telas-app/es/' + validationScreen.file + '.webp'} alt={validationScreen.title} width={validationScreen.width} height={validationScreen.height} decoding="async" />
               <span>{validationScreen.title} · {validationScreen.description}</span>
             </div>
+            <div className="lc-proof-pills" aria-label="Lo que incluye Crochela">
+              <span>288 patrones</span>
+              <span>En tu celular</span>
+              <span>7 días de garantía</span>
+            </div>
             <button type="button" className="lc-cta" onClick={() => { trackMeta('ButtonClick', { button_id: 'seguir_perfil' }, undefined, true); setShowValidation(false); }}>Seguir con mi perfil <ArrowRight size={18} aria-hidden="true" /></button>
             <button type="button" className="lc-back" onClick={() => { setShowValidation(false); setStep(2); }}><ArrowLeft size={15} /> Volver</button>
           </section>
@@ -426,6 +481,11 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
               </button>)}
             </div>
           </section>
+          {step === 0 && (
+            <div className="lc-step0-proof" aria-label="Lo que incluye Crochela">
+              <span>288 patrones</span><i aria-hidden="true">·</i><span>Contador de vueltas</span><i aria-hidden="true">·</i><span>Compra única</span>
+            </div>
+          )}
         </> : analyzing ? (
           <section className="lc-personal lc-analyzing" aria-labelledby="lc-analyzing-heading" aria-live="polite">
             <div className="lc-complete"><Sparkles size={16} aria-hidden="true" /> Preparando tu espacio</div>
@@ -475,6 +535,8 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
             <article><Layers size={20} /><div><strong>Retoma sin volver a contar.</strong> Registra cada vuelta y continúa tu proyecto exactamente donde lo dejaste.</div></article>
             <article><Calculator size={20} /><div><strong>Valora cada hora de trabajo.</strong> Calcula materiales, mano de obra y el precio justo de tus piezas.</div></article>
           </section>
+          <ScreenshotGallery />
+          <DemoPattern />
           <section className="lc-offer" aria-labelledby="lc-offer-title">
             <h2 id="lc-offer-title">{firstName ? firstName + ', ' : ''}{recommendation.selling ? 'ponle precio a tu talento' : 'disfruta más cada puntada'}</h2>
             <p>Con todo lo que necesitas para tejer, organizarte y avanzar a tu ritmo.</p>
@@ -505,12 +567,11 @@ export function LatamConversionQuiz({ onOpenPrivacy }: { onOpenPrivacy: () => vo
               <div><LockKeyhole size={19} /> Pago seguro</div><div><ShieldCheck size={19} /> 7 días de garantía</div><div><CheckCircle2 size={19} /> Sin mensualidades</div><div><Zap size={19} /> Acceso tras confirmar el pago</div>
             </div>
           </section>
-          <ScreenshotGallery />
+          <SocialProofSection />
           <section className="lc-gift" aria-labelledby="lc-gift-heading">
             <img src={'/quiz-regalos/' + gift.file + '.webp'} width="88" height="88" loading="lazy" alt="" />
             <div><p>Tu regalo por completar el cuestionario</p><h2 id="lc-gift-heading">{gift.title}</h2><a href={'/quiz-regalos/' + gift.file + '.pdf'} download onClick={() => { trackMeta('GiftDownload', { gift_id: gift.file }, undefined, true); trackMeta('ButtonClick', { button_id: 'descargar_regalo' }, undefined, true); }}><Download size={17} /> Descargar gratis</a></div>
           </section>
-          <DemoPattern />
           <section className="lc-section lc-faq">
             <h2>Preguntas frecuentes</h2>
             {faqs.map(([title, answer]) => <details key={title}><summary>{title}<ChevronDown size={17} aria-hidden="true" /></summary><p>{answer}</p></details>)}
